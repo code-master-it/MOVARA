@@ -21,6 +21,7 @@ class DashboardController < ApplicationController
 
     @nutrition_adherence = ::DietAdherencePresenter.new(current_user)
     @meal_diary_streak = ::MealDiaryStreakPresenter.new(current_user)
+    @workout_adherence = ::WorkoutAdherencePresenter.new(current_user)
     @bmi = ::BmiPresenter.new(current_user).call
   end
 
