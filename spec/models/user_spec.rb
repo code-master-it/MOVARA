@@ -125,5 +125,78 @@ RSpec.describe User, type: :model do
       expect(user.reload.strava_sync_status).to eq('failed')
       expect(user.strava_sync_error).to eq('Strava synchronization timed out')
     end
+
+    it 'does not expire idle synchronization' do
+      user.update!(strava_sync_status: 'idle', strava_sync_started_at: nil)
+
+      expect { user.expire_stale_strava_sync! }.not_to(change { user.reload.strava_sync_status })
+    end
+
+    it 'does not expire a recent synchronization' do
+      user.update!(strava_sync_status: 'syncing', strava_sync_started_at: 5.minutes.ago)
+
+      expect { user.expire_stale_strava_sync! }.not_to(change { user.reload.strava_sync_status })
+      expect(user.strava_sync_active?).to be(true)
+    end
+
+    it 'reports no active synchronization when idle or expired' do
+      expect(user.strava_sync_active?).to be(false)
+
+      user.update!(strava_sync_status: 'syncing', strava_sync_started_at: 16.minutes.ago)
+      expect(user.strava_sync_active?).to be(false)
+    end
+
+    it 'marks synchronization state for a new attempt' do
+      user.update!(strava_sync_status: 'failed', strava_sync_started_at: 1.hour.ago,
+                   strava_sync_finished_at: 30.minutes.ago, strava_sync_error: 'old error')
+
+      user.mark_strava_syncing!
+
+      expect(user.reload.strava_sync_status).to eq('syncing')
+      expect(user.strava_sync_finished_at).to be_nil
+      expect(user.strava_sync_error).to be_nil
+    end
+  end
+
+  describe 'professional and streak helpers' do
+    it 'validates nutritionist and physical educator credentials' do
+      nutritionist = build(:user, account_type: :professional, professional_type: :nutritionist,
+                                  country_code: 'BR', professional_credential: 'CRN',
+                                  professional_registration_number: '123')
+      educator = build(:user, account_type: :professional, professional_type: :physical_educator,
+                              country_code: 'BR', professional_credential: 'CREF',
+                              professional_registration_number: '456')
+
+      expect(nutritionist.valid_nutritionist?).to be(true)
+      expect(educator.valid_physical_educator?).to be(true)
+    end
+
+    it 'rejects professionals with missing or inconsistent credentials' do
+      nutritionist = build(:user, account_type: :professional, professional_type: :nutritionist,
+                                  country_code: nil, professional_credential: nil,
+                                  professional_registration_number: nil)
+
+      expect(nutritionist.valid_nutritionist?).to be(false)
+      expect(nutritionist.professional_credentials_present?).to be(false)
+    end
+
+    it 'exposes the meal diary streak presenter' do
+      user = create(:user)
+      create(:meal_diary, user: user, diary_date: Date.current)
+
+      expect(user.meal_diary_streak.streak_weeks).to eq(1)
+      expect(user.meal_diary_streak.total_weeks).to eq(1)
+    end
+
+    it 'returns the most recent workout plan' do
+      user = create(:user)
+      older = create(:workout_plan, user: user, start_date: 2.weeks.ago.to_date,
+                                    end_date: 1.week.ago.to_date)
+      latest = create(:workout_plan, user: user, start_date: Date.current,
+                                     end_date: 4.weeks.from_now.to_date)
+
+      expect(user.current_workout_plan).to eq(latest)
+      expect(user.current_workout_plan).not_to eq(older)
+    end
   end
 end
