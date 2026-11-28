@@ -8,7 +8,7 @@ class WorkoutPlansController < ApplicationController
     plans = if current_user.account_type_admin?
               WorkoutPlan.all
             elsif current_user.valid_physical_educator?
-              WorkoutPlan.where(physical_educator: current_user)
+              ::EducatorWorkoutPlansQuery.new(current_user, params).call
             else
               current_user.workout_plans
             end
@@ -74,7 +74,8 @@ class WorkoutPlansController < ApplicationController
   private
 
   def set_plan
-    @plan = WorkoutPlan.find(params.expect(:id))
+    @workout_plan = WorkoutPlan.find(params.expect(:id))
+    @plan = @workout_plan
   end
 
   def client_from_params

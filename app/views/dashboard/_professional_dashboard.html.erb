@@ -84,8 +84,18 @@
                   <% end %>
                 <% end %>
               <% elsif current_user.valid_physical_educator? %>
-                <%= link_to workout_plans_path(user_id: client.id), class: "fit-icon-btn fit-icon-btn-show", title: t('professional_dashboard.view_plan'), aria: { label: t('professional_dashboard.view_plan') } do %>
-                  <i class="fa fa-eye" aria-hidden="true"></i>
+                <% active_plan = summary[:active_workout_plan] %>
+                <% if active_plan %>
+                  <%= link_to workout_plan_path(active_plan), data: { turbo_frame: '_top' }, class: "fit-icon-btn fit-icon-btn-show", title: t('professional_dashboard.view_plan'), aria: { label: t('professional_dashboard.view_plan') } do %>
+                    <i class="fa fa-eye" aria-hidden="true"></i>
+                  <% end %>
+                  <%= link_to edit_workout_plan_path(active_plan), data: { turbo_frame: '_top' }, class: "fit-icon-btn fit-icon-btn-edit", title: t('edit'), aria: { label: t('edit') } do %>
+                    <i class="fa fa-pencil text-lg"></i>
+                  <% end %>
+                <% else %>
+                  <%= link_to new_workout_plan_path(user_id: client.id), class: "fit-icon-btn fit-icon-btn-edit", title: t('workout_plan.new'), aria: { label: t('workout_plan.new') } do %>
+                    <i class="fa fa-plus text-lg"></i>
+                  <% end %>
                 <% end %>
               <% end %>
             </td>
