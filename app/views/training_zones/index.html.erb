@@ -1,0 +1,106 @@
+<%= render "dashboard/menu" %>
+
+<turbo-frame id="main">
+  <section class="tw-card mx-auto max-w-7xl rounded-2xl p-5 md:p-8">
+    <header class="mx-auto max-w-3xl text-center">
+      <p class="mb-2 text-sm font-bold uppercase tracking-[0.18em] fit-text-accent"><%= t('training_zones.eyebrow') %></p>
+      <h1 class="text-3xl font-bold tracking-tight fit-text-primary md:text-4xl"><%= t('training_zones.title') %></h1>
+      <p class="mx-auto mt-3 max-w-2xl fit-text-secondary"><%= t('training_zones.subtitle') %></p>
+    </header>
+
+    <div class="mt-8 flex flex-wrap justify-center gap-2">
+      <%= link_to training_zones_path,
+            class: "px-4 py-2 rounded-xl border text-sm font-semibold #{params[:type].blank? ? 'fit-filter-active' : 'fit-surface-card fit-text-secondary fit-border-subtle'}" do %>
+        <%= t('workout.all') %>
+      <% end %>
+      <% WorkoutType::MAPPING.each_key do |sport| %>
+        <%= link_to training_zones_path(type: sport),
+              class: "px-4 py-2 rounded-xl border text-sm font-semibold #{params[:type] == sport.to_s ? 'fit-filter-active' : 'fit-surface-card fit-text-secondary fit-border-subtle'}" do %>
+          <i class="fa <%= WorkoutType::ICONS[sport] %> mr-1" style="color: <%= params[:type] == sport.to_s ? 'inherit' : WorkoutType::COLORS[sport] %>"></i>
+          <%= t("workout.types.#{sport}") %>
+        <% end %>
+      <% end %>
+    </div>
+
+    <div class="mt-8 rounded-2xl border p-5 md:p-6 fit-surface-card fit-border-subtle">
+      <p class="text-sm font-bold uppercase tracking-wider fit-text-secondary"><%= t('training_zones.predominant_week') %></p>
+      <% if @predominant_zone %>
+        <div class="mt-3 flex items-end justify-between gap-4">
+          <div>
+            <p class="text-3xl font-bold fit-text-primary"><%= t("training_zones.names.zone_#{@predominant_zone[:number]}") %></p>
+            <p class="mt-1 fit-text-secondary"><%= t("training_zones.descriptions.zone_#{@predominant_zone[:number]}") %></p>
+          </div>
+          <span class="rounded-full px-4 py-2 text-sm font-bold text-white" style="background: <%= @predominant_zone[:color] %>">
+            Z<%= @predominant_zone[:number] %>
+          </span>
+        </div>
+      <% else %>
+        <p class="mt-3 fit-text-secondary"><%= t('training_zones.no_data') %></p>
+      <% end %>
+    </div>
+
+    <div class="mt-6 rounded-2xl border p-5 md:p-6 fit-surface-card fit-border-subtle">
+      <div class="mb-4 flex items-center justify-between">
+        <h2 class="text-lg font-bold fit-text-primary"><%= t('training_zones.heart_rate_chart') %></h2>
+        <span class="fit-badge">7 <%= t('training_zones.days') %></span>
+      </div>
+
+      <% if @heart_rate_chart.values.compact.empty? %>
+        <div class="flex h-[320px] items-center justify-center rounded-xl border border-dashed fit-surface-muted fit-border-subtle">
+          <p class="fit-text-secondary"><%= t('training_zones.no_chart_data') %></p>
+        </div>
+      <% else %>
+        <%= line_chart @heart_rate_chart,
+              discrete: true,
+              height: "320px",
+              colors: ["#ef4444"],
+              library: {
+                plugins: { legend: { display: false } },
+                elements: { line: { tension: 0.35, borderWidth: 3 }, point: { radius: 4, hoverRadius: 6 } },
+                scales: {
+                  x: { grid: { display: false }, ticks: { maxTicksLimit: 7, maxRotation: 0 } },
+                  y: { title: { display: true, text: "bpm" } }
+                }
+              } %>
+      <% end %>
+    </div>
+
+    <%= form_with model: current_user, url: update_training_zones_path(type: params[:type]), method: :patch, class: "mt-6", local: true do |form| %>
+      <% if current_user.errors.any? %>
+        <div class="mb-4 fit-form-error"><%= current_user.errors.full_messages.join(', ') %></div>
+      <% end %>
+
+      <div class="mb-3 flex items-center justify-between gap-4">
+        <h2 class="text-lg font-bold fit-text-primary"><%= t('training_zones.personal_limits') %></h2>
+        <%= form.submit t('training_zones.save'), class: 'tw-btn-primary' %>
+      </div>
+
+      <div class="grid gap-4 md:grid-cols-5">
+        <% zones_for_view.each do |zone| %>
+          <% count = @zone_counts[zone[:number]] %>
+          <article class="rounded-2xl border p-4 fit-surface-card fit-border-subtle">
+            <div class="flex items-center justify-between">
+              <span class="text-sm font-bold text-white rounded-full px-2 py-1" style="background: <%= zone[:color] %>">Z<%= zone[:number] %></span>
+              <span class="text-sm font-bold fit-text-primary"><%= count %></span>
+            </div>
+            <h3 class="mt-4 font-bold fit-text-primary"><%= t("training_zones.names.zone_#{zone[:number]}") %></h3>
+            <p class="mt-1 text-sm fit-text-secondary">
+              <% if zone[:min].nil? %>
+                &lt; <%= zone[:max] %> bpm
+              <% elsif zone[:max].nil? %>
+                <%= zone[:min] %>+ bpm
+              <% else %>
+                <%= zone[:min] %>-<%= zone[:max] %> bpm
+              <% end %>
+            </p>
+
+            <% if zone[:number] < 5 %>
+              <%= form.label "zone_#{zone[:number]}_max", t('training_zones.maximum_bpm'), class: 'tw-label mt-3' %>
+              <%= form.number_field "zone_#{zone[:number]}_max", min: 1, max: 300, step: 1, class: 'tw-input' %>
+            <% end %>
+          </article>
+        <% end %>
+      </div>
+    <% end %>
+  </section>
+</turbo-frame>
