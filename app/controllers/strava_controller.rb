@@ -2,6 +2,7 @@
 
 class StravaController < ApplicationController
   before_action :authenticate_user!
+  before_action :authorize_strava!
 
   def connect
     redirect_to strava_service.authorization_url(strava_callback_url), allow_other_host: true
@@ -73,6 +74,12 @@ class StravaController < ApplicationController
   end
 
   private
+
+  def authorize_strava!
+    return if PremiumFeaturePolicy.new(current_user).strava?
+
+    redirect_to plans_path, alert: I18n.t('premium.strava_required')
+  end
 
   def strava_service
     StravaApiService.new(current_user)
