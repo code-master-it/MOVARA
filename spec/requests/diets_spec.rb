@@ -208,5 +208,17 @@ RSpec.describe '/diets', type: :request do
                                 diet: attributes_for(:diet).except(:user) }
       expect(response).to redirect_to(diets_path)
     end
+
+    it 'filters diets by a selected assigned client' do
+      other_client = create(:user)
+      create(:professional_assignment, client: other_client, nutritionist:)
+      selected_diet = create(:diet, user: client, nutritionist:)
+      create(:diet, user: other_client, nutritionist:)
+
+      get diets_url, params: { user_id: client.id }
+
+      expect(response).to be_successful
+      expect(response.body).to include(selected_diet.start_date.strftime('%m/%d/%Y'))
+    end
   end
 end
