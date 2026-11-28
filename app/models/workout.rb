@@ -42,6 +42,8 @@ class Workout < ApplicationRecord
   enum :distance_unit, { km: DISTANCES::KM, mi: DISTANCES::MI }, prefix: true, validate: true
   enum :weight_unit, { kg: WEIGHTS::KG, lbs: WEIGHTS::LBS }, prefix: true, validate: true
 
+  before_validation :link_matching_planned_session, on: :create
+
   private
 
   def planned_session_matches_execution
@@ -52,5 +54,24 @@ class Workout < ApplicationRecord
     elsif workout_plan_session.session_date != workout_date
       errors.add(:workout_plan_session, 'must match the workout date')
     end
+  end
+
+  def link_matching_planned_session
+    return if workout_plan_session_id.present?
+
+    self.workout_plan_session = matching_planned_session
+  end
+
+  def matching_planned_session
+    WorkoutPlanSession.joins(:workout_plan)
+                      .where(workout_plan_id: matching_plan_ids)
+                      .where(session_date: workout_date, workout_type: workout_type)
+                      .where.not(id: Workout.select(:workout_plan_session_id))
+                      .first
+  end
+
+  def matching_plan_ids
+    current_plan = User.find_by(id: user_id)&.current_workout_plan
+    current_plan ? current_plan.id : WorkoutPlan.where(user_id: user_id).select(:id)
   end
 end
