@@ -3,6 +3,7 @@
 class TrainingZonesController < ApplicationController
   before_action :authenticate_user!
   helper_method :zones_for_view
+  include TrainingZoneDateRange
 
   ZONES = [
     { number: 1, name: :recovery, color: '#22c55e' },
@@ -14,6 +15,26 @@ class TrainingZonesController < ApplicationController
 
   def index
     @selected_type = params[:type].presence
+    assign_date_range
+    assign_zone_data
+  end
+
+  def update
+    return redirect_to_zones if current_user.update(zone_params)
+
+    assign_zone_form_data
+    render :index, status: :unprocessable_content
+  end
+
+  private
+
+  def assign_zone_form_data
+    @selected_type = params[:type].presence
+    assign_date_range
+    assign_zone_data
+  end
+
+  def assign_zone_data
     @recent_workouts = recent_workouts
     @zone_counts = zone_counts
     @predominant_zone_number = predominant_zone_number
@@ -21,21 +42,13 @@ class TrainingZonesController < ApplicationController
     @heart_rate_chart = heart_rate_chart
   end
 
-  def update
-    if current_user.update(zone_params)
-      redirect_to training_zones_path(type: params[:type]), notice: t('training_zones.saved')
-    else
-      @selected_type = params[:type].presence
-      @recent_workouts = recent_workouts
-      @zone_counts = zone_counts
-      @predominant_zone_number = predominant_zone_number
-      @predominant_zone = zones.find { |zone| zone[:number] == @predominant_zone_number }
-      @heart_rate_chart = heart_rate_chart
-      render :index, status: :unprocessable_content
-    end
+  def redirect_to_zones
+    redirect_to training_zones_path(zone_redirect_params), notice: t('training_zones.saved')
   end
 
-  private
+  def zone_redirect_params
+    params.permit(:type, :start_date, :end_date, :period_in_days).to_h.symbolize_keys
+  end
 
   def zones
     ZONES.map do |zone|
@@ -50,7 +63,7 @@ class TrainingZonesController < ApplicationController
 
   def recent_workouts
     workouts = current_user.workouts
-                           .where(workout_date: 7.days.ago.to_date..Date.current)
+                           .where(workout_date: @start_date..@end_date)
                            .where.not(average_heart_rate: nil)
     workouts = workouts.where(workout_type: @selected_type) if @selected_type
     workouts.order(workout_date: :desc)
@@ -80,7 +93,7 @@ class TrainingZonesController < ApplicationController
       workouts.sum(&:average_heart_rate).to_f / workouts.size
     end
 
-    7.days.ago.to_date.upto(Date.current).to_h do |date|
+    @start_date.upto(@end_date).to_h do |date|
       [date.strftime('%b %d'), values_by_date[date]&.round]
     end
   end

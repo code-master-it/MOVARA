@@ -53,4 +53,21 @@ RSpec.describe '/training_zones', type: :request do
 
     expect(response).to have_http_status(:found)
   end
+
+  it 'filters by an explicit date range' do
+    create(:running, user: user, workout_date: 10.days.ago, average_heart_rate: 170)
+    create(:running, user: user, workout_date: 5.days.ago, average_heart_rate: 150)
+
+    get training_zones_path, params: { start_date: 6.days.ago.to_s, end_date: Date.current.to_s }
+
+    expect(response).to be_successful
+    expect(response.body).to include(I18n.t('training_zones.predominant_period', count: 7))
+  end
+
+  it 'supports quick period filters with 30 days' do
+    get training_zones_path, params: { period_in_days: 30 }
+
+    expect(response).to be_successful
+    expect(response.body).to include(I18n.t('training_zones.predominant_period', count: 30))
+  end
 end
