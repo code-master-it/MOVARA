@@ -105,6 +105,7 @@ class StravaActivitySyncService
       distance: workout_distance(activity),
       distance_unit: MeasurementUnits::DISTANCES::KM,
       calories: activity['calories']&.to_i,
+      average_heart_rate: activity['average_heartrate']&.to_i,
       details: details_for(activity)
     }
   end

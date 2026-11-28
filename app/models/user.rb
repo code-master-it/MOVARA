@@ -35,7 +35,35 @@ class User < ApplicationRecord
   validates :email, uniqueness: true
   validates :name, presence: true
   validates :height, numericality: { greater_than: 0 }, allow_nil: true
+  validates :zone_1_max, :zone_2_max, :zone_3_max, :zone_4_max,
+            numericality: { only_integer: true, greater_than: 0, less_than_or_equal_to: 300 }
+
   validate :professional_fields_consistent
+  validate :training_zone_limits_are_increasing
+
+  def training_zones
+    {
+      1 => { min: nil, max: zone_1_max },
+      2 => { min: zone_1_max + 1, max: zone_2_max },
+      3 => { min: zone_2_max + 1, max: zone_3_max },
+      4 => { min: zone_3_max + 1, max: zone_4_max },
+      5 => { min: zone_4_max + 1, max: nil }
+    }
+  end
+
+  def training_zone_for(bpm)
+    training_zones.find do |_number, limits|
+      (limits[:min].nil? || bpm >= limits[:min]) &&
+        (limits[:max].nil? || bpm <= limits[:max])
+    end&.first
+  end
+
+  def training_zone_limits_are_increasing
+    limits = [zone_1_max, zone_2_max, zone_3_max, zone_4_max]
+    return if limits.each_cons(2).all? { |low, high| low < high }
+
+    errors.add(:zone_1_max, 'must define increasing zone limits')
+  end
 
   enum :weight_unit, { kg: WEIGHTS::KG, lbs: WEIGHTS::LBS }, prefix: true, validate: true
   enum :distance_unit, { km: DISTANCES::KM, mi: DISTANCES::MI }, prefix: true, validate: true

@@ -30,6 +30,9 @@ class Workout < ApplicationRecord
   validates :workout_type, presence: true
   validates :workout_date, presence: true
   validates :duration, presence: true, numericality: { greater_than: 0 }
+  validates :average_heart_rate,
+            numericality: { only_integer: true, greater_than: 0, less_than_or_equal_to: 300 },
+            allow_nil: true
   validates :strava_activity_id,
             uniqueness: { scope: :user_id },
             allow_nil: true
