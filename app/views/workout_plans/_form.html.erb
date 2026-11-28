@@ -23,6 +23,30 @@
     </div>
   </div>
 
+  <div class="mt-6" data-controller="nested-form" data-nested-form-token-value="NEW_RECORD">
+    <div class="mb-3 flex items-center justify-between">
+      <h2 class="text-lg font-semibold fit-text-primary"><%= t('workout_plan.sessions') %></h2>
+      <button type="button" class="tw-btn-primary" data-action="nested-form#add">
+        <i class="fa fa-plus mr-2"></i><%= t('workout_plan.sessions') %>
+      </button>
+    </div>
+
+    <template data-nested-form-target="template">
+      <%= form.fields_for :sessions, WorkoutPlanSession.new,
+                          child_index: 'NEW_RECORD' do |session| %>
+        <%= render 'session_fields', session: session %>
+      <% end %>
+    </template>
+
+    <div class="grid gap-4" data-nested-form-target="list">
+      <% workout_plan.sessions.each do |planned_session| %>
+        <%= form.fields_for :sessions, planned_session do |session| %>
+          <%= render 'session_fields', session: session %>
+        <% end %>
+      <% end %>
+    </div>
+  </div>
+
   <div class="mt-5 flex gap-3">
     <%= form.submit class: 'tw-btn-primary' %>
     <%= link_to t('back'), workout_plans_path, class: 'tw-btn-secondary', data: { turbo_frame: '_top' } %>

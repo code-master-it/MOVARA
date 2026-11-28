@@ -6,7 +6,7 @@ Rails.application.routes.draw do
   root to: 'dashboard#index'
   resources :workouts
   resources :workout_plans do
-    resources :sessions, controller: 'workout_plan_sessions', only: %i[show]
+    resources :sessions, controller: 'workout_plan_sessions', only: %i[show edit update]
   end
   resources :diets
   resources :meal_diaries

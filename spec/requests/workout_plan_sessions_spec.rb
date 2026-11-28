@@ -56,4 +56,23 @@ RSpec.describe '/workout_plans/:workout_plan_id/sessions', type: :request do
 
     expect(response).to be_successful
   end
+
+  it 'allows the assigned educator to update a session' do
+    sign_in educator
+
+    patch workout_plan_session_path(plan, session), params: {
+      workout_plan_session: {
+        workout_type: 'cycling',
+        session_date: plan.start_date,
+        duration: 60,
+        distance: 20,
+        distance_unit: 'km',
+        title: 'Tempo ride'
+      }
+    }
+
+    expect(response).to redirect_to(workout_plan_session_path(plan, session))
+    expect(session.reload).to have_attributes(workout_type: 'cycling', duration: 60.0,
+                                              distance: 20.0, title: 'Tempo ride')
+  end
 end

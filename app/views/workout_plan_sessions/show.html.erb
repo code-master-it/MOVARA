@@ -8,4 +8,9 @@
     <%= link_to 'Treino realizado', new_workout_path(workout_plan_session_id: @session.id),
                 class: 'tw-btn-primary mt-4 inline-block' %>
   <% end %>
+
+  <% if WorkoutPlanPolicy.new(current_user, @session.workout_plan).manage? %>
+    <%= link_to t('edit'), edit_workout_plan_session_path(@session.workout_plan, @session),
+                class: 'tw-btn-primary mt-4 inline-block' %>
+  <% end %>
 </section>

@@ -221,4 +221,23 @@ RSpec.describe '/diets', type: :request do
       expect(response.body).to include(selected_diet.start_date.strftime('%m/%d/%Y'))
     end
   end
+
+  describe 'when a premium client is signed in' do
+    it 'shows the client own diet' do
+      client = create(:user, account_type: :premium)
+      nutritionist = create(:user, account_type: :professional,
+                                   professional_type: :nutritionist,
+                                   country_code: 'BR',
+                                   professional_credential: 'CRN',
+                                   professional_registration_number: '123')
+      create(:professional_assignment, client:, nutritionist:)
+      diet = create(:diet, user: client, nutritionist:)
+      sign_in client
+
+      get diets_url
+
+      expect(response).to be_successful
+      expect(response.body).to include(diet.start_date.strftime('%m/%d/%Y'))
+    end
+  end
 end

@@ -10,7 +10,14 @@ class DietsController < ApplicationController
 
   # GET /diets
   def index
-    diets = ::NutritionistDietsQuery.new(current_user, params).call
+    diets = if current_user.account_type_admin?
+              Diet.all
+            elsif current_user.valid_nutritionist?
+              ::NutritionistDietsQuery.new(current_user, params).call
+            else
+              Diet.authorized_user(current_user)
+            end
+
     @pagy, @diets = pagy(diets.order(start_date: :desc, created_at: :desc), limit: 20)
   end
 
