@@ -1,6 +1,9 @@
 <%= render "menu" %>
 
 <turbo-frame id="main">
+<% if @professional_dashboard %>
+  <%= render "dashboard/professional_dashboard" %>
+<% else %>
 <section class="tw-card">
   <div class="flex flex-col md:flex-row md:items-center justify-between mb-8 gap-4">
     <div>
@@ -396,4 +399,5 @@
     </div>
   </div>
 </section>
+<% end %>
 </turbo-frame>
