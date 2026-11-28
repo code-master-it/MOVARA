@@ -3,7 +3,7 @@
 require 'rails_helper'
 
 RSpec.describe 'ChatResponses', type: :request do
-  let(:user) { create(:user) }
+  let(:user) { create(:user, account_type: :premium) }
 
   describe 'GET /chat_responses' do
     context 'when user is not authenticated' do

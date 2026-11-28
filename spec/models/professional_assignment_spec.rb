@@ -38,4 +38,20 @@ RSpec.describe ProfessionalAssignment, type: :model do
       expect(assignment.errors[:physical_educator]).to be_present
     end
   end
+
+  describe 'associations' do
+    it 'allows a professional to have multiple clients and a client to have each professional area' do
+      client = create(:user)
+      second_client = create(:user)
+      nutritionist = create(:user, account_type: :professional, professional_type: :nutritionist,
+                                   country_code: 'BR', professional_credential: 'CRN',
+                                   professional_registration_number: '123')
+
+      create(:professional_assignment, client:, nutritionist:)
+      create(:professional_assignment, client: second_client, nutritionist:)
+
+      expect(nutritionist.reload.nutritionist_clients).to contain_exactly(client, second_client)
+      expect(client.reload.nutritionist).to eq(nutritionist)
+    end
+  end
 end

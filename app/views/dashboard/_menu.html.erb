@@ -7,8 +7,10 @@
 
     <div class="fit-nav-actions flex flex-wrap items-center gap-2">
       <% if current_user.present? %>
-        <%= link_to chats_path, class: "tw-btn rounded-lg fit-nav-link-accent-warm" do %>
-          <i class="fa fa-magic mr-2" aria-hidden="true"></i><%= t('diet.suggestions') %>
+        <% if PremiumFeaturePolicy.new(current_user).coach? %>
+          <%= link_to chats_path, class: "tw-btn rounded-lg fit-nav-link-accent-warm" do %>
+            <i class="fa fa-magic mr-2" aria-hidden="true"></i><%= t('diet.suggestions') %>
+          <% end %>
         <% end %>
         <div class="relative">
           <%= render "dashboard/user_menu" %>
