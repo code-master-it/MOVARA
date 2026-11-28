@@ -93,4 +93,41 @@ RSpec.describe '/workout_plans', type: :request do
     expect { delete workout_plan_path(plan) }.to change(WorkoutPlan, :count).by(-1)
     expect(response).to redirect_to(workout_plans_path)
   end
+
+  it 'filters plans by a selected assigned client' do
+    other_client = create(:user)
+    create(:professional_assignment, client: other_client, physical_educator: educator)
+    create(:workout_plan, user: client, physical_educator: educator)
+    create(:workout_plan, user: other_client, physical_educator: educator)
+    sign_in educator
+
+    get workout_plans_path, params: { user_id: client.id }
+
+    expect(response).to be_successful
+    expect(response.body).to include(client.name)
+  end
+
+  it 'renders the edit form for an assigned educator' do
+    plan = create(:workout_plan, user: client, physical_educator: educator)
+    sign_in educator
+
+    get edit_workout_plan_path(plan)
+
+    expect(response).to be_successful
+    expect(response.body).to include(I18n.t('workout_plan.edit'))
+  end
+
+  it 'renders navigation without a nested Turbo frame mismatch' do
+    plan = create(:workout_plan, user: client, physical_educator: educator)
+    sign_in educator
+
+    get workout_plans_path
+
+    expect(response).to be_successful
+    expect(response.body).to include('data-turbo-frame="_top"')
+
+    get workout_plan_path(plan)
+
+    expect(response).to be_successful
+  end
 end

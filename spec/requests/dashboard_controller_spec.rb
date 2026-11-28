@@ -194,6 +194,8 @@ RSpec.describe '/dashboard', type: :request do
       expect(response).to be_successful
       expect(response.body).to include(I18n.t('professional_dashboard.title'))
       expect(response.body).to include('Workout Client')
+      expect(response.body).to include(I18n.t('professional_dashboard.view_plan'))
+      expect(response.body).to include(I18n.t('edit'))
       expect(response.body).not_to include(I18n.t('dashboard.description'))
     end
   end
