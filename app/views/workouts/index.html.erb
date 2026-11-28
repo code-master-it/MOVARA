@@ -107,7 +107,7 @@
                 <%= workout.workout_date.strftime("%b %d, %Y") %>
               </td>
               <td class="fit-td">
-                <%= workout_duration(workout.duration) %> min
+                <%= workout_duration(workout.duration) %>
               </td>
               <td class="fit-td">
                 <% case workout.workout_type.to_sym %>

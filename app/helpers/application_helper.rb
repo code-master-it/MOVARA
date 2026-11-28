@@ -12,7 +12,12 @@ module ApplicationHelper
   end
 
   def workout_duration(duration)
-    number_with_precision(duration, precision: 2, strip_insignificant_zeros: true)
+    total_seconds = (duration.to_f * 60).round
+    minutes, seconds = total_seconds.divmod(60)
+
+    return "#{minutes} min" if seconds.zero?
+
+    "#{minutes} min #{seconds} s"
   end
 
   def render_chat_markdown(text)

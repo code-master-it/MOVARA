@@ -110,4 +110,14 @@ RSpec.describe ApplicationHelper, type: :helper do
       expect(helper.weight_trend_direction(-2.0, nil, 80)).to eq('neutral')
     end
   end
+
+  describe '#workout_duration' do
+    it 'formats decimal minutes as minutes and seconds' do
+      expect(helper.workout_duration(42.38)).to eq('42 min 23 s')
+    end
+
+    it 'omits seconds when duration has no remainder' do
+      expect(helper.workout_duration(60)).to eq('60 min')
+    end
+  end
 end
