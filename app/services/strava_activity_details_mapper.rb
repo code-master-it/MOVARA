@@ -1,6 +1,13 @@
 # frozen_string_literal: true
 
 module StravaActivityDetailsMapper
+  SPORT_TYPES = {
+    'Run' => :running, 'VirtualRun' => :running, 'TrailRun' => :running,
+    'Ride' => :cycling, 'VirtualRide' => :cycling, 'EBikeRide' => :cycling,
+    'Walk' => :walking, 'Hike' => :walking, 'Swim' => :swimming,
+    'WeightTraining' => :weightlifting, 'Yoga' => :yoga, 'Workout' => :weightlifting
+  }.freeze
+
   private
 
   # Running pace is not imported: Running#calculate_average_pace derives it on save.
@@ -26,5 +33,9 @@ module StravaActivityDetailsMapper
   def swimming_details(activity)
     laps = activity['lap_count'].to_i
     { laps: laps.presence }.compact
+  end
+
+  def map_sport(activity)
+    SPORT_TYPES.fetch(activity['sport_type'], SPORT_TYPES.fetch(activity['type'], :other))
   end
 end

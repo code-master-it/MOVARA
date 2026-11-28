@@ -3,21 +3,6 @@
 class StravaActivitySyncService
   include StravaActivityDetailsMapper
 
-  SPORT_TYPES = {
-    'Run' => :running,
-    'VirtualRun' => :running,
-    'TrailRun' => :running,
-    'Ride' => :cycling,
-    'VirtualRide' => :cycling,
-    'EBikeRide' => :cycling,
-    'Walk' => :walking,
-    'Hike' => :walking,
-    'Swim' => :swimming,
-    'WeightTraining' => :weightlifting,
-    'Yoga' => :yoga,
-    'Workout' => :weightlifting
-  }.freeze
-
   def initialize(user)
     @user = user
   end
@@ -121,9 +106,5 @@ class StravaActivitySyncService
   def workout_distance(activity)
     distance = activity['distance'].to_f / 1000.0
     distance.round(2) if distance.positive?
-  end
-
-  def map_sport(activity)
-    SPORT_TYPES.fetch(activity['sport_type'], SPORT_TYPES.fetch(activity['type'], :other))
   end
 end
