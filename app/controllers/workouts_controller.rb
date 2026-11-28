@@ -55,7 +55,7 @@ class WorkoutsController < ApplicationController
   def workout_params
     params.expect(
       workout: [:duration, :distance, :distance_unit, :weight_unit, :calories, :workout_date, :workout_type,
-                :workout_plan_session_id, { details: {} }]
+                :workout_plan_session_id, :average_heart_rate, { details: {} }]
     )
   end
 
