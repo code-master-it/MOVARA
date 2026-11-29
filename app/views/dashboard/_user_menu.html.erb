@@ -1,3 +1,4 @@
+<% notification_center = StreakNotificationService.new(current_user).call %>
 <div class="user-menu" data-controller="user-menu">
   <button
     type="button"
@@ -8,8 +9,13 @@
     aria-expanded="false"
     title="<%= t('user.menu') %>"
   >
-    <span class="bg-gradient-to-br from-emerald-400 to-teal-500 inline-flex h-8 w-8 items-center justify-center rounded-full text-sm font-bold text-white">
+    <span class="relative bg-gradient-to-br from-emerald-400 to-teal-500 inline-flex h-8 w-8 items-center justify-center rounded-full text-sm font-bold text-white">
       <%= current_user.name&.first&.upcase || "U" %>
+      <% if notification_center.any? %>
+        <span class="absolute -right-1 -top-1 inline-flex min-w-5 h-5 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] text-white ring-2 ring-white dark:ring-slate-900">
+          <%= notification_center.count %>
+        </span>
+      <% end %>
     </span>
 
     <i class="fa fa-chevron-down text-xs transition-transform duration-200" data-user-menu-target="chevron" aria-hidden="true"></i>
@@ -39,7 +45,21 @@
         <span><%= t('profile') %></span>
       <% end %>
 
-    <button
+      <div class="relative">
+        <%= link_to notifications_path, class: "user-menu-theme w-full flex items-center justify-between gap-3 px-4 py-2 fit-text-primary fit-hover-surface-muted transition-colors border-0 bg-transparent font-inherit" do %>
+          <span class="flex items-center gap-3">
+            <i class="fa fa-bell w-4 fit-text-accent" aria-hidden="true"></i>
+            <span><%= t('notifications.title') %></span>
+          </span>
+          <% if notification_center.any? %>
+            <span class="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white">
+              <%= notification_center.count %>
+            </span>
+          <% end %>
+        <% end %>
+      </div>
+
+      <button
         type="button"
         class="user-menu-theme w-full flex items-center justify-between px-4 py-2 fit-text-primary fit-hover-surface-muted transition-colors border-0 bg-transparent font-inherit text-left"
         data-action="click->user-menu#toggleTheme"
