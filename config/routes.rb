@@ -13,6 +13,14 @@ Rails.application.routes.draw do
   resources :fatsecret_foods, only: %i[index show]
   devise_for :users
   resources :chats, only: [:index]
+  resources :notifications, only: [:index] do
+    collection do
+      patch :mark_all_read
+    end
+    member do
+      patch :mark_read
+    end
+  end
   resource :chat_responses, only: [:show]
   get '/plans', to: 'plans#index', as: :plans
   get 'unit_conversions/convert', to: 'unit_conversions#convert'

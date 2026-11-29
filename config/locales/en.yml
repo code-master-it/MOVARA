@@ -281,3 +281,21 @@ en:
     cta:
       choose: "Choose plan"
       view: "View plans"
+  notifications:
+    title: "Notifications"
+    description: "Follow streak changes and inactivity alerts."
+    empty: "You have no notifications."
+    mark_read: "Mark as read"
+    mark_all_read: "Mark all as read"
+    weight_inactive:
+      title: "Weight tracking paused"
+      body: "Your weight has not been recorded for %{days} days."
+    workout_inactive:
+      title: "Workout streak needs attention"
+      body: "It has been %{days} days since your last workout record."
+    streak_started:
+      title: "New streak started"
+      body: "You started a meal diary streak of %{weeks} weeks. Keep it going!"
+    streak_broken:
+      title: "Sequence broken"
+      body: "Your meal diary streak was broken. Start a new streak today."
