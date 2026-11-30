@@ -74,6 +74,7 @@ en:
     created: "Running was successfully created."
   workout:
     title: "Workouts"
+    singular: "Workout"
     new: "New Workout"
     edit: "Edit Workout"
     created: "Workout was successfully created."
@@ -89,6 +90,8 @@ en:
     date: "Date"
     type: "Workout Type"
     save: "Save"
+    perform_training: "Perform training"
+    completed: "Training completed"
     no_records: "No %{sport} records yet."
     training: "Training"
     training_duration: "%{hours}h %{minutes}m"

@@ -75,4 +75,14 @@ RSpec.describe '/workout_plans/:workout_plan_id/sessions', type: :request do
     expect(session.reload).to have_attributes(workout_type: 'cycling', duration: 60.0,
                                               distance: 20.0, title: 'Tempo ride')
   end
+
+  it 'renders the menu and perform-training action' do
+    sign_in client
+
+    get workout_plan_session_path(plan, session)
+
+    expect(response).to be_successful
+    expect(response.body).to include(I18n.t('diet.suggestions'))
+    expect(response.body).to include(I18n.t('workout.perform_training'))
+  end
 end
