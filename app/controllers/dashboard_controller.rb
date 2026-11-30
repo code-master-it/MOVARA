@@ -70,7 +70,8 @@ class DashboardController < ApplicationController
 
   def assign_workout_plans
     @workout_plans = visible_workout_plans
-    @current_workout_plan = current_workout_plan || @workout_plans.first
+    @workout_plan_count = @workout_plans.count
+    @current_workout_plan = current_workout_plan
     @workout_plan_sessions = workout_plan_sessions
   end
 

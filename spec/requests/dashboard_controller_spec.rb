@@ -129,6 +129,20 @@ RSpec.describe '/dashboard', type: :request do
         expect(response.body).to include(I18n.t('workout_plan.adherence'))
         expect(response.body).to include('>100%</p>')
       end
+
+      it 'shows the total number of visible workout plans' do
+        create(:workout_plan, user: user,
+                              start_date: 1.month.ago.to_date,
+                              end_date: 2.weeks.ago.to_date)
+        create(:workout_plan, user: user,
+                              start_date: Date.current,
+                              end_date: 2.weeks.from_now.to_date)
+
+        get root_path
+
+        expect(response.body).to include(I18n.t('workout_plan.title'))
+        expect(response.body).to include('fit-stat-value">2</p>')
+      end
     end
   end
 

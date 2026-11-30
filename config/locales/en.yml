@@ -237,6 +237,7 @@ en:
     sessions: "Sessions"
     no_sessions: "This workout plan has no sessions."
     no_upcoming_sessions: "No upcoming sessions in this plan."
+    no_current: "No plan active today"
     none: "No workout plan assigned."
     unauthorized_create: "Only assigned physical educators can create workout plans."
     created: "Workout plan created."

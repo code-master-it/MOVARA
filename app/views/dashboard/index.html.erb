@@ -62,11 +62,15 @@
         </span>
         <div>
           <p class="fit-stat-label"><%= t('workout_plan.title') %></p>
-          <% if @current_workout_plan %>
-            <p class="fit-stat-value"><%= @workout_plan_sessions.count %></p>
-            <p class="mt-1 text-xs font-semibold fit-text-secondary">
-              <%= l(@current_workout_plan.start_date, format: :short) %> — <%= l(@current_workout_plan.end_date, format: :short) %>
-            </p>
+          <% if @workout_plan_count.positive? %>
+            <p class="fit-stat-value"><%= @workout_plan_count %></p>
+            <% if @current_workout_plan %>
+              <p class="mt-1 text-xs font-semibold fit-text-secondary">
+                <%= l(@current_workout_plan.start_date, format: :short) %> — <%= l(@current_workout_plan.end_date, format: :short) %>
+              </p>
+            <% else %>
+              <p class="mt-1 text-xs font-semibold fit-text-secondary"><%= t('workout_plan.no_current') %></p>
+            <% end %>
           <% else %>
             <p class="fit-stat-value"><%= t('workout_plan.none') %></p>
           <% end %>
