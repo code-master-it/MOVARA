@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_11_27_010110) do
+ActiveRecord::Schema[8.0].define(version: 2026_11_28_130000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -79,6 +79,20 @@ ActiveRecord::Schema[8.0].define(version: 2026_11_27_010110) do
     t.bigint "meal_diary_id"
     t.index ["diet_id"], name: "index_meals_on_diet_id"
     t.index ["meal_diary_id"], name: "index_meals_on_meal_diary_id"
+  end
+
+  create_table "notifications", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "category", null: false
+    t.string "title", null: false
+    t.text "body", null: false
+    t.string "action_type"
+    t.string "action_key"
+    t.datetime "read_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id", "action_type", "action_key"], name: "index_notifications_on_user_action", unique: true
+    t.index ["user_id"], name: "index_notifications_on_user_id"
   end
 
   create_table "professional_assignments", force: :cascade do |t|
@@ -270,6 +284,10 @@ ActiveRecord::Schema[8.0].define(version: 2026_11_27_010110) do
     t.string "country_code"
     t.string "professional_credential"
     t.string "professional_registration_number"
+    t.integer "zone_1_max", default: 119, null: false
+    t.integer "zone_2_max", default: 139, null: false
+    t.integer "zone_3_max", default: 159, null: false
+    t.integer "zone_4_max", default: 179, null: false
     t.index ["account_type"], name: "index_users_on_account_type"
     t.index ["email"], name: "index_users_on_email", unique: true
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
@@ -329,6 +347,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_11_27_010110) do
     t.string "weight_unit", default: "kg", null: false
     t.bigint "strava_activity_id"
     t.bigint "workout_plan_session_id"
+    t.integer "average_heart_rate"
     t.index ["user_id", "strava_activity_id"], name: "index_workouts_on_user_id_and_strava_activity_id", unique: true, where: "(strava_activity_id IS NOT NULL)"
     t.index ["user_id"], name: "index_workouts_on_user_id"
     t.index ["workout_plan_session_id"], name: "index_workouts_on_workout_plan_session_id", unique: true
@@ -341,6 +360,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_11_27_010110) do
   add_foreign_key "meal_foods", "meals"
   add_foreign_key "meals", "diets"
   add_foreign_key "meals", "meal_diaries"
+  add_foreign_key "notifications", "users"
   add_foreign_key "professional_assignments", "users", column: "client_id"
   add_foreign_key "professional_assignments", "users", column: "nutritionist_id"
   add_foreign_key "professional_assignments", "users", column: "physical_educator_id"

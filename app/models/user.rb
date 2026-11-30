@@ -11,6 +11,7 @@ class User < ApplicationRecord
   has_many :meal_diaries, dependent: :destroy
   has_many :workouts, dependent: :destroy
   has_many :chat_messages, dependent: :destroy
+  has_many :notifications, dependent: :destroy
   has_one :professional_assignment, foreign_key: :client_id, dependent: :destroy,
                                     inverse_of: :client
   has_many :nutritionist_assignments, class_name: 'ProfessionalAssignment',
