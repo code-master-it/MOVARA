@@ -93,8 +93,8 @@ class TrainingZonesController < ApplicationController
       workouts.sum(&:average_heart_rate).to_f / workouts.size
     end
 
-    @start_date.upto(@end_date).to_h do |date|
-      [date.strftime('%b %d'), values_by_date[date]&.round]
+    values_by_date.sort_by { |date, _value| date }.to_h do |date, value|
+      [date.strftime('%b %d'), value.round]
     end
   end
 end

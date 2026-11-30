@@ -79,15 +79,15 @@
           <p class="flex h-[320px] items-center justify-center rounded-xl border border-dashed fit-surface-muted fit-border-subtle fit-text-secondary"><%= t('training_zones.no_period_data') %></p>
         </div>
       <% else %>
-        <%= line_chart @heart_rate_chart,
+        <%= area_chart @heart_rate_chart,
               discrete: true,
               height: "320px",
               colors: ["#ef4444"],
               library: {
                 plugins: { legend: { display: false } },
-                elements: { line: { tension: 0.35, borderWidth: 3 }, point: { radius: 4, hoverRadius: 6 } },
+                elements: { line: { tension: 0.4 } },
                 scales: {
-                  x: { grid: { display: false }, ticks: { maxTicksLimit: 7, maxRotation: 0 } },
+                  x: { grid: { display: false }, ticks: { maxTicksLimit: 10, maxRotation: 0 } },
                   y: { title: { display: true, text: "bpm" } }
                 }
               } %>
