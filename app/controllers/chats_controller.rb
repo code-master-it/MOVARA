@@ -2,6 +2,7 @@
 
 class ChatsController < ApplicationController
   before_action :authenticate_user!
+  before_action :authorize_coach!
 
   PER_PAGE = 5
 
@@ -14,6 +15,12 @@ class ChatsController < ApplicationController
   end
 
   private
+
+  def authorize_coach!
+    return if PremiumFeaturePolicy.new(current_user).coach?
+
+    redirect_to plans_path, alert: I18n.t('premium.coach_required')
+  end
 
   def apply_filter(messages)
     return messages if params[:after_id].blank?

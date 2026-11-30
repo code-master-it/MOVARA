@@ -16,11 +16,13 @@ class User < ApplicationRecord
                                     inverse_of: :client
   has_many :nutritionist_assignments, class_name: 'ProfessionalAssignment',
                                       foreign_key: :nutritionist_id, dependent: :nullify, inverse_of: :nutritionist
+  has_many :nutritionist_clients, through: :nutritionist_assignments, source: :client
   has_many :physical_educator_assignments,
            class_name: 'ProfessionalAssignment',
            foreign_key: :physical_educator_id,
            dependent: :nullify,
            inverse_of: :physical_educator
+  has_many :physical_educator_clients, through: :physical_educator_assignments, source: :client
   has_many :workout_plans, dependent: :destroy
 
   def current_diet
@@ -79,6 +81,18 @@ class User < ApplicationRecord
 
   def professional_credentials_present?
     country_code.present? && professional_credential.present? && professional_registration_number.present?
+  end
+
+  def premium_access?
+    account_type_premium? || account_type_professional? || account_type_admin?
+  end
+
+  def coach_access?
+    premium_access?
+  end
+
+  def strava_access?
+    premium_access?
   end
 
   private

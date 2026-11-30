@@ -1,4 +1,7 @@
 en:
+  premium:
+    coach_required: "Coach access requires a premium account."
+    strava_required: "Strava integration requires a premium account."
   units:
     kg: "Kilograms (kg)"
     lbs: "Pounds (lbs)"

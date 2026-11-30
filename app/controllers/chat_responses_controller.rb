@@ -4,6 +4,7 @@ class ChatResponsesController < ApplicationController
   include ActionController::Live
 
   before_action :authenticate_user!
+  before_action :authorize_coach!
 
   def show
     user_prompt = params[:prompt].to_s.strip
@@ -14,6 +15,12 @@ class ChatResponsesController < ApplicationController
   end
 
   private
+
+  def authorize_coach!
+    return if PremiumFeaturePolicy.new(current_user).coach?
+
+    redirect_to plans_path, alert: I18n.t('premium.coach_required')
+  end
 
   def configure_stream_headers
     response.headers['Content-type'] = 'text/event-stream'

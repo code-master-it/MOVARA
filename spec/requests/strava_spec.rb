@@ -3,7 +3,7 @@
 require 'rails_helper'
 
 RSpec.describe '/strava', type: :request do
-  let(:user) { create(:user) }
+  let(:user) { create(:user, account_type: :premium) }
 
   before do
     sign_in user
