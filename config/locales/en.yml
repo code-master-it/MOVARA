@@ -13,6 +13,10 @@ en:
   strava:
     connected: "Strava connected successfully."
     disconnected: "Strava disconnected."
+    disconnected_and_deleted:
+      one: "Strava disconnected and 1 imported workout deleted."
+      other: "Strava disconnected and %{count} imported workouts deleted."
+    revoke_error: "We could not revoke MOVARA's access on Strava. You can remove it in your Strava settings under My Apps."
     connect_error: "Could not connect to Strava: %{message}"
     sync_success: "%{count} activity/activities imported from Strava."
     sync_error: "Could not synchronize: %{message}"
