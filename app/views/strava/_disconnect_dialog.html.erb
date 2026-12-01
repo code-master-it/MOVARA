@@ -1,0 +1,47 @@
+<% imported_workouts = current_user.workouts.from_strava.count %>
+<div data-controller="dialog" data-action="turbo:before-cache@document->dialog#close">
+  <button type="button" class="tw-btn-danger" data-action="dialog#open">
+    <i class="fa fa-link-slash mr-2" aria-hidden="true"></i><%= t('strava.disconnect_dialog.open') %>
+  </button>
+
+  <dialog class="fit-dialog"
+          aria-labelledby="strava-disconnect-title"
+          data-dialog-target="dialog"
+          data-action="click->dialog#closeOnBackdrop">
+    <div class="p-6 space-y-3">
+      <h2 id="strava-disconnect-title" class="text-lg font-bold fit-text-primary">
+        <%= t('strava.disconnect_dialog.title') %>
+      </h2>
+      <p class="text-sm fit-text-secondary"><%= t('strava.disconnect_dialog.description') %></p>
+      <% if imported_workouts.positive? %>
+        <p class="text-sm fit-text-primary">
+          <%= t('strava.disconnect_dialog.imported_workouts', count: imported_workouts) %>
+        </p>
+      <% end %>
+
+      <div class="flex flex-wrap justify-end gap-2 pt-3">
+        <button type="button" class="tw-btn-secondary" data-action="dialog#close">
+          <%= t('strava.disconnect_dialog.cancel') %>
+        </button>
+
+        <% if imported_workouts.positive? %>
+          <%= button_to t('strava.disconnect_dialog.keep_workouts'), strava_disconnect_path,
+                method: :delete,
+                params: { delete_workouts: false },
+                class: "tw-btn-secondary",
+                form: { data: { turbo_frame: "_top" } } %>
+          <%= button_to t('strava.disconnect_dialog.delete_workouts'), strava_disconnect_path,
+                method: :delete,
+                params: { delete_workouts: true },
+                class: "tw-btn-danger",
+                form: { data: { turbo_frame: "_top" } } %>
+        <% else %>
+          <%= button_to t('strava.disconnect_dialog.confirm'), strava_disconnect_path,
+                method: :delete,
+                class: "tw-btn-danger",
+                form: { data: { turbo_frame: "_top" } } %>
+        <% end %>
+      </div>
+    </div>
+  </dialog>
+</div>
