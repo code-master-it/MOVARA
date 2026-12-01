@@ -66,6 +66,31 @@ RSpec.describe StravaApiService do
     end
   end
 
+  describe '#deauthorize' do
+    before do
+      user.update!(strava_access_token: 'access', strava_token_expires_at: 1.hour.from_now)
+    end
+
+    it 'revokes the access token on Strava' do
+      response = Net::HTTPOK.new('1.1', '200', 'OK')
+      allow(response).to receive(:body).and_return({ access_token: 'access' }.to_json)
+      allow(Net::HTTP).to receive(:post_form).and_return(response)
+
+      service.deauthorize
+
+      expect(Net::HTTP).to have_received(:post_form)
+        .with(URI(described_class::DEAUTHORIZE_URL), { access_token: 'access' })
+    end
+
+    it 'raises a service error when Strava rejects the revocation' do
+      response = Net::HTTPUnauthorized.new('1.1', '401', 'Unauthorized')
+      allow(response).to receive(:body).and_return({ message: 'Authorization Error' }.to_json)
+      allow(Net::HTTP).to receive(:post_form).and_return(response)
+
+      expect { service.deauthorize }.to raise_error(StravaApiService::Error, 'Authorization Error')
+    end
+  end
+
   describe '#access_token' do
     it 'refreshes an expired access token' do
       user.update!(

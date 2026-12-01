@@ -99,6 +99,30 @@ RSpec.describe '/workouts', type: :request do
         expect(response.body).to include('data-scroll-position-key-value="workouts-filter-scroll"')
         expect(response.body).to include('scroll-position#save')
       end
+
+      context 'when a premium user has Strava connected' do
+        before do
+          user.update!(account_type: :premium, strava_athlete_id: 123)
+        end
+
+        it 'asks whether to keep or delete the imported workouts on disconnect' do
+          create(:running, user: user, strava_activity_id: 111_111)
+          create(:running, user: user, strava_activity_id: 222_222)
+
+          get workouts_path
+
+          expect(response.body).to include(I18n.t('strava.disconnect_dialog.imported_workouts', count: 2))
+          expect(response.body).to include(I18n.t('strava.disconnect_dialog.keep_workouts'))
+          expect(response.body).to include(I18n.t('strava.disconnect_dialog.delete_workouts'))
+        end
+
+        it 'only offers to disconnect when no workout was imported' do
+          get workouts_path
+
+          expect(response.body).to include(I18n.t('strava.disconnect_dialog.title'))
+          expect(response.body).not_to include(I18n.t('strava.disconnect_dialog.delete_workouts'))
+        end
+      end
     end
 
     describe 'GET /new' do
