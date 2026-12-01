@@ -3,7 +3,7 @@
 require 'rails_helper'
 
 RSpec.describe '/workout_plans/:workout_plan_id/sessions', type: :request do
-  let(:client) { create(:user) }
+  let(:client) { create(:user, account_type: :premium) }
   let(:educator) do
     create(:user, account_type: :professional, professional_type: :physical_educator,
                   country_code: 'BR', professional_credential: 'CREF',
@@ -82,7 +82,7 @@ RSpec.describe '/workout_plans/:workout_plan_id/sessions', type: :request do
     get workout_plan_session_path(plan, session)
 
     expect(response).to be_successful
-    expect(response.body).to include(I18n.t('diet.suggestions'))
+    expect(response.body).to include(CGI.escapeHTML(I18n.t('diet.suggestions')))
     expect(response.body).to include(I18n.t('workout.perform_training'))
   end
 end
