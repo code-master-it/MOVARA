@@ -75,6 +75,8 @@ RSpec.describe Diet, type: :model do
 
   describe '.active' do
     it 'returns only diets active today' do
+      described_class.destroy_all
+
       active = create(:diet, start_date: Date.current - 1.day, end_date: Date.current + 1.day)
       create(:diet, start_date: Date.current - 2.days, end_date: Date.current - 1.day)
       create(:diet, start_date: Date.current + 1.day, end_date: Date.current + 2.days)
