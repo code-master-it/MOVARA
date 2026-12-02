@@ -29,6 +29,7 @@ class TrainingZonesController < ApplicationController
   private
 
   def assign_zone_form_data
+    current_user.reload
     @selected_type = params[:type].presence
     assign_date_range
     assign_zone_data
@@ -78,10 +79,6 @@ class TrainingZonesController < ApplicationController
   def predominant_zone_number
     number, count = @zone_counts.max_by { |_number, zone_count| zone_count }
     count.positive? ? number : nil
-  end
-
-  def zone_for(bpm)
-    current_user.training_zone_for(bpm)
   end
 
   def zone_params
