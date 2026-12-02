@@ -70,7 +70,9 @@ class DashboardController < ApplicationController
 
   def assign_workout_plans
     @workout_plans = visible_workout_plans
-    @workout_plan_count = @workout_plans.count
+    @workout_plan_count = @workout_plans
+                          .where('start_date <= ? AND end_date >= ?', Date.current, Date.current)
+                          .count
     @current_workout_plan = current_workout_plan
     @workout_plan_sessions = workout_plan_sessions
   end

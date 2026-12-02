@@ -32,7 +32,8 @@ class WorkoutPlanSessionsController < ApplicationController
   private
 
   def set_session
-    @session = WorkoutPlanSession.find(params.expect(:id))
+    workout_plan = WorkoutPlan.find(params.expect(:workout_plan_id))
+    @session = workout_plan.sessions.find(params.expect(:id))
   end
 
   def session_params
