@@ -1,4 +1,4 @@
-<% notification_center = StreakNotificationService.new(current_user).call %>
+<% notification_center = current_user.account_type_professional? ? [] : StreakNotificationService.new(current_user).call %>
 <div class="user-menu" data-controller="user-menu">
   <button
     type="button"
@@ -50,19 +50,21 @@
         <span><%= t('profile') %></span>
       <% end %>
 
-      <div class="relative">
-        <%= link_to notifications_path, class: "user-menu-theme w-full flex items-center justify-between gap-3 px-4 py-2 fit-text-primary fit-hover-surface-muted transition-colors border-0 bg-transparent font-inherit" do %>
-          <span class="flex items-center gap-3">
-            <i class="fa fa-bell w-4 fit-text-accent" aria-hidden="true"></i>
-            <span><%= t('notifications.title') %></span>
-          </span>
-          <% if notification_center.any? %>
-            <span class="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white">
-              <%= notification_center.count %>
+      <% unless current_user.account_type_professional? %>
+        <div class="relative">
+          <%= link_to notifications_path, class: "user-menu-theme w-full flex items-center justify-between gap-3 px-4 py-2 fit-text-primary fit-hover-surface-muted transition-colors border-0 bg-transparent font-inherit" do %>
+            <span class="flex items-center gap-3">
+              <i class="fa fa-bell w-4 fit-text-accent" aria-hidden="true"></i>
+              <span><%= t('notifications.title') %></span>
             </span>
+            <% if notification_center.any? %>
+              <span class="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white">
+                <%= notification_center.count %>
+              </span>
+            <% end %>
           <% end %>
-        <% end %>
-      </div>
+        </div>
+      <% end %>
 
       <button
         type="button"
