@@ -35,7 +35,13 @@
           <th class="px-4 py-3 text-left font-semibold fit-text-primary"><%= t('professional_dashboard.client') %></th>
           <th class="px-4 py-3 text-left font-semibold fit-text-primary"><%= t('professional_dashboard.active_plan') %></th>
           <th class="px-4 py-3 text-left font-semibold fit-text-primary"><%= t('professional_dashboard.recent_weight') %></th>
-          <th class="px-4 py-3 text-left font-semibold fit-text-primary"><%= t('professional_dashboard.recent_workout') %></th>
+          <th class="px-4 py-3 text-left font-semibold fit-text-primary">
+            <% if current_user.valid_nutritionist? %>
+              <%= t('professional_dashboard.diet_end_date') %>
+            <% else %>
+              <%= t('professional_dashboard.recent_workout') %>
+            <% end %>
+          </th>
           <th class="px-4 py-3 text-right font-semibold fit-text-primary"><%= t('actions') %></th>
         </tr>
       </thead>
@@ -62,7 +68,13 @@
               <% end %>
             </td>
             <td class="px-4 py-3 fit-text-secondary">
-              <% if recent_workout %>
+              <% if current_user.valid_nutritionist? %>
+                <% if summary[:active_diet] %>
+                  <%= l(summary[:active_diet].end_date, format: :short) %>
+                <% else %>
+                  --
+                <% end %>
+              <% elsif recent_workout %>
                 <%= l(recent_workout.workout_date, format: :short) %> · <%= workout_duration(recent_workout.duration) %>
               <% else %>
                 --
@@ -72,10 +84,10 @@
               <% if current_user.valid_nutritionist? %>
                 <% active_diet = summary[:active_diet] %>
                 <% if active_diet %>
-                  <%= link_to diet_path(active_diet), class: "fit-icon-btn fit-icon-btn-show", title: t('professional_dashboard.view_diet'), aria: { label: t('professional_dashboard.view_diet') } do %>
+                  <%= link_to diet_path(active_diet, user_id: client.id), data: { turbo_frame: '_top' }, class: "fit-icon-btn fit-icon-btn-show", title: t('professional_dashboard.view_diet'), aria: { label: t('professional_dashboard.view_diet') } do %>
                     <i class="fa fa-eye" aria-hidden="true"></i>
                   <% end %>
-                  <%= link_to edit_diet_path(active_diet), class: "fit-icon-btn fit-icon-btn-edit", title: t('edit'), aria: { label: t('edit') } do %>
+                  <%= link_to edit_diet_path(active_diet, user_id: client.id), data: { turbo_frame: '_top' }, class: "fit-icon-btn fit-icon-btn-edit", title: t('edit'), aria: { label: t('edit') } do %>
                     <i class="fa fa-pencil text-lg"></i>
                   <% end %>
                 <% else %>
