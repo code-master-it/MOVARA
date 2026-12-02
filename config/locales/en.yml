@@ -356,3 +356,6 @@ en:
     view_diet: "View client diets"
     view_plan: "View client workout plans"
     no_clients: "No clients are assigned yet."
+  session_title: "Session title"
+  session_notes: "Session notes"
+  add_session: "Add session"
