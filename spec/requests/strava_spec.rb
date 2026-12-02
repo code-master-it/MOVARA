@@ -113,19 +113,62 @@ RSpec.describe '/strava', type: :request do
   end
 
   describe 'DELETE /strava/disconnect' do
-    it 'removes stored Strava credentials' do
+    let(:api) { instance_double(StravaApiService, deauthorize: { 'access_token' => 'access' }) }
+
+    before do
       user.update!(
         strava_athlete_id: 123,
         strava_access_token: 'access',
         strava_refresh_token: 'refresh',
-        strava_token_expires_at: 1.hour.from_now
+        strava_token_expires_at: 1.hour.from_now,
+        strava_sync_status: 'synced',
+        strava_sync_imported_count: 2
       )
+      create(:running, user: user, strava_activity_id: 111_111)
+      create(:running, user: user, strava_activity_id: 222_222)
+      create(:running, user: user)
+      allow(StravaApiService).to receive(:new).with(user).and_return(api)
+    end
+
+    it 'revokes Strava access, clears the connection and keeps workouts' do
+      delete strava_disconnect_path
+
+      expect(api).to have_received(:deauthorize)
+      expect(response).to redirect_to(workouts_path)
+      expect(flash[:notice]).to eq(I18n.t('strava.disconnected'))
+      expect(flash[:alert]).to be_nil
+      expect(user.reload).to have_attributes(
+        strava_athlete_id: nil,
+        strava_access_token: nil,
+        strava_sync_status: 'idle',
+        strava_sync_imported_count: 0
+      )
+      expect(user.workouts.count).to eq(3)
+    end
+
+    it 'keeps imported workouts when the user chooses to keep them' do
+      delete strava_disconnect_path, params: { delete_workouts: 'false' }
+
+      expect(user.workouts.from_strava.count).to eq(2)
+    end
+
+    it 'deletes imported workouts when the user chooses to delete them' do
+      delete strava_disconnect_path, params: { delete_workouts: 'true' }
+
+      expect(flash[:notice]).to eq(I18n.t('strava.disconnected_and_deleted', count: 2))
+      expect(user.workouts.from_strava.count).to eq(0)
+      expect(user.workouts.count).to eq(1)
+    end
+
+    it 'disconnects locally and warns the user when Strava revocation fails' do
+      allow(api).to receive(:deauthorize).and_raise(StravaApiService::Error, 'Strava unavailable')
 
       delete strava_disconnect_path
 
       expect(response).to redirect_to(workouts_path)
-      expect(user.reload.strava_athlete_id).to be_nil
-      expect(user.strava_access_token).to be_nil
+      expect(flash[:notice]).to eq(I18n.t('strava.disconnected'))
+      expect(flash[:alert]).to eq(I18n.t('strava.revoke_error'))
+      expect(user.reload.strava_access_token).to be_nil
     end
   end
 end

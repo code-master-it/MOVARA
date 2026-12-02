@@ -7,6 +7,7 @@ require 'uri'
 class StravaApiService
   AUTHORIZE_URL = 'https://www.strava.com/oauth/authorize'
   TOKEN_URL = 'https://www.strava.com/oauth/token'
+  DEAUTHORIZE_URL = 'https://www.strava.com/oauth/deauthorize'
   ACTIVITIES_URL = 'https://www.strava.com/api/v3/athlete/activities'
 
   class Error < StandardError; end
@@ -63,6 +64,11 @@ class StravaApiService
                          refresh_token: @user.strava_refresh_token)
 
     store_tokens(response)
+  end
+
+  # Revokes every access and refresh token Strava issued to this app for the athlete.
+  def deauthorize
+    post_form(DEAUTHORIZE_URL, access_token: access_token)
   end
 
   private

@@ -875,6 +875,22 @@ h6,
   color: var(--feedback-danger-text);
 }
 
+/* Modal dialog (native <dialog> opened with showModal) */
+.fit-dialog {
+  width: min(28rem, calc(100% - 2rem));
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--surface-card-border);
+  border-radius: 1rem;
+  background-color: var(--surface-muted);
+  color: var(--text-primary);
+  box-shadow: 0 20px 40px rgba(15, 23, 42, 0.25);
+}
+
+.fit-dialog::backdrop {
+  background: rgba(15, 23, 42, 0.55);
+}
+
 /* Date and number inputs */
 input[type="number"]::-webkit-outer-spin-button,
 input[type="number"]::-webkit-inner-spin-button {
