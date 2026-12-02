@@ -17,7 +17,7 @@
     </div>
 
     <div>
-      <%= session.label :title, t('workout_plan.current_plan'), class: 'tw-label' %>
+      <%= session.label :title, t('workout_plan.session_title'), class: 'tw-label' %>
       <%= session.text_field :title, class: 'tw-input' %>
     </div>
 
@@ -40,7 +40,7 @@
     </div>
 
     <div class="md:col-span-2">
-      <%= session.label :notes, t('workout_plan.sessions'), class: 'tw-label' %>
+      <%= session.label :notes, t('workout_plan.session_notes'), class: 'tw-label' %>
       <%= session.text_area :notes, rows: 3, class: 'tw-input' %>
     </div>
   </div>

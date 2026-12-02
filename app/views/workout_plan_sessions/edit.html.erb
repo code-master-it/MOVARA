@@ -27,7 +27,7 @@
         <%= form.date_field :session_date, class: 'tw-input' %>
       </div>
       <div>
-        <%= form.label :title, t('workout_plan.current_plan'), class: 'tw-label' %>
+        <%= form.label :title, t('workout_plan.session_title'), class: 'tw-label' %>
         <%= form.text_field :title, class: 'tw-input' %>
       </div>
       <div>
@@ -43,7 +43,7 @@
         <%= form.select :distance_unit, unit_options(MeasurementUnits::DISTANCES::ALL), {}, class: 'tw-input' %>
       </div>
       <div class="md:col-span-2">
-        <%= form.label :notes, t('workout_plan.sessions'), class: 'tw-label' %>
+        <%= form.label :notes, t('workout_plan.session_notes'), class: 'tw-label' %>
         <%= form.text_area :notes, rows: 4, class: 'tw-input' %>
       </div>
     </div>

@@ -43,32 +43,46 @@ class ProfessionalDashboardDataService
   end
 
   def client_summaries(clients)
+    data = bulk_client_data(clients.map(&:id))
+
     clients.map do |client|
       {
         client:,
-        recent_weight: client.weights.order(weight_date: :desc).first,
-        recent_workout: client.workouts.order(workout_date: :desc).first,
-        active_diet: active_diet_for(client),
-        active_workout_plan: active_workout_plan_for(client)
+        recent_weight: data[:weights][client.id],
+        recent_workout: data[:workouts][client.id],
+        active_diet: data[:diets][client.id],
+        active_workout_plan: data[:plans][client.id]
       }
     end
   end
 
-  def active_diet_for(client)
-    return unless @professional.valid_nutritionist?
-
-    Diet.where(user: client, nutritionist: @professional)
-        .where('start_date <= ? AND end_date >= ?', Date.current, Date.current)
-        .order(start_date: :desc)
-        .first
+  def bulk_client_data(client_ids)
+    {
+      weights: latest_by_client(Weight.where(user_id: client_ids), :weight_date),
+      workouts: latest_by_client(Workout.where(user_id: client_ids), :workout_date),
+      diets: active_diets_by_client(client_ids),
+      plans: active_plans_by_client(client_ids)
+    }
   end
 
-  def active_workout_plan_for(client)
-    return unless @professional.valid_physical_educator?
+  def active_diets_by_client(client_ids)
+    latest_by_client(
+      Diet.where(user_id: client_ids, nutritionist: @professional)
+          .where('start_date <= ? AND end_date >= ?', Date.current, Date.current),
+      :start_date
+    )
+  end
 
-    WorkoutPlan.where(user: client, physical_educator: @professional)
-               .where('start_date <= ? AND end_date >= ?', Date.current, Date.current)
-               .order(start_date: :desc)
-               .first
+  def active_plans_by_client(client_ids)
+    latest_by_client(
+      WorkoutPlan.where(user_id: client_ids, physical_educator: @professional)
+                 .where('start_date <= ? AND end_date >= ?', Date.current, Date.current),
+      :start_date
+    )
+  end
+
+  def latest_by_client(relation, date_column)
+    records = relation.order(date_column => :desc).to_a
+    records.group_by(&:user_id).transform_values(&:first)
   end
 end
