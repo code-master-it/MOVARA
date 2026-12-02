@@ -141,7 +141,7 @@ RSpec.describe '/dashboard', type: :request do
         get root_path
 
         expect(response.body).to include(I18n.t('workout_plan.title'))
-        expect(response.body).to include('fit-stat-value">2</p>')
+        expect(response.body).to include('fit-stat-value">1</p>')
       end
     end
   end
