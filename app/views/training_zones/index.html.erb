@@ -76,7 +76,7 @@
 
       <% if @heart_rate_chart.values.compact.empty? %>
         <div class="flex h-[320px] items-center justify-center rounded-xl border border-dashed fit-surface-muted fit-border-subtle">
-          <p class="flex h-[320px] items-center justify-center rounded-xl border border-dashed fit-surface-muted fit-border-subtle fit-text-secondary"><%= t('training_zones.no_period_data') %></p>
+          <p class="fit-text-secondary"><%= t('training_zones.no_period_data') %></p>
         </div>
       <% else %>
         <%= area_chart @heart_rate_chart,

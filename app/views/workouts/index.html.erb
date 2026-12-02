@@ -105,7 +105,7 @@
                 <%= workout.workout_date.strftime("%b %d, %Y") %>
               </td>
               <td class="fit-td">
-                <%= workout_duration(workout.duration) %> min
+                <%= workout_duration(workout.duration) %>
                 <% if workout.average_heart_rate.present? %>
                   <span class="block text-xs fit-text-secondary"><%= workout.average_heart_rate %> bpm</span>
                 <% end %>

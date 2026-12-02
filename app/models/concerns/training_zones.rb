@@ -31,8 +31,8 @@ module TrainingZones
 
   def training_zone_limits_are_increasing
     limits = [zone_1_max, zone_2_max, zone_3_max, zone_4_max]
-    return if limits.each_cons(2).all? { |low, high| low < high }
+    return if limits.any?(&:nil?) || limits.each_cons(2).all? { |low, high| low < high }
 
-    errors.add(:zone_1_max, 'must define increasing zone limits')
+    errors.add(:zone_1_max, :not_increasing)
   end
 end
