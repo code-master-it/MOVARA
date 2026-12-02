@@ -85,4 +85,15 @@ RSpec.describe '/workout_plans/:workout_plan_id/sessions', type: :request do
     expect(response.body).to include(CGI.escapeHTML(I18n.t('diet.suggestions')))
     expect(response.body).to include(I18n.t('workout.perform_training'))
   end
+
+  it 'does not load a session from another workout plan' do
+    other_plan = create(:workout_plan, user: client, physical_educator: educator)
+    other_session = create(:workout_plan_session, workout_plan: other_plan,
+                                                  session_date: other_plan.start_date)
+    sign_in educator
+
+    get workout_plan_session_path(plan, other_session)
+
+    expect(response).to have_http_status(:not_found)
+  end
 end

@@ -46,4 +46,18 @@ RSpec.describe WorkoutPlan, type: :model do
     expect(plan).to be_valid
     expect(plan.sessions.first.workout_type).to eq('running')
   end
+
+  it 'rejects nested sessions without a session date' do
+    educator = create(:user, account_type: :professional, professional_type: :physical_educator,
+                             country_code: 'BR', professional_credential: 'CREF',
+                             professional_registration_number: '456')
+    plan = described_class.new(
+      user: create(:user), physical_educator: educator,
+      start_date: Date.current, end_date: 1.week.from_now.to_date,
+      sessions_attributes: [{ session_date: nil, workout_type: :running, duration: 45 }]
+    )
+
+    expect(plan).to be_valid
+    expect(plan.sessions).to be_empty
+  end
 end
