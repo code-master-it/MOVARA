@@ -2,6 +2,7 @@
 
 class User < ApplicationRecord
   include StravaSyncState
+  include TrainingZones
 
   devise :database_authenticatable, :registerable,
          :recoverable, :rememberable, :validatable

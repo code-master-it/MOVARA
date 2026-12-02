@@ -63,6 +63,12 @@
       </div>
 
 
+      <div>
+        <%= form.label :average_heart_rate, t('workout.average_heart_rate'), class: "tw-label" %>
+        <%= form.number_field :average_heart_rate, min: 1, max: 300, step: 1, class: "tw-input", placeholder: "e.g. 145" %>
+      </div>
+
+
       <%= render "workouts/details/running", form: form %>
       <%= render "workouts/details/cycling", form: form %>
       <%= render "workouts/details/walking", form: form %>

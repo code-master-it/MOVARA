@@ -1,4 +1,11 @@
 en:
+  activerecord:
+    errors:
+      models:
+        user:
+          attributes:
+            zone_1_max:
+              not_increasing: "must define increasing zone limits"
   premium:
     coach_required: "Coach access requires a premium account."
     strava_required: "Strava integration requires a premium account."
@@ -78,6 +85,7 @@ en:
     distance: "Distance (%{unit})"
     distance_label: "Distance"
     calories: "Calories (kcal, optional)"
+    average_heart_rate: "Average heart rate (bpm, optional)"
     date: "Date"
     type: "Workout Type"
     save: "Save"
@@ -302,3 +310,33 @@ en:
     streak_broken:
       title: "Sequence broken"
       body: "Your meal diary streak was broken. Start a new streak today."
+  training_zones:
+    eyebrow: "Heart-rate training"
+    title: "Training Zones"
+    subtitle: "Use average heart rate to understand the intensity of your workouts."
+    predominant_period: "Predominant zone — last %{count} days"
+    no_data: "No heart-rate data recorded in the selected period."
+    no_period_data: "No heart-rate data in the selected period."
+    personal_limits: "Personal zone limits"
+    heart_rate_chart: "Heart rate by day"
+    predominant_period: "Predominant zone — last %{count} days"
+    no_period_data: "No heart-rate data in the selected period."
+    start_date: "Start date"
+    end_date: "End date"
+    apply: "Apply"
+    days: "days"
+    maximum_bpm: "Maximum BPM"
+    save: "Save zones"
+    saved: "Training zones updated."
+    names:
+      zone_1: "Zone 1 — Recovery"
+      zone_2: "Zone 2 — Aerobic"
+      zone_3: "Zone 3 — Tempo"
+      zone_4: "Zone 4 — Threshold"
+      zone_5: "Zone 5 — Maximum"
+    descriptions:
+      zone_1: "Easy effort for recovery and movement foundations."
+      zone_2: "Comfortable aerobic work that builds endurance."
+      zone_3: "Moderate-high intensity for sustained aerobic capacity."
+      zone_4: "Hard effort around your functional threshold."
+      zone_5: "Very hard efforts for short maximum-intensity intervals."

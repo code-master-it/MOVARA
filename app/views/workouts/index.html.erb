@@ -106,6 +106,9 @@
               </td>
               <td class="fit-td">
                 <%= workout_duration(workout.duration) %>
+                <% if workout.average_heart_rate.present? %>
+                  <span class="block text-xs fit-text-secondary"><%= workout.average_heart_rate %> bpm</span>
+                <% end %>
               </td>
               <td class="fit-td">
                 <% case workout.workout_type.to_sym %>
