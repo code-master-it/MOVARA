@@ -331,6 +331,112 @@ RSpec.describe '/dashboard', type: :request do
       expect(response.body).not_to include(I18n.t('dashboard.description'))
     end
 
+    it 'shows a client email linking form' do
+      nutritionist = create(:user, account_type: :professional,
+                                   professional_type: :nutritionist,
+                                   country_code: 'BR',
+                                   professional_credential: 'CRN',
+                                   professional_registration_number: '123')
+      sign_in nutritionist
+
+      get root_path
+
+      expect(response.body).to include(I18n.t('professional_assignment.link_client'))
+      expect(response.body).to include(professional_assignments_path)
+    end
+
+    it 'links a client by email as the signed-in nutritionist' do
+      nutritionist = create(:user, account_type: :professional,
+                                   professional_type: :nutritionist,
+                                   country_code: 'BR',
+                                   professional_credential: 'CRN',
+                                   professional_registration_number: '123')
+      client = create(:user, name: 'Email Client', email: 'client@example.com')
+      sign_in nutritionist
+
+      post professional_assignments_path, params: { email: 'CLIENT@example.com' }
+
+      expect(response).to redirect_to(root_path)
+      expect(client.reload.nutritionist).to eq(nutritionist)
+      expect(flash[:notice]).to include(client.name)
+    end
+
+    it 'shows a remove button with confirmation for assigned clients' do
+      nutritionist = create(:user, account_type: :professional,
+                                   professional_type: :nutritionist,
+                                   country_code: 'BR',
+                                   professional_credential: 'CRN',
+                                   professional_registration_number: '123')
+      client = create(:user, name: 'Assigned Client')
+      assignment = create(:professional_assignment, client:, nutritionist:)
+      sign_in nutritionist
+
+      get root_path
+
+      expect(response.body).to include(I18n.t('professional_assignment.remove_client'))
+      expect(response.body).to include(I18n.t('professional_assignment.remove_confirmation'))
+      expect(response.body).to include(professional_assignment_path(assignment))
+    end
+
+    it 'removes the client from the signed-in nutritionist' do
+      nutritionist = create(:user, account_type: :professional,
+                                   professional_type: :nutritionist,
+                                   country_code: 'BR',
+                                   professional_credential: 'CRN',
+                                   professional_registration_number: '123')
+      educator = create(:user, account_type: :professional,
+                               professional_type: :physical_educator,
+                               country_code: 'BR',
+                               professional_credential: 'CREF',
+                               professional_registration_number: '456')
+      client = create(:user, name: 'Assigned Client')
+      assignment = create(:professional_assignment, client:, nutritionist:, physical_educator: educator)
+      sign_in nutritionist
+
+      delete professional_assignment_path(assignment)
+
+      expect(response).to redirect_to(root_path)
+      expect(assignment.reload.nutritionist).to be_nil
+      expect(assignment.physical_educator).to eq(educator)
+      expect(flash[:notice]).to include(client.name)
+    end
+
+    it 'does not remove another professional assignment' do
+      nutritionist = create(:user, account_type: :professional,
+                                   professional_type: :nutritionist,
+                                   country_code: 'BR',
+                                   professional_credential: 'CRN',
+                                   professional_registration_number: '123')
+      other_nutritionist = create(:user, account_type: :professional,
+                                         professional_type: :nutritionist,
+                                         country_code: 'BR',
+                                         professional_credential: 'CRN',
+                                         professional_registration_number: '789')
+      client = create(:user)
+      assignment = create(:professional_assignment, client:, nutritionist: other_nutritionist)
+      sign_in nutritionist
+
+      delete professional_assignment_path(assignment)
+
+      expect(response).to redirect_to(root_path)
+      expect(assignment.reload.nutritionist).to eq(other_nutritionist)
+      expect(flash[:alert]).to eq(I18n.t('professional_assignment.unauthorized'))
+    end
+
+    it 'does not link a client with an unknown email' do
+      nutritionist = create(:user, account_type: :professional,
+                                   professional_type: :nutritionist,
+                                   country_code: 'BR',
+                                   professional_credential: 'CRN',
+                                   professional_registration_number: '123')
+      sign_in nutritionist
+
+      post professional_assignments_path, params: { email: 'missing@example.com' }
+
+      expect(response).to redirect_to(root_path)
+      expect(flash[:alert]).to eq(I18n.t('professional_assignment.client_not_found'))
+    end
+
     it 'shows assigned physical educator clients and active workout plans' do
       educator = create(:user, account_type: :professional, professional_type: :physical_educator,
                                country_code: 'BR', professional_credential: 'CREF',
