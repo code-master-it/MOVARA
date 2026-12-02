@@ -14,6 +14,7 @@ Rails.application.routes.draw do
   devise_for :users
   resources :chats, only: [:index]
   resource :chat_responses, only: [:show]
+  resources :professional_assignments, only: %i[create destroy]
   get '/plans', to: 'plans#index', as: :plans
   get '/training_zones', to: 'training_zones#index', as: :training_zones
   patch '/training_zones', to: 'training_zones#update', as: :update_training_zones
