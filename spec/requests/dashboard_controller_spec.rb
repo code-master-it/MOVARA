@@ -129,6 +129,20 @@ RSpec.describe '/dashboard', type: :request do
         expect(response.body).to include(I18n.t('workout_plan.adherence'))
         expect(response.body).to include('>100%</p>')
       end
+
+      it 'shows the total number of visible workout plans' do
+        create(:workout_plan, user: user,
+                              start_date: 1.month.ago.to_date,
+                              end_date: 2.weeks.ago.to_date)
+        create(:workout_plan, user: user,
+                              start_date: Date.current,
+                              end_date: 2.weeks.from_now.to_date)
+
+        get root_path
+
+        expect(response.body).to include(I18n.t('workout_plan.title'))
+        expect(response.body).to include('fit-stat-value">1</p>')
+      end
     end
   end
 
@@ -153,6 +167,51 @@ RSpec.describe '/dashboard', type: :request do
       get root_path
 
       expect(response.body).to include(I18n.t('dashboard.weight_decreased', weight: 2.2, unit: Units::WEIGHTS::LBS))
+    end
+  end
+
+  describe 'when a professional is signed in' do
+    it 'shows assigned nutrition clients instead of personal dashboard metrics' do
+      nutritionist = create(:user, account_type: :professional,
+                                   professional_type: :nutritionist,
+                                   country_code: 'BR',
+                                   professional_credential: 'CRN',
+                                   professional_registration_number: '123')
+      client = create(:user, name: 'Assigned Client')
+      create(:professional_assignment, client:, nutritionist:)
+      diet = create(:diet, user: client, nutritionist:, start_date: Date.current,
+                           end_date: 1.month.from_now.to_date)
+      sign_in nutritionist
+
+      get root_path
+
+      expect(response).to be_successful
+      expect(response.body).to include(I18n.t('professional_dashboard.title'))
+      expect(response.body).to include('Assigned Client')
+      expect(response.body).to include(I18n.t('professional_dashboard.view_diet'))
+      expect(response.body).to include(I18n.t('edit'))
+      expect(response.body).to include(diet_path(diet, user_id: client.id))
+      expect(response.body).not_to include(I18n.t('dashboard.description'))
+    end
+
+    it 'shows assigned physical educator clients and active workout plans' do
+      educator = create(:user, account_type: :professional, professional_type: :physical_educator,
+                               country_code: 'BR', professional_credential: 'CREF',
+                               professional_registration_number: '456')
+      client = create(:user, name: 'Workout Client')
+      create(:professional_assignment, client:, physical_educator: educator)
+      create(:workout_plan, user: client, physical_educator: educator,
+                            start_date: Date.current, end_date: 1.month.from_now.to_date)
+      sign_in educator
+
+      get root_path
+
+      expect(response).to be_successful
+      expect(response.body).to include(I18n.t('professional_dashboard.title'))
+      expect(response.body).to include('Workout Client')
+      expect(response.body).to include(I18n.t('professional_dashboard.view_plan'))
+      expect(response.body).to include(I18n.t('edit'))
+      expect(response.body).not_to include(I18n.t('dashboard.description'))
     end
   end
 end

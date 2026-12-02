@@ -1,0 +1,51 @@
+<div data-nested-form-wrapper class="rounded-xl border fit-border-subtle fit-surface-muted p-4">
+  <%= session.hidden_field :id %>
+  <%= session.hidden_field :_destroy, value: '0' %>
+
+  <div class="grid gap-4 md:grid-cols-2">
+    <div>
+      <%= session.label :workout_type, t('workout.type'), class: 'tw-label' %>
+      <%= session.select :workout_type,
+            WorkoutPlanSession.workout_types.keys.map { |type| [t("workout.types.#{type}"), type] },
+            { include_blank: false },
+            class: 'tw-input' %>
+    </div>
+
+    <div>
+      <%= session.label :session_date, t('workout.date'), class: 'tw-label' %>
+      <%= session.date_field :session_date, class: 'tw-input' %>
+    </div>
+
+    <div>
+      <%= session.label :title, t('workout_plan.session_title'), class: 'tw-label' %>
+      <%= session.text_field :title, class: 'tw-input' %>
+    </div>
+
+    <div>
+      <%= session.label :duration, t('workout.duration'), class: 'tw-label' %>
+      <%= session.number_field :duration, min: 1, step: 1, class: 'tw-input' %>
+    </div>
+
+    <div>
+      <%= session.label :distance, t('workout.distance_label'), class: 'tw-label' %>
+      <%= session.number_field :distance, min: 0, step: :any, class: 'tw-input' %>
+    </div>
+
+    <div>
+      <%= session.label :distance_unit, t('unit'), class: 'tw-label' %>
+      <%= session.select :distance_unit,
+            unit_options(MeasurementUnits::DISTANCES::ALL),
+            {},
+            class: 'tw-input' %>
+    </div>
+
+    <div class="md:col-span-2">
+      <%= session.label :notes, t('workout_plan.session_notes'), class: 'tw-label' %>
+      <%= session.text_area :notes, rows: 3, class: 'tw-input' %>
+    </div>
+  </div>
+
+  <button type="button" class="tw-btn-danger mt-4" data-action="nested-form#remove">
+    <%= t('remove') %>
+  </button>
+</div>

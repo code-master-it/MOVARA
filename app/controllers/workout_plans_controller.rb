@@ -8,7 +8,7 @@ class WorkoutPlansController < ApplicationController
     plans = if current_user.account_type_admin?
               WorkoutPlan.all
             elsif current_user.valid_physical_educator?
-              WorkoutPlan.where(physical_educator: current_user)
+              ::EducatorWorkoutPlansQuery.new(current_user, params).call
             else
               current_user.workout_plans
             end
@@ -30,6 +30,7 @@ class WorkoutPlansController < ApplicationController
       start_date: Date.current,
       end_date: Date.current + 4.weeks
     )
+    build_initial_session(target)
   end
 
   def edit
@@ -74,7 +75,8 @@ class WorkoutPlansController < ApplicationController
   private
 
   def set_plan
-    @plan = WorkoutPlan.find(params.expect(:id))
+    @workout_plan = WorkoutPlan.find(params.expect(:id))
+    @plan = @workout_plan
   end
 
   def client_from_params
@@ -86,11 +88,14 @@ class WorkoutPlansController < ApplicationController
   end
 
   def plan_params
-    params.expect(workout_plan: [:start_date, :end_date, { sessions_attributes: session_attributes }])
-  end
-
-  def session_attributes
-    %i[id session_date workout_type duration distance distance_unit weight_unit title notes details _destroy]
+    params.require(:workout_plan).permit(
+      :start_date,
+      :end_date,
+      sessions_attributes: [
+        :id, :session_date, :workout_type, :duration, :distance, :distance_unit,
+        :weight_unit, :title, :notes, :_destroy, { details: {} }
+      ]
+    )
   end
 
   def unauthorized_new
@@ -107,5 +112,14 @@ class WorkoutPlansController < ApplicationController
     else
       render :new, status: :unprocessable_content
     end
+  end
+
+  def build_initial_session(target)
+    @workout_plan.sessions.build(
+      session_date: Date.current,
+      workout_type: :running,
+      distance_unit: target.distance_unit,
+      weight_unit: target.weight_unit
+    )
   end
 end

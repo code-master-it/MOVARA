@@ -93,4 +93,75 @@ RSpec.describe '/workout_plans', type: :request do
     expect { delete workout_plan_path(plan) }.to change(WorkoutPlan, :count).by(-1)
     expect(response).to redirect_to(workout_plans_path)
   end
+
+  it 'filters plans by a selected assigned client' do
+    other_client = create(:user)
+    create(:professional_assignment, client: other_client, physical_educator: educator)
+    create(:workout_plan, user: client, physical_educator: educator)
+    create(:workout_plan, user: other_client, physical_educator: educator)
+    sign_in educator
+
+    get workout_plans_path, params: { user_id: client.id }
+
+    expect(response).to be_successful
+    expect(response.body).to include(client.name)
+  end
+
+  it 'renders the edit form for an assigned educator' do
+    plan = create(:workout_plan, user: client, physical_educator: educator)
+    sign_in educator
+
+    get edit_workout_plan_path(plan)
+
+    expect(response).to be_successful
+    expect(response.body).to include(I18n.t('workout_plan.edit'))
+  end
+
+  it 'renders navigation without a nested Turbo frame mismatch' do
+    plan = create(:workout_plan, user: client, physical_educator: educator)
+    sign_in educator
+
+    get workout_plans_path
+
+    expect(response).to be_successful
+    expect(response.body).to include('data-turbo-frame="_top"')
+
+    get workout_plan_path(plan)
+
+    expect(response).to be_successful
+  end
+
+  it 'creates workout plan sessions submitted by an assigned educator' do
+    sign_in educator
+
+    expect do
+      post workout_plans_path,
+           params: {
+             user_id: client.id,
+             workout_plan: {
+               start_date: Date.current,
+               end_date: 4.weeks.from_now.to_date,
+               sessions_attributes: {
+                 '0' => {
+                   session_date: 1.day.from_now.to_date,
+                   workout_type: 'running',
+                   duration: 45,
+                   distance: 8,
+                   distance_unit: 'km',
+                   weight_unit: 'kg',
+                   title: 'Easy run',
+                   notes: 'Warm up for 10 minutes'
+                 }
+               }
+             }
+           }
+    end.to change(WorkoutPlanSession, :count).by(1)
+
+    expect(WorkoutPlanSession.last).to have_attributes(
+      workout_type: 'running',
+      duration: 45.0,
+      distance: 8.0,
+      title: 'Easy run'
+    )
+  end
 end

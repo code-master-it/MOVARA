@@ -16,6 +16,7 @@
 
   <section class="tw-card" data-controller="workout-form unit-label">
     <h2 class="mb-3 text-xl font-semibold fit-text-primary"><%= workout.persisted? ? t('workout.edit') : t('workout.form_title') %></h2>
+    <%= form.hidden_field :workout_plan_session_id %>
 
     <div class="grid gap-4 md:grid-cols-2">
 

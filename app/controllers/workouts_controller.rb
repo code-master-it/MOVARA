@@ -22,6 +22,8 @@ class WorkoutsController < ApplicationController
   def create
     @workout = Workout.new(workout_params)
     @workout.user = current_user
+    session = planned_session_from_params
+    @workout.workout_plan_session = session if session
 
     if @workout.save
       flash[:notice] = t('workout.created')
@@ -60,9 +62,10 @@ class WorkoutsController < ApplicationController
   end
 
   def planned_session_from_params
-    return unless params[:workout_plan_session_id]
+    session_id = params[:workout_plan_session_id] || params.dig(:workout, :workout_plan_session_id)
+    return unless session_id
 
-    session = WorkoutPlanSession.find_by(id: params[:workout_plan_session_id])
+    session = WorkoutPlanSession.find_by(id: session_id)
     session if session&.workout_plan&.user_id == current_user.id
   end
 

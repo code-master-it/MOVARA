@@ -402,5 +402,22 @@ RSpec.describe Workout, type: :model do
 
       expect(duplicate).not_to be_valid
     end
+
+    it 'links automatically after an unplanned workout has already been created' do
+      plan = create(:workout_plan, start_date: Date.current,
+                                   end_date: Date.current + 7.days)
+      session = create(:workout_plan_session, workout_plan: plan,
+                                              session_date: Date.current,
+                                              workout_type: :running)
+
+      create(:running, user: plan.user,
+                       workout_date: Date.current,
+                       workout_plan_session: nil)
+      planned = create(:running, user: plan.user,
+                                 workout_date: Date.current,
+                                 workout_plan_session: session)
+
+      expect(planned.reload.workout_plan_session).to eq(session)
+    end
   end
 end

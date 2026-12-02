@@ -1,0 +1,123 @@
+<section class="tw-card">
+  <div class="mb-8">
+    <h1 class="text-3xl font-bold tracking-tight fit-text-primary">
+      <%= t('professional_dashboard.title') %>
+    </h1>
+    <p class="fit-text-secondary"><%= t('professional_dashboard.description') %></p>
+  </div>
+
+  <div class="mb-6 grid gap-4 md:grid-cols-2">
+    <article class="fit-stat-card">
+      <span class="fit-stat-icon fit-stat-icon--health">
+        <i class="fa fa-users" aria-hidden="true"></i>
+      </span>
+      <div>
+        <p class="fit-stat-label"><%= t('professional_dashboard.clients') %></p>
+        <p class="fit-stat-value"><%= @professional_client_count %></p>
+      </div>
+    </article>
+
+    <article class="fit-stat-card">
+      <span class="fit-stat-icon fit-stat-icon--workout">
+        <i class="fa fa-calendar-check" aria-hidden="true"></i>
+      </span>
+      <div>
+        <p class="fit-stat-label"><%= t('professional_dashboard.active_plans') %></p>
+        <p class="fit-stat-value"><%= @professional_active_plans_count %></p>
+      </div>
+    </article>
+  </div>
+
+  <div class="overflow-x-auto rounded-xl border fit-border-subtle">
+    <table class="min-w-full text-sm">
+      <thead class="fit-surface-muted">
+        <tr>
+          <th class="px-4 py-3 text-left font-semibold fit-text-primary"><%= t('professional_dashboard.client') %></th>
+          <th class="px-4 py-3 text-left font-semibold fit-text-primary"><%= t('professional_dashboard.active_plan') %></th>
+          <th class="px-4 py-3 text-left font-semibold fit-text-primary"><%= t('professional_dashboard.recent_weight') %></th>
+          <th class="px-4 py-3 text-left font-semibold fit-text-primary">
+            <% if current_user.valid_nutritionist? %>
+              <%= t('professional_dashboard.diet_end_date') %>
+            <% else %>
+              <%= t('professional_dashboard.recent_workout') %>
+            <% end %>
+          </th>
+          <th class="px-4 py-3 text-right font-semibold fit-text-primary"><%= t('actions') %></th>
+        </tr>
+      </thead>
+      <tbody class="fit-surface-card fit-divide-subtle">
+        <% @professional_client_summaries.each do |summary| %>
+          <% client = summary[:client] %>
+          <% recent_weight = summary[:recent_weight] %>
+          <% recent_workout = summary[:recent_workout] %>
+          <tr class="fit-hover-surface-muted">
+            <td class="px-4 py-3 font-semibold fit-text-primary"><%= client.name %></td>
+            <td class="px-4 py-3 fit-text-secondary">
+              <% active_plan = summary[:active_diet] || summary[:active_workout_plan] %>
+              <% if active_plan %>
+                <%= l(active_plan.start_date, format: :short) %>
+              <% else %>
+                --
+              <% end %>
+            </td>
+            <td class="px-4 py-3 fit-text-secondary">
+              <% if recent_weight %>
+                <%= weight_in_preferred_unit(recent_weight.value, recent_weight.weight_unit) %>
+              <% else %>
+                --
+              <% end %>
+            </td>
+            <td class="px-4 py-3 fit-text-secondary">
+              <% if current_user.valid_nutritionist? %>
+                <% if summary[:active_diet] %>
+                  <%= l(summary[:active_diet].end_date, format: :short) %>
+                <% else %>
+                  --
+                <% end %>
+              <% elsif recent_workout %>
+                <%= l(recent_workout.workout_date, format: :short) %> · <%= workout_duration(recent_workout.duration) %>
+              <% else %>
+                --
+              <% end %>
+            </td>
+            <td class="px-4 py-3 text-right">
+              <% if current_user.valid_nutritionist? %>
+                <% active_diet = summary[:active_diet] %>
+                <% if active_diet %>
+                  <%= link_to diet_path(active_diet, user_id: client.id), data: { turbo_frame: '_top' }, class: "fit-icon-btn fit-icon-btn-show", title: t('professional_dashboard.view_diet'), aria: { label: t('professional_dashboard.view_diet') } do %>
+                    <i class="fa fa-eye" aria-hidden="true"></i>
+                  <% end %>
+                  <%= link_to edit_diet_path(active_diet, user_id: client.id), data: { turbo_frame: '_top' }, class: "fit-icon-btn fit-icon-btn-edit", title: t('edit'), aria: { label: t('edit') } do %>
+                    <i class="fa fa-pencil text-lg"></i>
+                  <% end %>
+                <% else %>
+                  <%= link_to new_diet_path(user_id: client.id), class: "fit-icon-btn fit-icon-btn-edit", title: t('diet.new'), aria: { label: t('diet.new') } do %>
+                    <i class="fa fa-plus text-lg"></i>
+                  <% end %>
+                <% end %>
+              <% elsif current_user.valid_physical_educator? %>
+                <% active_plan = summary[:active_workout_plan] %>
+                <% if active_plan %>
+                  <%= link_to workout_plan_path(active_plan), data: { turbo_frame: '_top' }, class: "fit-icon-btn fit-icon-btn-show", title: t('professional_dashboard.view_plan'), aria: { label: t('professional_dashboard.view_plan') } do %>
+                    <i class="fa fa-eye" aria-hidden="true"></i>
+                  <% end %>
+                  <%= link_to edit_workout_plan_path(active_plan), data: { turbo_frame: '_top' }, class: "fit-icon-btn fit-icon-btn-edit", title: t('edit'), aria: { label: t('edit') } do %>
+                    <i class="fa fa-pencil text-lg"></i>
+                  <% end %>
+                <% else %>
+                  <%= link_to new_workout_plan_path(user_id: client.id), class: "fit-icon-btn fit-icon-btn-edit", title: t('workout_plan.new'), aria: { label: t('workout_plan.new') } do %>
+                    <i class="fa fa-plus text-lg"></i>
+                  <% end %>
+                <% end %>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+
+  <% if @professional_clients.empty? %>
+    <p class="mt-4 text-sm fit-text-secondary"><%= t('professional_dashboard.no_clients') %></p>
+  <% end %>
+</section>

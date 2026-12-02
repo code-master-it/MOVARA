@@ -15,6 +15,8 @@
   <% end %>
 
   <section class="tw-card" data-controller="nested-form unit-label">
+    <%= hidden_field_tag :user_id, diet.user_id if diet.user.present? %>
+
     <h2 class="mb-4 text-xl font-bold fit-text-primary"><%= t('diet.singular') %></h2>
 
     <div class="mb-5 rounded-xl border fit-border-subtle fit-surface-muted p-4">

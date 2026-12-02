@@ -228,6 +228,22 @@ RSpec.describe '/workouts', type: :request do
 
         expect(Workout.last.details).to have_attributes(style: 'backstroke', laps: 60)
       end
+
+      it 'links a workout to a planned session and updates adherence' do
+        plan = create(:workout_plan, user: user)
+        session = create(:workout_plan_session, workout_plan: plan, session_date: Date.current,
+                                                workout_type: :running, duration: 30, distance: 5)
+
+        expect do
+          post workouts_path, params: {
+            workout: valid_attributes.merge(workout_plan_session_id: session.id)
+          }
+        end.to change(Workout, :count).by(1)
+
+        expect(Workout.last.workout_plan_session).to eq(session)
+        presenter = WorkoutAdherencePresenter.new(user)
+        expect(presenter.adherence_percent).to eq(100)
+      end
     end
 
     describe 'PATCH /update' do

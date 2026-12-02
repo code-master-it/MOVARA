@@ -10,13 +10,12 @@ class DietsController < ApplicationController
 
   # GET /diets
   def index
-    diets = if current_user.account_type_admin?
-              Diet.all
-            elsif current_user.valid_nutritionist?
-              Diet.where(user: User.where(id: current_user.nutritionist_assignments.select(:client_id)))
+    diets = if current_user.valid_nutritionist?
+              ::NutritionistDietsQuery.new(current_user, params).call
             else
-              Diet.authorized_user(current_user)
+              ::VisibleDietsQuery.new(current_user).call
             end
+
     @pagy, @diets = pagy(diets.order(start_date: :desc, created_at: :desc), limit: 20)
   end
 
@@ -51,6 +50,11 @@ class DietsController < ApplicationController
 
   # PATCH/PUT /diets/1
   def update
+    unless params[:user_id].blank? || @diet.user_id == params[:user_id].to_i
+      render file: 'public/404.html', status: :unauthorized
+      return
+    end
+
     if @diet.update(diet_params)
       flash[:notice] = t('diet.updated')
       redirect_to(root_path)
@@ -71,36 +75,32 @@ class DietsController < ApplicationController
   private
 
   def set_diet
-    @diet = Diet.find(params.expect(:id))
+    @diet = ::VisibleDietsQuery.new(current_user).call.find_by(id: params.expect(:id))
+    @diet = nil if @diet && params[:user_id].present? && @diet.user_id != params[:user_id].to_i
+    return if @diet
+
+    render file: 'public/404.html', status: :unauthorized
   end
 
   def authorized?
-    policy = ::UserDietPolicy.new(current_user, @diet)
-    allowed = if action_name.in?(%w[show])
-                policy.view?
-              else
-                policy.manage?
-              end
+    return false unless @diet
 
+    policy = ::UserDietPolicy.new(current_user, @diet)
+    allowed = action_name.in?(%w[show]) ? policy.view? : policy.manage?
     return false if allowed
 
     render file: 'public/404.html', status: :unauthorized
   end
 
   def diet_params
-    params.expect(diet: [*diet_attributes, { meals_attributes: meal_attributes }])
-  end
-
-  def diet_attributes
-    %i[start_date end_date initial_weight target_weight weight_unit]
-  end
-
-  def meal_attributes
-    [
-      :id, :schedule, :description, :meal_type, :food_name, :fatsecret_food_id,
-      :calories, :protein, :carbs, :fat, :metric_serving_unit, :_destroy,
-      { meal_foods_attributes: MEAL_FOOD_ATTRIBUTES }
-    ]
+    params.require(:diet).permit(
+      :start_date, :end_date, :initial_weight, :target_weight, :weight_unit,
+      meals_attributes: [
+        :id, :schedule, :description, :meal_type, :food_name, :fatsecret_food_id,
+        :calories, :protein, :carbs, :fat, :metric_serving_unit, :_destroy,
+        { meal_foods_attributes: MEAL_FOOD_ATTRIBUTES }
+      ]
+    )
   end
 
   def build_diet_for(target)
@@ -111,7 +111,7 @@ class DietsController < ApplicationController
 
   def diet_target
     target = User.find_by(id: params[:user_id])
-    target ||= current_user if current_user.account_type_admin?
+    target ||= current_user if current_user.account_type_admin? && params[:user_id].blank?
     target
   end
 

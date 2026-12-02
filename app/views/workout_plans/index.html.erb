@@ -32,11 +32,11 @@
                   <td class="px-4 py-3"><%= l(plan.end_date, format: :short) %></td>
                   <td class="px-4 py-3"><%= plan.sessions.count %></td>
                   <td class="px-4 py-3 text-right">
-                    <%= link_to workout_plan_path(plan), class: 'fit-icon-btn fit-icon-btn-show', title: t('show'), aria: { label: t('show') } do %>
+                    <%= link_to workout_plan_path(plan), data: { turbo_frame: '_top' }, class: 'fit-icon-btn fit-icon-btn-show', title: t('show'), aria: { label: t('show') } do %>
                       <i class="fa fa-eye" aria-hidden="true"></i>
                     <% end %>
                     <% if can_manage %>
-                      <%= link_to edit_workout_plan_path(plan), class: 'fit-icon-btn fit-icon-btn-edit', title: t('edit'), aria: { label: t('edit') } do %>
+                      <%= link_to edit_workout_plan_path(plan), data: { turbo_frame: '_top' }, class: 'fit-icon-btn fit-icon-btn-edit', title: t('edit'), aria: { label: t('edit') } do %>
                         <i class="fa fa-pencil text-lg"></i>
                       <% end %>
                       <%= link_to workout_plan_path(plan), data: { turbo_method: :delete, turbo_confirm: t('sure') }, class: 'fit-icon-btn fit-icon-btn-delete', title: t('remove'), aria: { label: t('remove') } do %>
