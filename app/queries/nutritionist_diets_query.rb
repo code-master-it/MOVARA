@@ -7,7 +7,7 @@ class NutritionistDietsQuery
   end
 
   def call
-    diets = Diet.where(nutritionist: @nutritionist)
+    diets = Diet.where(user_id: @nutritionist.nutritionist_assignments.select(:client_id))
     selected_client_id = @params[:user_id]
     return diets if selected_client_id.blank?
 
