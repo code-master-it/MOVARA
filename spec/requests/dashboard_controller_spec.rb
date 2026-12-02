@@ -179,8 +179,8 @@ RSpec.describe '/dashboard', type: :request do
                                    professional_registration_number: '123')
       client = create(:user, name: 'Assigned Client')
       create(:professional_assignment, client:, nutritionist:)
-      create(:diet, user: client, nutritionist:, start_date: Date.current,
-                    end_date: 1.month.from_now.to_date)
+      diet = create(:diet, user: client, nutritionist:, start_date: Date.current,
+                           end_date: 1.month.from_now.to_date)
       sign_in nutritionist
 
       get root_path
@@ -190,6 +190,7 @@ RSpec.describe '/dashboard', type: :request do
       expect(response.body).to include('Assigned Client')
       expect(response.body).to include(I18n.t('professional_dashboard.view_diet'))
       expect(response.body).to include(I18n.t('edit'))
+      expect(response.body).to include(diet_path(diet, user_id: client.id))
       expect(response.body).not_to include(I18n.t('dashboard.description'))
     end
 

@@ -61,6 +61,7 @@ en:
     updated: "Diet was successfully updated."
     destroyed: "Diet was successfully destroyed."
     unauthorized_create: "Only assigned nutritionists can create diets."
+    diet_end_date: "Diet end date"
   weight:
     new: "New Weight"
     title: "Weight"

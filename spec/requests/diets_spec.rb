@@ -220,6 +220,22 @@ RSpec.describe '/diets', type: :request do
       expect(response).to be_successful
       expect(response.body).to include(selected_diet.start_date.strftime('%m/%d/%Y'))
     end
+
+    it 'does not show or edit a diet belonging to an unassigned client' do
+      unassigned = create(:user)
+      other_nutritionist = create(:user, account_type: :professional,
+                                         professional_type: :nutritionist,
+                                         country_code: 'BR',
+                                         professional_credential: 'CRN',
+                                         professional_registration_number: '999')
+      diet = create(:diet, user: unassigned, nutritionist: other_nutritionist)
+
+      get diet_url(diet)
+      expect(response).to have_http_status(:unauthorized)
+
+      get edit_diet_url(diet)
+      expect(response).to have_http_status(:unauthorized)
+    end
   end
 
   describe 'when a premium client is signed in' do
@@ -238,6 +254,52 @@ RSpec.describe '/diets', type: :request do
 
       expect(response).to be_successful
       expect(response.body).to include(diet.start_date.strftime('%m/%d/%Y'))
+    end
+  end
+
+  describe 'when updating a diet for an assigned client' do
+    let(:client) { create(:user) }
+    let(:nutritionist) do
+      create(:user, account_type: :professional, professional_type: :nutritionist,
+                    country_code: 'BR', professional_credential: 'CRN',
+                    professional_registration_number: '123')
+    end
+
+    before do
+      create(:professional_assignment, client:, nutritionist:)
+      sign_in nutritionist
+    end
+
+    it 'updates a diet and its nested meals for the assigned client' do
+      diet = create(:diet, user: client, nutritionist:, initial_weight: 70,
+                           target_weight: 65)
+      meal = create(:meal, diet:, schedule: '08:00', description: 'Breakfast', meal_type: :breakfast)
+
+      patch diet_url(diet), params: {
+        user_id: client.id,
+        diet: {
+          start_date: Date.current,
+          end_date: 2.months.from_now.to_date,
+          initial_weight: 68,
+          target_weight: 62,
+          meals_attributes: {
+            '0' => {
+              id: meal.id,
+              schedule: '09:00',
+              description: 'Updated breakfast',
+              meal_type: 'breakfast'
+            }
+          }
+        }
+      }
+
+      expect(response).to redirect_to(root_path)
+      expect(diet.reload).to have_attributes(
+        initial_weight: 68.0,
+        target_weight: 62.0,
+        end_date: 2.months.from_now.to_date
+      )
+      expect(meal.reload.description).to eq('Updated breakfast')
     end
   end
 end
