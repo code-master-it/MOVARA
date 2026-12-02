@@ -12,6 +12,8 @@ class WorkoutPlan < ApplicationRecord
                                 allow_destroy: true,
                                 reject_if: ->(attributes) { attributes[:session_date].blank? }
 
+  scope :active_on, ->(date) { where(start_date: ..date, end_date: date..) }
+
   private
 
   def end_date_not_before_start_date
