@@ -26,6 +26,50 @@ RSpec.describe WorkoutPlan, type: :model do
     expect(user.current_workout_plan).to eq(latest)
   end
 
+  describe '.active_on' do
+    let(:date) { Date.new(2026, 6, 15) }
+
+    it 'includes plans whose period contains the date' do
+      plan = create(:workout_plan, start_date: date - 1.day, end_date: date + 1.day)
+
+      expect(described_class.active_on(date)).to include(plan)
+    end
+
+    it 'includes plans starting on the date' do
+      plan = create(:workout_plan, start_date: date, end_date: date + 1.day)
+
+      expect(described_class.active_on(date)).to include(plan)
+    end
+
+    it 'includes plans ending on the date' do
+      plan = create(:workout_plan, start_date: date - 1.day, end_date: date)
+
+      expect(described_class.active_on(date)).to include(plan)
+    end
+
+    it 'excludes plans that ended before the date' do
+      plan = create(:workout_plan, start_date: date - 2.days, end_date: date - 1.day)
+
+      expect(described_class.active_on(date)).not_to include(plan)
+    end
+
+    it 'excludes plans that start after the date' do
+      plan = create(:workout_plan, start_date: date + 1.day, end_date: date + 2.days)
+
+      expect(described_class.active_on(date)).not_to include(plan)
+    end
+  end
+
+  describe '.active' do
+    it 'returns only plans active today' do
+      active = create(:workout_plan, start_date: Date.current - 1.day, end_date: Date.current + 1.day)
+      create(:workout_plan, start_date: Date.current - 2.days, end_date: Date.current - 1.day)
+      create(:workout_plan, start_date: Date.current + 1.day, end_date: Date.current + 2.days)
+
+      expect(described_class.active).to contain_exactly(active)
+    end
+  end
+
   it 'destroys sessions when the plan is destroyed' do
     plan = create(:workout_plan)
     create(:workout_plan_session, workout_plan: plan, session_date: plan.start_date)

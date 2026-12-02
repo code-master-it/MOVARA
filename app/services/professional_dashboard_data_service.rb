@@ -32,11 +32,9 @@ class ProfessionalDashboardDataService
 
   def active_plans_for(clients)
     if @professional.valid_nutritionist?
-      Diet.where(user_id: clients.map(&:id), nutritionist: @professional)
-          .where('start_date <= ? AND end_date >= ?', Date.current, Date.current)
+      Diet.where(user_id: clients.map(&:id), nutritionist: @professional).active
     elsif @professional.valid_physical_educator?
-      WorkoutPlan.where(user_id: clients.map(&:id), physical_educator: @professional)
-                 .where('start_date <= ? AND end_date >= ?', Date.current, Date.current)
+      WorkoutPlan.where(user_id: clients.map(&:id), physical_educator: @professional).active
     else
       Diet.none
     end
@@ -67,16 +65,14 @@ class ProfessionalDashboardDataService
 
   def active_diets_by_client(client_ids)
     latest_by_client(
-      Diet.where(user_id: client_ids, nutritionist: @professional)
-          .where('start_date <= ? AND end_date >= ?', Date.current, Date.current),
+      Diet.where(user_id: client_ids, nutritionist: @professional).active,
       :start_date
     )
   end
 
   def active_plans_by_client(client_ids)
     latest_by_client(
-      WorkoutPlan.where(user_id: client_ids, physical_educator: @professional)
-                 .where('start_date <= ? AND end_date >= ?', Date.current, Date.current),
+      WorkoutPlan.where(user_id: client_ids, physical_educator: @professional).active,
       :start_date
     )
   end

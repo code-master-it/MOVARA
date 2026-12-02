@@ -13,6 +13,7 @@ class WorkoutPlan < ApplicationRecord
                                 reject_if: ->(attributes) { attributes[:session_date].blank? }
 
   scope :active_on, ->(date) { where(start_date: ..date, end_date: date..) }
+  scope :active, -> { active_on(Date.current) }
 
   private
 

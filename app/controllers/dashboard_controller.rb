@@ -70,14 +70,14 @@ class DashboardController < ApplicationController
 
   def assign_workout_plans
     @workout_plans = visible_workout_plans
-    @workout_plan_count = @workout_plans.active_on(Date.current).count
+    @workout_plan_count = @workout_plans.active.count
     @current_workout_plan = current_workout_plan
     @workout_plan_sessions = workout_plan_sessions
   end
 
   def current_workout_plan
     @workout_plans
-      .active_on(Date.current)
+      .active
       .order(start_date: :desc)
       .first
   end

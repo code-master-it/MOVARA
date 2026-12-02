@@ -39,6 +39,50 @@ RSpec.describe Diet, type: :model do
     end
   end
 
+  describe '.active_on' do
+    let(:date) { Date.new(2026, 6, 15) }
+
+    it 'includes diets whose period contains the date' do
+      diet = create(:diet, start_date: date - 1.day, end_date: date + 1.day)
+
+      expect(described_class.active_on(date)).to include(diet)
+    end
+
+    it 'includes diets starting on the date' do
+      diet = create(:diet, start_date: date, end_date: date + 1.day)
+
+      expect(described_class.active_on(date)).to include(diet)
+    end
+
+    it 'includes diets ending on the date' do
+      diet = create(:diet, start_date: date - 1.day, end_date: date)
+
+      expect(described_class.active_on(date)).to include(diet)
+    end
+
+    it 'excludes diets that ended before the date' do
+      diet = create(:diet, start_date: date - 2.days, end_date: date - 1.day)
+
+      expect(described_class.active_on(date)).not_to include(diet)
+    end
+
+    it 'excludes diets that start after the date' do
+      diet = create(:diet, start_date: date + 1.day, end_date: date + 2.days)
+
+      expect(described_class.active_on(date)).not_to include(diet)
+    end
+  end
+
+  describe '.active' do
+    it 'returns only diets active today' do
+      active = create(:diet, start_date: Date.current - 1.day, end_date: Date.current + 1.day)
+      create(:diet, start_date: Date.current - 2.days, end_date: Date.current - 1.day)
+      create(:diet, start_date: Date.current + 1.day, end_date: Date.current + 2.days)
+
+      expect(described_class.active).to contain_exactly(active)
+    end
+  end
+
   describe 'weight formatting' do
     let(:user) { create(:user) }
 
