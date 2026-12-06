@@ -39,15 +39,6 @@
             {},
             { class: "tw-input", data: { chat_target: "objective" } } %>
     </div>
-    <% if current_user.account_type_professional? && @professional_clients.present? %>
-      <div>
-        <%= form.label :client_id, t('professional_dashboard.client'), class: "tw-label" %>
-        <%= form.select :client_id,
-              @professional_clients.map { |client| [client.name, client.id] },
-              {},
-              { class: "tw-input", data: { chat_target: "client" } } %>
-      </div>
-    <% end %>
     <div>
       <%= form.label :message, t('chat.message'), class: "tw-label" %>
       <div class="relative mt-1 flex items-end rounded-lg border fit-border-subtle fit-surface-card p-1 shadow-sm transition-all focus-within:border-emerald-500 focus-within:ring-2 focus-within:ring-emerald-200">

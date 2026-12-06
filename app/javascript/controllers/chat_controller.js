@@ -1,7 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static targets = ["prompt", "conversation", "objective", "client"]
+  static targets = ["prompt", "conversation", "objective"]
   static values = {
     isLoading: Boolean,
     userLabel: { type: String, default: "You" },
@@ -79,7 +79,6 @@ export default class extends Controller {
 
     const params = new URLSearchParams({ prompt: text })
     if (this.hasObjectiveTarget) params.append("objective", this.objectiveTarget.value)
-    if (this.hasClientTarget) params.append("client_id", this.clientTarget.value)
 
     let streamedText = ""
     const eventSource = new EventSource(`/chat_responses?${params}`)

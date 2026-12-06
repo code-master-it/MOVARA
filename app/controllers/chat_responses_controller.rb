@@ -33,33 +33,15 @@ class ChatResponsesController < ApplicationController
   def stream_response(user_prompt)
     sse = SSE.new(response.stream, event: 'message')
     begin
-      service_arguments = {
+      ChatResponseService.new(
         user: current_user,
         prompt: user_prompt,
         objective: params[:objective]
-      }
-      service_arguments[:context_user] = context_user if current_user.account_type_professional?
-
-      ChatResponseService.new(**service_arguments).call do |content|
+      ).call do |content|
         sse.write(message: content)
       end
     ensure
       sse.close
     end
-  end
-
-  def context_user
-    return current_user unless current_user.account_type_professional?
-
-    client_id = params[:client_id].to_i
-    clients = if current_user.valid_nutritionist?
-                current_user.nutritionist_clients
-              elsif current_user.valid_physical_educator?
-                current_user.physical_educator_clients
-              else
-                User.none
-              end
-
-    clients.find_by(id: client_id) || current_user
   end
 end
