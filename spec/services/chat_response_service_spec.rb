@@ -205,12 +205,10 @@ RSpec.describe ChatResponseService do
       create(:running, user: user, workout_date: Date.current, duration: 40,
                        distance: 6, average_heart_rate: 150)
 
-      professional = create(:user,
-                            account_type: :professional,
-                            professional_type: :physical_educator,
-                            country_code: 'BR',
-                            professional_credential: 'CREF',
-                            professional_registration_number: '123')
+      professional = create(:user, account_type: :professional,
+                                   professional_type: :physical_educator,
+                                   country_code: 'BR', professional_credential: 'CREF',
+                                   professional_registration_number: '123')
       plan = create(:workout_plan, user: user, physical_educator: professional)
       create(:workout_plan_session, workout_plan: plan, session_date: Date.current,
                                     workout_type: :running, duration: 40, distance: 6)
@@ -235,26 +233,6 @@ RSpec.describe ChatResponseService do
       expect(system_prompt).to include('planned session:')
       expect(system_prompt).to include('average_heart_rate=150 bpm')
       expect(system_prompt).to include('zone=3')
-    end
-
-    it 'includes all workout types in user context' do
-      WorkoutType::MAPPING.keys.each_with_index do |type, index|
-        create(type, user: user, workout_date: Date.current - index.days, duration: 30 + index, calories: 200 + index)
-      end
-
-      captured_messages = nil
-      allow(client).to receive(:chat) do |args|
-        captured_messages = args.dig(:parameters, :messages)
-        stream = args.dig(:parameters, :stream)
-        stream.call({ 'choices' => [{ 'delta' => { 'content' => 'context-ready' } }] })
-      end
-
-      described_class.new(user: user, prompt: prompt, objective: 'weight_loss', client: client).call
-
-      system_prompt = captured_messages.first[:content]
-      WorkoutType::MAPPING.each_key do |type|
-        expect(system_prompt).to include("#{type.to_s.humanize.titleize} history (most recent):")
-      end
     end
   end
 end

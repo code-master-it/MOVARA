@@ -5,7 +5,7 @@ class ChatAbuseGuard
   MAX_REQUESTS_PER_MINUTE = 10
   MAX_REQUESTS_PER_HOUR = 60
 
-  def initialize(user:, prompt:) 
+  def initialize(user:, prompt:)
     @user = user
     @prompt = prompt.to_s
   end
@@ -18,7 +18,7 @@ class ChatAbuseGuard
     [nil, nil]
   end
 
-  def allow_request!
+  def request_allowed?
     return false unless within_limit?(:minute, MAX_REQUESTS_PER_MINUTE, 1.minute)
 
     within_limit?(:hour, MAX_REQUESTS_PER_HOUR, 1.hour)
