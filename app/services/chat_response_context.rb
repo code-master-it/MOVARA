@@ -21,15 +21,23 @@ class ChatResponseContext
 
   def call
     lines = identity_lines
+    lines.concat(account_and_goal_lines)
     lines.concat(diet_and_meal_lines)
+    lines.concat(nutrition_tracking_lines)
     lines.concat(weight_history_lines)
+    lines.concat(training_zone_lines)
     lines.concat(workout_history_lines)
+    lines.concat(workout_plan_lines)
     lines.join("\n")
   end
 
   private
 
   attr_reader :user
+
+  def account_and_goal_lines
+    ["Account type: #{user.account_type}", 'Data scope: coaching data for this person']
+  end
 
   def identity_lines
     ["Name: #{user.name}", "Email: #{user.email}", *unit_preference_lines]
@@ -44,6 +52,58 @@ class ChatResponseContext
      'Instruction to Assistant: The weight, diet and workout history below is provided with the exact unit ' \
      'each record was saved in. You MUST convert where necessary and ALWAYS write recommendations, goals, ' \
      "stats and text using the user's preferred units (#{preferred_units})."]
+  end
+
+  def nutrition_tracking_lines
+    presenter = DietAdherencePresenter.new(user)
+    streak = MealDiaryStreakPresenter.new(user)
+
+    adherence = presenter.adherence_percent
+    adherence_text = adherence.nil? ? presenter.state.to_s.tr('_', ' ') : "#{adherence}%"
+
+    ["Nutrition adherence (recent 7 days): #{adherence_text}",
+     "Meal diary streak: #{streak.streak_weeks} weeks (#{streak.streak_days} consecutive days), " \
+     "#{streak.total_weeks} total weeks tracked"]
+  end
+
+  def training_zone_lines
+    zones = user.training_zones
+    zone_text = (1..5).map do |number|
+      limits = zones.fetch(number)
+      range = if limits[:min].nil?
+                "<=#{limits[:max]} bpm"
+              elsif limits[:max].nil?
+                ">=#{limits[:min]} bpm"
+              else
+                "#{limits[:min]}-#{limits[:max]} bpm"
+              end
+      "zone #{number}=#{range}"
+    end.join(', ')
+
+    ["Heart-rate zones: #{zone_text}"]
+  end
+
+  def workout_plan_lines
+    plan = user.current_workout_plan
+    return ['Workout plan: not provided'] unless plan
+
+    presenter = WorkoutAdherencePresenter.new(user)
+    adherence = presenter.adherence_percent
+    adherence_text = adherence.nil? ? presenter.state.to_s.tr('_', ' ') : "#{adherence}%"
+
+    lines = ["Workout plan: start=#{plan.start_date}, end=#{plan.end_date}, " \
+             "adherence=#{adherence_text}, physical_educator=#{plan.physical_educator&.name || 'not provided'}"]
+
+    plan.sessions.includes(:workout).order(:session_date).each do |session|
+      execution = session.workout.present? ? 'completed' : 'not completed'
+      details = session.details.present? ? ", details=#{session.details}" : ''
+      distance = session.distance.present? ? ", distance=#{session.distance} #{session.distance_unit}" : ''
+      duration = session.duration.present? ? ", duration=#{session.duration} min" : ''
+      lines << "- planned session: date=#{session.session_date}, type=#{WorkoutType.t(session.workout_type)}, " \
+               "status=#{execution}#{duration}#{distance}#{details}"
+    end
+
+    lines
   end
 
   def diet_and_meal_lines
@@ -105,8 +165,9 @@ class ChatResponseContext
   end
 
   def workout_line(workout)
+    heart_rate = heart_rate_field(workout)
     "- date=#{workout.workout_date}, #{distance_field(workout)}duration=#{workout.duration}, " \
-      "calories=#{workout.calories}, details=#{workout.details}#{weight_unit_field(workout)}"
+      "calories=#{workout.calories}, details=#{workout.details}#{heart_rate}#{weight_unit_field(workout)}"
   end
 
   def distance_field(workout)
@@ -117,5 +178,12 @@ class ChatResponseContext
 
   def weight_unit_field(workout)
     workout.weightlifting? ? ", weight_unit=#{workout.weight_unit}" : ''
+  end
+
+  def heart_rate_field(workout)
+    return '' if workout.average_heart_rate.blank?
+
+    zone = user.training_zone_for(workout.average_heart_rate)
+    ", average_heart_rate=#{workout.average_heart_rate} bpm, zone=#{zone}"
   end
 end

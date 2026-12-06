@@ -72,8 +72,8 @@ RSpec.describe ChatResponseService do
       expect(system_prompt).to include('You are a health and performance assistant')
     end
 
-    it 'includes only the latest 20 history messages plus current prompt' do
-      25.times do |index|
+    it 'includes only the latest 10 history messages plus current prompt' do
+      15.times do |index|
         create(:chat_message, user: user, role: :user, content: "previous message #{index}")
       end
 
@@ -87,7 +87,7 @@ RSpec.describe ChatResponseService do
       described_class.new(user: user, prompt: prompt, objective: 'general_health', client: client).call
 
       history_messages = captured_messages.drop(1)
-      expect(history_messages.size).to eq(20)
+      expect(history_messages.size).to eq(10)
       expect(history_messages.last).to include(role: 'user', content: prompt)
       expect(history_messages.pluck(:content)).not_to include('previous message 0')
     end
@@ -197,6 +197,44 @@ RSpec.describe ChatResponseService do
       expect(system_prompt).to include('style=')
       expect(system_prompt).to include('Other history (most recent):')
       expect(system_prompt).to include('notes=')
+    end
+
+    it 'includes training zones, streak, adherence and workout plan context' do
+      user.update!(zone_1_max: 120, zone_2_max: 140, zone_3_max: 160, zone_4_max: 180)
+      create(:meal_diary, user: user, diary_date: Date.current)
+      create(:running, user: user, workout_date: Date.current, duration: 40,
+                       distance: 6, average_heart_rate: 150)
+
+      professional = create(:user,
+                            account_type: :professional,
+                            professional_type: :physical_educator,
+                            country_code: 'BR',
+                            professional_credential: 'CREF',
+                            professional_registration_number: '123')
+      plan = create(:workout_plan, user: user, physical_educator: professional)
+      create(:workout_plan_session, workout_plan: plan, session_date: Date.current,
+                                    workout_type: :running, duration: 40, distance: 6)
+
+      captured_messages = nil
+      allow(client).to receive(:chat) do |args|
+        captured_messages = args.dig(:parameters, :messages)
+        stream = args.dig(:parameters, :stream)
+        stream.call({ 'choices' => [{ 'delta' => { 'content' => 'context-ready' } }] })
+      end
+
+      described_class.new(user: professional, context_user: user, prompt: prompt,
+                          objective: 'running_performance', client: client).call
+
+      system_prompt = captured_messages.first[:content]
+      expect(system_prompt).to include('Name:', "Account type: #{user.account_type}")
+      expect(system_prompt).to include('Heart-rate zones:')
+      expect(system_prompt).to include('zone 3=141-160 bpm')
+      expect(system_prompt).to include('Nutrition adherence')
+      expect(system_prompt).to include('Meal diary streak:')
+      expect(system_prompt).to include('Workout plan:')
+      expect(system_prompt).to include('planned session:')
+      expect(system_prompt).to include('average_heart_rate=150 bpm')
+      expect(system_prompt).to include('zone=3')
     end
 
     it 'includes all workout types in user context' do

@@ -8,6 +8,7 @@ class ChatsController < ApplicationController
 
   def index
     assign_pagination
+    assign_professional_clients
     respond_to do |format|
       format.html
       format.json { render json: chat_json }
@@ -76,5 +77,15 @@ class ChatsController < ApplicationController
         date: ActionController::Base.helpers.time_ago_in_words(msg.created_at)
       }
     end
+  end
+
+  def assign_professional_clients
+    @professional_clients = if current_user.valid_nutritionist?
+                              current_user.nutritionist_clients
+                            elsif current_user.valid_physical_educator?
+                              current_user.physical_educator_clients
+                            else
+                              User.none
+                            end
   end
 end
