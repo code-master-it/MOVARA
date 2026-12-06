@@ -53,5 +53,14 @@
         </div>
       </div>
     </div>
+    <% if current_user.account_type_professional? && @coach_clients.any? %>
+      <div>
+        <%= form.label :client_id, t('professional_dashboard.client'), class: "tw-label" %>
+        <%= form.select :client_id,
+              @coach_clients.map { |client| [client.name, client.id] },
+              {},
+              { class: "tw-input", data: { chat_target: "client" } } %>
+      </div>
+    <% end %>
   <% end %>
 </section>

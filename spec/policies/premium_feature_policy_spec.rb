@@ -11,14 +11,13 @@ RSpec.describe PremiumFeaturePolicy do
     admin = create(:user, account_type: :admin)
 
     expect(described_class.new(premium).coach?).to be(true)
+    expect(described_class.new(professional).coach?).to be(true)
 
     [premium, professional, admin].each do |user|
       expect(described_class.new(user).strava?).to be(true)
     end
 
-    [professional, admin].each do |user|
-      expect(described_class.new(user).coach?).to be(false)
-    end
+    expect(described_class.new(admin).coach?).to be(false)
   end
 
   it 'rejects free users' do
