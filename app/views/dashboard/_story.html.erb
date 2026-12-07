@@ -1,0 +1,70 @@
+<% story_sport = @active_tab == 'weight' ? nil : @active_tab.to_sym %>
+<% story_color = story_sport ? WorkoutType::COLORS[story_sport] : DashboardHelper::ALL_ACTIVITY_COLOR %>
+<% training_minutes = @journal.training_minutes_by_date(@period_in_days, story_sport) %>
+<% filter_link_data = { turbo_frame: 'main', turbo_action: 'advance' } %>
+<section class="tw-card fit-progress fit-story" aria-labelledby="story-title">
+  <div class="fit-progress-head">
+    <h2 id="story-title" class="text-xl font-bold fit-text-primary flex items-center gap-2">
+      <i class="fa fa-chart-line fit-text-accent" aria-hidden="true"></i>
+      <%= t('progress') %>
+    </h2>
+
+    <div class="fit-progress-tools">
+      <%= link_to new_workout_path(workout_type: story_sport), class: 'fit-progress-log' do %>
+        <i class="fa fa-plus" aria-hidden="true"></i>
+        <span><%= story_sport ? t('dashboard.story.log_sport', sport: t("workout.types.#{story_sport}").downcase) : t('dashboard.quick_log.workout') %></span>
+      <% end %>
+
+      <div class="fit-segmented" role="group" aria-label="<%= t('dashboard.period_label') %>">
+        <% DashboardFilters::PERIODS.each do |period_in_days| %>
+          <%= link_to root_path(dashboard_link_params(period_in_days: period_in_days)),
+                data: dashboard_period_link_data(period_in_days, @period_in_days),
+                aria: { current: (@period_in_days == period_in_days ? 'true' : nil) },
+                class: "period-btn" do %>
+            <%= period_in_days %> <%= t('dashboard.days') %>
+          <% end %>
+        <% end %>
+      </div>
+    </div>
+  </div>
+
+  <div class="fit-chips" role="group" aria-label="<%= t('dashboard.story.filter_label') %>">
+    <%= link_to root_path(dashboard_link_params(active_tab: 'weight')),
+          data: filter_link_data,
+          aria: { current: (story_sport.nil? ? 'true' : nil) },
+          style: "--tab-color: #{DashboardHelper::ALL_ACTIVITY_COLOR};",
+          class: "fit-chip" do %>
+      <i class="fa fa-bolt" aria-hidden="true"></i>
+      <span><%= t('dashboard.story.all') %></span>
+    <% end %>
+    <% @visible_sports.each do |sport| %>
+      <%= link_to root_path(dashboard_link_params(active_tab: sport)),
+            data: filter_link_data,
+            aria: { current: (story_sport == sport ? 'true' : nil) },
+            style: "--tab-color: #{WorkoutType::COLORS[sport]};",
+            class: "fit-chip" do %>
+        <i class="<%= WorkoutType::ICONS[sport] %>" aria-hidden="true"></i>
+        <span><%= t("workout.types.#{sport}") %></span>
+      <% end %>
+    <% end %>
+  </div>
+
+  <div role="img" aria-label="<%= t('dashboard.story.summary', days: @period_in_days) %>">
+    <%= line_chart [
+          { name: t('weight.chart_label', unit: current_user.weight_unit), data: @weights,
+            dataset: { yAxisID: 'y', order: 0, cubicInterpolationMode: 'monotone', spanGaps: true } },
+          { name: t('dashboard.story.training_minutes'), data: training_minutes,
+            dataset: { type: 'bar', yAxisID: 'y1', order: 1, backgroundColor: "#{story_color}66", borderColor: story_color, borderWidth: 1, pointRadius: 0 } }
+        ],
+        height: "320px",
+        colors: [weight_series_color, story_color],
+        library: {
+          plugins: { legend: { display: true, position: 'bottom' } },
+          scales: {
+            x: { grid: { display: false }, ticks: { maxTicksLimit: 8, maxRotation: 0 } },
+            y: { position: 'left', min: @weight_chart_bounds[:min], max: @weight_chart_bounds[:max] },
+            y1: { position: 'right', beginAtZero: true, grid: { drawOnChartArea: false } }
+          }
+        } %>
+  </div>
+</section>

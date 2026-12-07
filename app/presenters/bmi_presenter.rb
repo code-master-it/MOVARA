@@ -1,14 +1,28 @@
 # frozen_string_literal: true
 
 class BmiPresenter
+  # WHO adult BMI categories, upper bounds exclusive.
+  CATEGORY_LIMITS = { underweight: 18.5, healthy: 25, overweight: 30 }.freeze
+
   def initialize(user)
     @user = user
   end
 
   def call
-    return 0 if weight.nil? || height.nil?
+    return @call if defined?(@call)
 
-    (weight / (height**2)).round(2)
+    @call = weight.nil? || height.nil? ? 0 : (weight / (height**2)).round(2)
+  end
+
+  def category
+    value = call
+    return if value.zero?
+
+    CATEGORY_LIMITS.find { |_category, limit| value < limit }&.first || :obesity
+  end
+
+  def missing_height?
+    height.nil?
   end
 
   private

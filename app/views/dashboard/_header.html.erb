@@ -1,0 +1,21 @@
+<header class="fit-dashboard-header">
+  <div>
+    <h1 class="text-3xl font-bold tracking-tight fit-text-primary"><%= t('dashboard.greeting', name: current_user.name) %></h1>
+    <p class="mt-1 fit-text-secondary"><%= t('dashboard.description') %></p>
+  </div>
+
+  <nav class="fit-log-bar" aria-label="<%= t('dashboard.quick_log.label') %>">
+    <%= link_to new_meal_diary_path, class: "fit-log-action" do %>
+      <i class="fa fa-utensils" aria-hidden="true"></i>
+      <span><%= t('dashboard.quick_log.meal') %></span>
+    <% end %>
+    <%= link_to new_weight_path, class: "fit-log-action" do %>
+      <i class="fa fa-scale-balanced" aria-hidden="true"></i>
+      <span><%= t('dashboard.quick_log.weight') %></span>
+    <% end %>
+    <%= link_to new_workout_path, class: "fit-log-action" do %>
+      <i class="fa fa-person-running" aria-hidden="true"></i>
+      <span><%= t('dashboard.quick_log.workout') %></span>
+    <% end %>
+  </nav>
+</header>
