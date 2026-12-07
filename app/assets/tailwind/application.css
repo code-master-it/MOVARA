@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 @theme {
-  /* Brand palette: emerald is the brand (see DESIGN.md) */
+  /* Brand palette: emerald is the brand */
   --color-brand-50:  #ecfdf5;
   --color-brand-100: #d1fae5;
   --color-brand-500: #10b981;
