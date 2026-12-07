@@ -1,28 +1,42 @@
 <%= render "dashboard/menu" %>
 
 <turbo-frame id="main">
-  <section class="tw-card fit-list-card">
-    <div class="flex items-center justify-between mb-6">
-      <h1 class="text-2xl font-bold tracking-tight fit-text-primary"><%= t('weight.title') %></h1>
-      <%= link_to t('weight.new') , new_weight_path, class: "tw-btn-primary" %>
-    </div>
+  <%= page_header t('weight.history'), subtitle: (t('weight.list.count', count: @pagy.count) if @entries.any?) do %>
+    <%= link_to new_weight_path, class: "tw-btn-primary" do %>
+      <i class="fa fa-plus mr-2" aria-hidden="true"></i><%= t('weight.new') %>
+    <% end %>
+  <% end %>
 
-    <div class="rounded-2xl border fit-border-subtle fit-surface-card shadow-sm overflow-hidden">
-      <div class="fit-list-table-shell">
-        <% if @weights.any? %>
-          <ul class="fit-divide-subtle">
-            <% @weights.each do |weight| %>
-              <li class="px-4 py-3 flex items-center justify-between">
-                <span class="text-sm font-semibold fit-text-primary"><%= weight.weight_date.strftime("%b %d, %Y") %></span>
-                <span class="text-sm fit-text-secondary"><%= weight_in_preferred_unit(weight.value, weight.weight_unit) %></span>
-              </li>
-            <% end %>
-          </ul>
-        <% else %>
-          <p class="p-4 text-sm fit-text-secondary"><%= t('dashboard.no_recent_activity') %></p>
-        <% end %>
-      </div>
+  <% if @entries.any? %>
+    <div class="fit-table-shell">
+      <table class="fit-table fit-table--stack">
+        <thead>
+          <tr>
+            <th scope="col"><%= t('weight.date') %></th>
+            <th scope="col" class="is-num"><%= t('weight.title') %></th>
+            <th scope="col" class="is-num"><%= t('weight.list.change') %></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @entries.each do |entry| %>
+            <tr>
+              <td class="is-lead">
+                <span class="fit-cell-primary"><%= l(entry.weight.weight_date, format: :weekday) %></span>
+              </td>
+              <td class="is-num" data-label="<%= t('weight.title') %>">
+                <span class="fit-cell-primary"><%= measure(entry.value, current_user.weight_unit) %></span>
+              </td>
+              <td class="is-num" data-label="<%= t('weight.list.change') %>">
+                <%= weight_change_label(entry.change, current_user.weight_unit) %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
     </div>
-    <%= render "shared/pagination", pagy: @pagy %>
-  </section>
+    <div class="fit-list-meta"><%= render "shared/pagination", pagy: @pagy %></div>
+  <% else %>
+    <%= render 'shared/empty_state', icon: 'fa fa-scale-balanced', title: t('weight.list.empty_title'),
+               body: t('weight.list.empty_body'), action_label: t('weight.new'), action_path: new_weight_path %>
+  <% end %>
 </turbo-frame>
