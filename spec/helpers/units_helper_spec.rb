@@ -82,9 +82,32 @@ RSpec.describe UnitsHelper, type: :helper do
     end
   end
 
+  describe '#unit_suffix_data' do
+    it 'shows just the unit by default' do
+      expect(helper.unit_suffix_data('weight'))
+        .to eq(unit_label_target: 'label', unit_label_key: 'weight', unit_label_template: '__unit__')
+    end
+
+    it 'takes a template around the unit' do
+      expect(helper.unit_suffix_data('distance', 'min/__unit__')).to include(unit_label_template: 'min/__unit__')
+    end
+  end
+
   describe '#unit_options' do
     it 'pairs translated names with unit codes' do
       expect(helper.unit_options(Units::WEIGHTS::ALL)).to eq([['Kilograms (kg)', Units::WEIGHTS::KG], ['Pounds (lbs)', Units::WEIGHTS::LBS]])
+    end
+  end
+
+  describe '#weight_change_label' do
+    it 'signs the change without judging it' do
+      expect(helper.weight_change_label(-0.8, 'kg')).to include('−0.8 kg', 'fa-arrow-trend-down')
+      expect(helper.weight_change_label(1.25, 'kg')).to include('+1.25 kg', 'fa-arrow-trend-up')
+    end
+
+    it 'says when nothing changed or there is nothing to compare' do
+      expect(helper.weight_change_label(0.0, 'kg')).to eq(I18n.t('weight.list.no_change'))
+      expect(helper.weight_change_label(nil, 'kg')).to include('—')
     end
   end
 end
