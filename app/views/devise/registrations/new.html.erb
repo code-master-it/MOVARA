@@ -11,7 +11,9 @@
       <%= f.text_field :name, class: "tw-input" %>
     </div>
 
-    <%= render 'devise/registrations/unit_preferences', f: f, info_key: 'preferences.new_info' %>
+    <div class="mb-3">
+      <%= render 'devise/registrations/unit_preferences', f: f, info_key: 'preferences.new_info' %>
+    </div>
 
     <div class="mb-3">
       <%= f.label :email, class: "tw-label" %>
