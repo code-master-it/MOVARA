@@ -1,6 +1,8 @@
 <%= render "dashboard/menu" %>
 
-<section class="tw-card">
-  <h1 class="mb-4 text-2xl font-bold fit-text-primary"><%= t('workout_plan.edit') %></h1>
+<div class="fit-form-page">
+  <% client = @workout_plan.user %>
+  <%= page_header t('workout_plan.edit'), subtitle: (t('workout_plan.form.for_client', name: client.name) if client && client != current_user),
+                  back: [t('workout_plan.title'), workout_plans_path] %>
   <%= render 'form', workout_plan: @workout_plan %>
-</section>
+</div>

@@ -1,54 +1,57 @@
-<%= form_with(model: workout_plan, local: true) do |form| %>
-  <% if workout_plan.errors.any? %>
-    <div class="fit-form-error mb-4">
-      <%= pluralize(workout_plan.errors.count, t('error.single')) %>
-      <ul>
-        <% workout_plan.errors.full_messages.each do |message| %>
-          <li><%= message %></li>
-        <% end %>
-      </ul>
-    </div>
-  <% end %>
-
+<%= form_with(model: workout_plan, class: 'fit-form') do |form| %>
   <%= hidden_field_tag :user_id, workout_plan.user_id %>
 
-  <div class="grid gap-4 md:grid-cols-2">
-    <div>
-      <%= form.label :start_date, t('workout_plan.start_date'), class: 'tw-label' %>
-      <%= form.date_field :start_date, class: 'tw-input' %>
-    </div>
-    <div>
-      <%= form.label :end_date, t('workout_plan.end_date'), class: 'tw-label' %>
-      <%= form.date_field :end_date, class: 'tw-input' %>
-    </div>
-  </div>
-
-  <div class="mt-6" data-controller="nested-form" data-nested-form-token-value="NEW_RECORD">
-    <div class="mb-3 flex items-center justify-between">
-      <h2 class="text-lg font-semibold fit-text-primary"><%= t('workout_plan.sessions') %></h2>
-      <button type="button" class="tw-btn-primary" data-action="nested-form#add">
-        <i class="fa fa-plus mr-2"></i><%= t('workout_plan.add_session') %>
-      </button>
+  <section class="fit-form-section">
+    <div class="fit-form-section__head">
+      <h2 class="fit-form-section__title"><%= t('workout_plan.form.period') %></h2>
+      <p class="fit-form-section__hint"><%= t('workout_plan.form.period_hint') %></p>
     </div>
 
-    <template data-nested-form-target="template">
-      <%= form.fields_for :sessions, WorkoutPlanSession.new,
-                          child_index: 'NEW_RECORD' do |session| %>
-        <%= render 'session_fields', session: session %>
-      <% end %>
-    </template>
+    <div class="fit-form-section__body">
+      <%= render 'shared/form_errors', record: workout_plan %>
 
-    <div class="grid gap-4" data-nested-form-target="list">
-      <% workout_plan.sessions.each do |planned_session| %>
-        <%= form.fields_for :sessions, planned_session do |session| %>
+      <div class="fit-form-grid">
+        <div>
+          <%= form.label :start_date, t('workout_plan.start_date'), class: 'tw-label' %>
+          <%= form.date_field :start_date, required: true, class: 'tw-input' %>
+        </div>
+        <div>
+          <%= form.label :end_date, t('workout_plan.end_date'), class: 'tw-label' %>
+          <%= form.date_field :end_date, required: true, class: 'tw-input' %>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="fit-form-section" data-controller="nested-form" data-nested-form-token-value="NEW_RECORD">
+    <div class="fit-form-section__head">
+      <h2 class="fit-form-section__title"><%= t('workout_plan.sessions') %></h2>
+      <p class="fit-form-section__hint"><%= t('workout_plan.form.sessions_hint') %></p>
+    </div>
+
+    <div class="fit-form-section__body">
+      <template data-nested-form-target="template">
+        <%= form.fields_for :sessions, WorkoutPlanSession.new, child_index: 'NEW_RECORD' do |session| %>
           <%= render 'session_fields', session: session %>
         <% end %>
-      <% end %>
-    </div>
-  </div>
+      </template>
 
-  <div class="mt-5 flex gap-3">
-    <%= form.submit class: 'tw-btn-primary' %>
-    <%= link_to t('back'), workout_plans_path, class: 'tw-btn-secondary', data: { turbo_frame: '_top' } %>
+      <div class="fit-nested-list" data-nested-form-target="list">
+        <% workout_plan.sessions.each do |planned_session| %>
+          <%= form.fields_for :sessions, planned_session do |session| %>
+            <%= render 'session_fields', session: session %>
+          <% end %>
+        <% end %>
+      </div>
+
+      <button type="button" class="fit-add-row" data-action="nested-form#add">
+        <i class="fa fa-plus" aria-hidden="true"></i><span><%= t('workout_plan.add_session') %></span>
+      </button>
+    </div>
+  </section>
+
+  <div class="fit-form-actions">
+    <%= link_to t('cancel'), workout_plans_path, class: 'fit-btn-quiet', data: { turbo_frame: '_top' } %>
+    <%= form.submit t('workout_plan.form.save'), class: 'tw-btn-primary' %>
   </div>
 <% end %>

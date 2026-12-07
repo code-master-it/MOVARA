@@ -12,7 +12,8 @@ class WorkoutPlansController < ApplicationController
             else
               current_user.workout_plans
             end
-    @pagy, @workout_plans = pagy(plans.order(start_date: :desc, created_at: :desc), limit: 20)
+    @pagy, @workout_plans = pagy(plans.includes(:user, :physical_educator, :sessions)
+                                      .order(start_date: :desc, created_at: :desc), limit: 20)
   end
 
   def show
