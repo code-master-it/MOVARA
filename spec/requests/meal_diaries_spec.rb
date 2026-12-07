@@ -70,6 +70,22 @@ RSpec.describe '/meal_diaries', type: :request do
         get meal_diaries_url
         expect(response).to be_successful
       end
+
+      it 'shows the meals and calories logged each day' do
+        diary = create(:meal_diary, user: user, diary_date: Date.new(2026, 5, 4))
+        meal = create(:meal, meal_diary: diary, diet: nil)
+        create(:meal_food, meal: meal, calories: 1250)
+
+        get meal_diaries_url
+
+        expect(response.body).to include('Mon, May 4, 2026', '1,250 kcal')
+      end
+
+      it 'invites the first entry when the diary is empty' do
+        get meal_diaries_url
+
+        expect(response.body).to include(I18n.t('meal_diary.list.empty_title'), new_meal_diary_path)
+      end
     end
 
     describe 'GET /show' do
@@ -84,6 +100,12 @@ RSpec.describe '/meal_diaries', type: :request do
       it 'renders a successful response' do
         get new_meal_diary_url
         expect(response).to be_successful
+      end
+
+      it 'opens on the day picked in the dashboard week' do
+        get new_meal_diary_path(date: 2.days.ago.to_date.iso8601)
+
+        assert_select %(input[name="meal_diary[diary_date]"][value="#{2.days.ago.to_date.iso8601}"])
       end
     end
 
@@ -122,9 +144,9 @@ RSpec.describe '/meal_diaries', type: :request do
           end.not_to change(MealDiary, :count)
         end
 
-        it 'renders a successful response' do
+        it 'renders the new template with an error status' do
           post meal_diaries_url, params: { meal_diary: invalid_attributes }
-          expect(response).to be_successful
+          expect(response).to have_http_status(:unprocessable_content)
         end
       end
     end
@@ -148,11 +170,11 @@ RSpec.describe '/meal_diaries', type: :request do
       end
 
       context 'with invalid parameters' do
-        it "renders a successful response (i.e. to display the 'edit' template with errors)" do
+        it 'renders the edit template with the errors' do
           meal_diary = create(:meal_diary, user: user)
           patch meal_diary_url(meal_diary), params: { meal_diary: invalid_attributes }
-          expect(response).to be_successful
-          expect(response.body).to include(I18n.t('error.saved'))
+          expect(response).to have_http_status(:unprocessable_content)
+          expect(response.body).to include('id="error_explanation"')
           expect(response.body).to include('Invalid diary')
         end
       end

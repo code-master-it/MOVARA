@@ -33,4 +33,16 @@ RSpec.describe MealDiary, type: :model do
       end
     end
   end
+
+  describe '#total_calories' do
+    it 'adds up the calories of every food in every meal, rounded' do
+      diary = create(:meal_diary)
+      breakfast = create(:meal, meal_diary: diary, diet: nil)
+      lunch = create(:meal, meal_diary: diary, diet: nil)
+      create(:meal_food, meal: breakfast, calories: 210.4)
+      create(:meal_food, meal: lunch, calories: 400.3)
+
+      expect(diary.reload.total_calories).to eq(611)
+    end
+  end
 end

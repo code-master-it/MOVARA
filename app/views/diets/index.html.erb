@@ -1,52 +1,64 @@
 <%= render "dashboard/menu" %>
 
-<section class="tw-card fit-list-card">
-  <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
-    <h1 class="text-2xl font-bold tracking-tight fit-text-primary"><%= t('diet.title') %></h1>
-    <%= link_to t('diet.new'), new_diet_path, class: "tw-btn-primary" if current_user.valid_nutritionist? || current_user.account_type_admin? %>
-  </div>
+<% show_client = current_user.valid_nutritionist? || current_user.account_type_admin? %>
+<%= page_header t('diet.title'), subtitle: (t('diet.list.count', count: @pagy.count) if @pagy.count.positive?) do %>
+  <% if show_client %>
+    <%= link_to new_diet_path, class: "tw-btn-primary" do %>
+      <i class="fa fa-plus mr-2" aria-hidden="true"></i><%= t('diet.new') %>
+    <% end %>
+  <% end %>
+<% end %>
 
-  <div class="fit-list-table-shell">
-    <div class="overflow-x-auto rounded-xl border fit-border-subtle">
-      <table class="min-w-full text-sm">
-        <thead class="fit-surface-muted">
+<% if @diets.any? %>
+  <div class="fit-table-shell">
+    <table class="fit-table fit-table--stack">
+      <thead>
+        <tr>
+          <th scope="col"><%= t('diet.list.period') %></th>
+          <% if show_client %>
+            <th scope="col"><%= t('workout_plan.client') %></th>
+          <% end %>
+          <th scope="col"><%= t('diet.list.status') %></th>
+          <th scope="col" class="is-num"><%= t('diet.list.goal') %></th>
+          <th scope="col" class="is-actions"><span class="sr-only"><%= t('actions') %></span></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @diets.each do |diet| %>
+          <% can_manage = ::UserDietPolicy.new(current_user, diet).manage? || current_user.account_type_admin? %>
+          <% period = period_range(diet.start_date, diet.end_date) %>
           <tr>
-            <th class="px-4 py-3 text-left font-semibold fit-text-primary"><%= t('diet.start_date') %></th>
-            <th class="px-4 py-3 text-left font-semibold fit-text-primary"><%= t('diet.end_date') %></th>
-            <th class="px-4 py-3 text-left font-semibold fit-text-primary"><%= t('diet.initial_weight_label') %></th>
-            <th class="px-4 py-3 text-left font-semibold fit-text-primary"><%= t('diet.target_weight_label') %></th>
-            <th class="px-4 py-3 text-right font-semibold fit-text-primary"><%= t('actions') %></th>
-          </tr>
-        </thead>
-
-        <tbody class="fit-surface-card fit-divide-subtle">
-          <% @diets.each do |diet| %>
-            <% can_manage = ::UserDietPolicy.new(current_user, diet).manage? || current_user.account_type_admin? %>
-            <tr class="fit-hover-surface-muted">
-              <td class="px-4 py-3"><%= diet.start_date.strftime("%m/%d/%Y") %></td>
-              <td class="px-4 py-3"><%= diet.end_date.strftime("%m/%d/%Y") %></td>
-              <td class="px-4 py-3"><%= weight_in_preferred_unit(diet.initial_weight, diet.weight_unit) %></td>
-              <td class="px-4 py-3"><%= weight_in_preferred_unit(diet.target_weight, diet.weight_unit) %></td>
-              <td class="px-4 py-3 text-right">
-                <%= link_to diet, class: "fit-icon-btn fit-icon-btn-show", title: t('show'), aria: { label: t('show') } do %>
-                  <i class="fa fa-eye" aria-hidden="true"></i>
-                <% end %>
-                <% if can_manage %>
-                  <%= link_to edit_diet_path(diet), data: { turbo_frame: "main" }, class: "fit-icon-btn fit-icon-btn-edit", title: t('edit'), aria: { label: t('edit') } do %>
-                    <i class="fa fa-pencil text-lg"></i>
+            <td class="is-lead">
+              <%= link_to period, diet, class: 'fit-row-link fit-cell-primary' %>
+            </td>
+            <% if show_client %>
+              <td data-label="<%= t('workout_plan.client') %>"><span class="fit-cell-primary"><%= diet.user.name %></span></td>
+            <% end %>
+            <td data-label="<%= t('diet.list.status') %>"><%= period_status_badge(diet.start_date, diet.end_date) %></td>
+            <td class="is-num" data-label="<%= t('diet.list.goal') %>">
+              <span class="fit-cell-primary"><%= weight_in_preferred_unit(diet.target_weight, diet.weight_unit) %></span>
+              <span class="fit-cell-sub"><%= t('diet.list.from', weight: weight_in_preferred_unit(diet.initial_weight, diet.weight_unit)) %></span>
+            </td>
+            <td class="is-actions">
+              <% if can_manage %>
+                <div class="fit-row-actions">
+                  <%= link_to edit_diet_path(diet), data: { turbo_frame: "main" }, class: "fit-row-action", title: t('edit'), aria: { label: t('diet.list.edit_label', period: period) } do %>
+                    <i class="fa fa-pencil" aria-hidden="true"></i>
                   <% end %>
-                  <%= link_to diet, data: { turbo_method: :delete, turbo_confirm: t('sure') }, class: "fit-icon-btn fit-icon-btn-delete", title: t('remove'), aria: { label: t('remove') } do %>
+                  <%= link_to diet, data: { turbo_method: :delete, turbo_confirm: t('diet.list.delete_confirm') }, class: "fit-row-action fit-row-action--danger", title: t('remove'), aria: { label: t('diet.list.delete_label', period: period) } do %>
                     <i class="fa fa-trash" aria-hidden="true"></i>
                   <% end %>
-                <% end %>
-              </td>
-            </tr>
-          <% end %>
-        </tbody>
-      </table>
-    </div>
+                </div>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
   </div>
-
-  <%= render "shared/pagination", pagy: @pagy %>
-</section>
-
+  <div class="fit-list-meta"><%= render "shared/pagination", pagy: @pagy %></div>
+<% else %>
+  <%= render 'shared/empty_state', icon: 'fa fa-apple-whole', title: t('diet.list.empty_title'),
+             body: (show_client ? t('diet.list.empty_body_professional') : t('diet.list.empty_body')),
+             action_label: (t('diet.new') if show_client), action_path: (new_diet_path if show_client) %>
+<% end %>
