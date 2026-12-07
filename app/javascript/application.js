@@ -5,91 +5,62 @@ import "controllers"
 const THEME_STORAGE_KEY = "movara_theme"
 const DEFAULT_THEME = "light"
 const AVAILABLE_THEMES = ["light", "dark"]
+const THEME_PREFERENCES = [...AVAILABLE_THEMES, "system"]
+const darkScheme = window.matchMedia("(prefers-color-scheme: dark)")
 
 const resolveTheme = (theme) => (AVAILABLE_THEMES.includes(theme) ? theme : DEFAULT_THEME)
+
+// What the user chose: light, dark, or system (follow the device).
+const themePreference = () => {
+  const saved = localStorage.getItem(THEME_STORAGE_KEY)
+  return THEME_PREFERENCES.includes(saved) ? saved : DEFAULT_THEME
+}
+
+const themeForPreference = (preference) => {
+  if (preference === "system") return darkScheme.matches ? "dark" : "light"
+  return resolveTheme(preference)
+}
 
 const applyTheme = (theme) => {
   const resolvedTheme = resolveTheme(theme)
   document.documentElement.dataset.theme = resolvedTheme
   document.documentElement.classList.toggle("dark", resolvedTheme === "dark")
-  localStorage.setItem(THEME_STORAGE_KEY, resolvedTheme)
 
-  void document.documentElement.offsetHeight
-
-  applyChartTheme(resolvedTheme)
+  applyChartTheme()
 }
 
-const applyChartTheme = (theme) => {
+// With System chosen, follow the device when it switches between light and dark.
+darkScheme.addEventListener("change", () => {
+  if (themePreference() !== "system") return
+
+  const theme = themeForPreference("system")
+  applyTheme(theme)
+  document.dispatchEvent(new CustomEvent("movara:themechange", { detail: { theme } }))
+})
+
+// Chart colours follow the theme tokens; charts drawn before a change are redrawn.
+const applyChartTheme = () => {
   if (typeof Chart === "undefined") return
 
-  const isDark = theme === "dark"
-  const textColor   = isDark ? "#9ca3af" : "#64748b"
-  const gridColor   = isDark ? "rgba(148,163,184,0.08)" : "rgba(0,0,0,0.06)"
-  const borderColor = isDark ? "rgba(148,163,184,0.15)" : "rgba(0,0,0,0.08)"
+  const styles = getComputedStyle(document.documentElement)
+  const textColor = styles.getPropertyValue("--chart-text").trim() || "#64748b"
+  const gridColor = styles.getPropertyValue("--chart-grid").trim() || "rgba(0, 0, 0, 0.08)"
+  const fontFamily = styles.getPropertyValue("--font-body").trim()
+  const changed = Chart.defaults.color !== textColor || Chart.defaults.borderColor !== gridColor
 
   Chart.defaults.color = textColor
+  Chart.defaults.borderColor = gridColor
+  if (fontFamily) Chart.defaults.font.family = fontFamily
 
-  const scales = Chart.defaults.scales
-  if (scales) {
-    const applyScale = (scaleType) => {
-      if (scales[scaleType]) {
-        scales[scaleType].grid  = { ...(scales[scaleType].grid  || {}), color: gridColor, borderColor }
-        scales[scaleType].ticks = { ...(scales[scaleType].ticks || {}), color: textColor }
-      }
-    }
-    applyScale("linear")
-    applyScale("category")
-    applyScale("time")
+  if (changed && window.Chartkick?.eachChart) {
+    window.Chartkick.eachChart((chart) => chart.redraw())
   }
 }
 
-const syncThemeToggle = () => {
-  const toggle = document.getElementById("theme-toggle")
-  if (!toggle) {
-    return
-  }
-
-  const currentTheme = resolveTheme(
-    document.documentElement.dataset.theme || localStorage.getItem(THEME_STORAGE_KEY)
-  )
-  const isDark = currentTheme === "dark"
-  const stateText = isDark ? "Dark" : "Light"
-
-  toggle.setAttribute("aria-pressed", String(isDark))
-  toggle.setAttribute("aria-checked", String(isDark))
-  toggle.setAttribute("title", `Theme ${stateText.toLowerCase()}`)
-  toggle.dataset.themeState = currentTheme
-}
-
-const registerThemeToggle = () => {
-  const toggle = document.getElementById("theme-toggle")
-  if (!toggle) {
-    return
-  }
-  
-  if (toggle.dataset.listenerAttached === "true") {
-    return
-  }
-
-  toggle.dataset.listenerAttached = "true"
-  toggle.addEventListener("click", () => {
-    const currentTheme = resolveTheme(
-      document.documentElement.dataset.theme || localStorage.getItem(THEME_STORAGE_KEY)
-    )
-    const nextTheme = currentTheme === "dark" ? "light" : "dark"
-    applyTheme(nextTheme)
-    syncThemeToggle()
-  })
-}
+document.addEventListener("movara:themechange", applyChartTheme)
 
 const bootTheme = () => {
-  const initialTheme = resolveTheme(
-    document.documentElement.dataset.theme || localStorage.getItem(THEME_STORAGE_KEY)
-  )
-
-  applyTheme(initialTheme)
-  syncThemeToggle()
-  registerThemeToggle()
+  applyTheme(themeForPreference(themePreference()))
 }
 
 document.addEventListener("turbo:load", bootTheme)
