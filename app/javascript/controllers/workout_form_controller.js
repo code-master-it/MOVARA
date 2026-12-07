@@ -1,10 +1,11 @@
 import { Controller } from "@hotwired/stimulus"
 
-// Manages dynamic visibility of sport-specific form fields
-// based on the selected workout_type.
+// Shows the fields that belong to the chosen sport and disables the others,
+// so hidden inputs are not submitted (swimming, yoga and martial arts all
+// post details[style], and the last one in the form would win).
 export default class extends Controller {
   static targets = [
-    "typeSelect",
+    "type",
     "distanceField",
     "runningFields",
     "walkingFields",
@@ -18,34 +19,47 @@ export default class extends Controller {
     "martialArtsFields"
   ]
 
-  // Distance-based sports that show the distance field
   static DISTANCE_SPORTS = ["running", "walking", "cycling", "swimming"]
+
+  static SPORT_TARGETS = {
+    running: "runningFields",
+    walking: "walkingFields",
+    cycling: "cyclingFields",
+    swimming: "swimmingFields",
+    weightlifting: "weightliftingFields",
+    yoga: "yogaFields",
+    soccer: "soccerFields",
+    basketball: "basketballFields",
+    tennis: "tennisFields",
+    martial_arts: "martialArtsFields"
+  }
 
   connect() {
     this.toggleFields()
   }
 
+  // A radio per sport on create, one hidden field on edit.
+  get selectedType() {
+    const input = this.typeTargets.find((element) => element.type !== "radio" || element.checked)
+    return input ? input.value : ""
+  }
+
   toggleFields() {
-    const type = this.typeSelectTarget.value
+    const type = this.selectedType
 
-    // Distance field visibility
-    const showDistance = this.constructor.DISTANCE_SPORTS.includes(type)
-    this.toggle(this.distanceFieldTarget, showDistance)
+    this.toggle(this.distanceFieldTarget, this.constructor.DISTANCE_SPORTS.includes(type))
 
-    // Sport-specific detail fields
-    this.toggle(this.runningFieldsTarget, type === "running")
-    this.toggle(this.walkingFieldsTarget, type === "walking")
-    this.toggle(this.cyclingFieldsTarget, type === "cycling")
-    this.toggle(this.swimmingFieldsTarget, type === "swimming")
-    this.toggle(this.weightliftingFieldsTarget, type === "weightlifting")
-    this.toggle(this.yogaFieldsTarget, type === "yoga")
-    this.toggle(this.soccerFieldsTarget, type === "soccer")
-    this.toggle(this.basketballFieldsTarget, type === "basketball")
-    this.toggle(this.tennisFieldsTarget, type === "tennis")
-    this.toggle(this.martialArtsFieldsTarget, type === "martial_arts")
+    Object.entries(this.constructor.SPORT_TARGETS).forEach(([sport, target]) => {
+      this.toggle(this[`${target}Target`], type === sport)
+    })
   }
 
   toggle(element, visible) {
     element.style.display = visible ? "" : "none"
+
+    element.querySelectorAll("input, select, textarea").forEach((field) => {
+      if (field.dataset.workoutFormLocked) return
+      field.disabled = !visible
+    })
   }
 }

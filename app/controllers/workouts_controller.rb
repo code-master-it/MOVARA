@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 class WorkoutsController < ApplicationController
+  include LogDate
+
   before_action :authenticate_user!
   before_action :set_workout, only: %i[edit update destroy]
 
@@ -69,11 +71,15 @@ class WorkoutsController < ApplicationController
     session if session&.workout_plan&.user_id == current_user.id
   end
 
+  def log_date
+    requested_log_date || Date.current
+  end
+
   def workout_attributes(workout_type, session)
     {
       workout_type: session&.workout_type || workout_type,
       workout_plan_session: session,
-      workout_date: session&.session_date || Date.current,
+      workout_date: session&.session_date || log_date,
       duration: session&.duration,
       distance: session&.distance,
       distance_unit: session&.distance_unit || current_user.distance_unit,

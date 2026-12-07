@@ -1,0 +1,10 @@
+<%# The optional fields of every sport. Each group stays hidden, its inputs
+    disabled, until its sport is picked (workout-form controller). %>
+<%# locals: (form:) %>
+<% WorkoutsHelper::DETAIL_FIELDS.each do |sport, fields| %>
+  <div class="fit-field-group" data-workout-form-target="<%= workout_detail_target(sport) %>" style="display: none;">
+    <% fields.each do |field| %>
+      <%= render 'workouts/detail_field', form: form, sport: sport, field: field %>
+    <% end %>
+  </div>
+<% end %>
