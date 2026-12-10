@@ -1,0 +1,66 @@
+<%# locals: (tier:, options:, current_tier:) %>
+<% featured = options.find { |plan| plan[:featured] } %>
+<% selected = featured || options.first %>
+<% features = selected[:features] %>
+<article class="fit-plan<%= ' fit-plan--featured' if featured %>" aria-labelledby="plan_<%= tier %>_name">
+  <div class="fit-plan__head">
+    <h2 id="plan_<%= tier %>_name" class="fit-plan__name"><%= t("plans.tiers.#{tier}") %></h2>
+    <% if current_tier == tier %>
+      <span class="fit-plan-badge"><%= t('plans.current_badge') %></span>
+    <% end %>
+  </div>
+  <p class="fit-plan__desc"><%= t("plans.tier_descriptions.#{tier}") %></p>
+
+  <% if options.size > 1 %>
+    <fieldset class="fit-billing">
+      <legend class="sr-only"><%= t('plans.billing_label') %></legend>
+      <% options.each do |plan| %>
+        <label class="fit-billing__option">
+          <input type="radio" name="plan_<%= tier %>_billing" value="<%= plan[:key] %>" <%= 'checked' if plan == selected %>>
+          <span><%= t("plans.billing.#{plan[:period]}") %></span>
+        </label>
+      <% end %>
+    </fieldset>
+  <% end %>
+
+  <% options.each do |plan| %>
+    <div data-billing="<%= plan[:key] %>">
+      <% if options.size > 1 %>
+        <p class="sr-only"><%= t("plans.names.#{plan[:key]}") %></p>
+      <% end %>
+      <div class="fit-plan__price">
+        <span class="fit-plan__amount"><%= plan[:price] %></span>
+        <% if plan[:period] %>
+          <span class="fit-plan__period">/ <%= t("plans.periods.#{plan[:period]}") %></span>
+        <% end %>
+      </div>
+      <p class="fit-plan__note">
+        <span><%= plan[:key] == :free ? t('plans.free_forever') : t('plans.provisional_price') %></span>
+        <% if plan[:featured] %>
+          <span class="fit-plan-badge"><%= t('plans.best_value') %></span>
+        <% end %>
+      </p>
+    </div>
+  <% end %>
+
+  <ul class="fit-plan__features">
+    <% features.each do |feature| %>
+      <% included = !feature.to_s.end_with?('_no') %>
+      <li class="fit-plan__feature<%= ' fit-plan__feature--no' unless included %>">
+        <i class="fa <%= included ? 'fa-check' : 'fa-minus' %>" aria-hidden="true"></i>
+        <span><%= t("plans.features.#{feature}") %></span>
+      </li>
+    <% end %>
+  </ul>
+
+  <div class="fit-plan__cta">
+    <% if current_tier == tier %>
+      <span class="fit-plan-current"><i class="fa fa-circle-check" aria-hidden="true"></i><%= t('plans.cta.current') %></span>
+    <% elsif current_tier %>
+      <button type="button" class="tw-btn-secondary" disabled aria-describedby="plans_notice"><%= t('plans.cta.soon') %></button>
+    <% else %>
+      <%= link_to (tier == :free ? t('plans.cta.start_free') : t('plans.cta.choose')), new_user_registration_path,
+                  class: (featured ? 'tw-btn-primary' : 'tw-btn-secondary') %>
+    <% end %>
+  </div>
+</article>

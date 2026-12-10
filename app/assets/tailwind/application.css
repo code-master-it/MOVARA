@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 @theme {
-  /* Brand palette (emerald-based) */
+  /* Brand palette: emerald is the brand */
   --color-brand-50:  #ecfdf5;
   --color-brand-100: #d1fae5;
   --color-brand-500: #10b981;
@@ -52,10 +52,10 @@
     @apply inline-flex items-center justify-center rounded-lg px-4 py-2 text-sm font-semibold transition;
   }
 
-  /* Primary – MOVARA accent */
+  /* Primary – Deep Emerald (brand action) */
   .tw-btn-primary {
     @apply inline-flex items-center justify-center rounded-lg px-4 py-2 text-sm font-semibold transition
-           bg-[#E34B26] text-white hover:bg-[#C93D1D];
+           bg-[#047857] text-white hover:bg-[#065F46];
   }
 
   /* Soft – outlined emerald */
@@ -70,25 +70,6 @@
            border border-rose-300 bg-rose-50 text-rose-700 hover:bg-rose-100;
   }
 
-  .tab-btn {
-    @apply flex flex-col items-center justify-center
-           min-w-[90px] p-4 rounded-2xl
-           bg-white text-slate-500
-           border border-slate-200
-           transition-all duration-200
-           cursor-pointer select-none
-           hover:scale-105 hover:shadow-md hover:border-slate-300
-           active:scale-95;
-  }
-
-  .tab-btn i {
-    @apply text-2xl mb-2 transition-transform;
-  }
-
-  .tab-btn:hover i {
-    @apply scale-110;
-  }
-
   @keyframes fadeInUp {
     from {
       opacity: 0;
@@ -101,7 +82,7 @@
   }
 
   .animate-fade-in-up {
-    animation: fadeInUp 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    animation: fadeInUp 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
   }
 }
 

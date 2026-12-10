@@ -4,8 +4,10 @@ class DashboardController < ApplicationController
   before_action :authenticate_user!
 
   def index
-    @period_in_days = params[:period_in_days]&.to_i || 30
-    @active_tab = params[:active_tab] || 'weight'
+    filters = ::DashboardFilters.new(params)
+    @period_in_days = filters.period_in_days
+    @active_tab = filters.active_tab
+    @week_start = filters.week_start
     @professional_dashboard = professional_dashboard?
 
     if @professional_dashboard
@@ -17,26 +19,25 @@ class DashboardController < ApplicationController
 
   def assign_dashboard_data
     assign_presenter_data
+    assign_week_data
     assign_weight_data
     assign_workout_data
   end
 
   def assign_presenter_data
-    assign_weight_goal_data
+    @weight_goal = ::WeightGoalPresenter.new(current_user)
+    @bmi = ::BmiPresenter.new(current_user)
     assign_recent_weight_data
 
     @nutrition_adherence = ::DietAdherencePresenter.new(current_user)
     @meal_diary_streak = ::MealDiaryStreakPresenter.new(current_user)
     @workout_adherence = ::WorkoutAdherencePresenter.new(current_user)
-    @bmi = ::BmiPresenter.new(current_user).call
+    @journal = ::DashboardJournalPresenter.new(current_user)
   end
 
-  def assign_weight_goal_data
-    presenter = ::WeightGoalPresenter.new(current_user)
-    @weight_goal = presenter.achieved?
-    @weight_goal_progress = presenter.progress_percent
-    @weight_goal_initial = presenter.initial_weight
-    @weight_goal_target = presenter.target_weight
+  def assign_week_data
+    @week = @journal.week(@week_start)
+    @current_week = @week_start == @journal.today.beginning_of_week
   end
 
   def assign_recent_weight_data
@@ -46,7 +47,6 @@ class DashboardController < ApplicationController
   end
 
   def assign_weight_data
-    @recent_weights = current_user.weights.order(weight_date: :desc, created_at: :desc).limit(3)
     @weights = ::WeightQuery.weights_for_chart(current_user, @period_in_days)
     @weight_chart_bounds = ::WeightChartBoundsBuilder.call(@weights)
   end
@@ -58,7 +58,8 @@ class DashboardController < ApplicationController
   end
 
   def assign_workout_charts
-    @workout_charts = ::WorkoutQuery.chart_data(current_user, @period_in_days)
+    workout_charts = ::WorkoutQuery.chart_data(current_user, @period_in_days)
+    @visible_sports = ::ActivityTabsPresenter.new(workout_charts, @active_tab).visible
   end
 
   def assign_monthly_training_minutes
@@ -76,10 +77,7 @@ class DashboardController < ApplicationController
   end
 
   def current_workout_plan
-    @workout_plans
-      .active
-      .order(start_date: :desc)
-      .first
+    @workout_plans.active.order(start_date: :desc).first
   end
 
   def workout_plan_sessions
@@ -111,6 +109,14 @@ class DashboardController < ApplicationController
   end
 
   private
+
+  helper_method :dashboard_link_params
+
+  # Dashboard links keep the chart period, the sport and the week, changing only what they set.
+  def dashboard_link_params(**overrides)
+    { period_in_days: @period_in_days, active_tab: @active_tab, week: (@week_start.iso8601 unless @current_week) }
+      .merge(overrides).compact
+  end
 
   def professional_dashboard?
     current_user.valid_nutritionist? || current_user.valid_physical_educator?

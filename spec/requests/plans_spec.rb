@@ -9,26 +9,25 @@ RSpec.describe '/plans', type: :request do
 
       expect(response).to be_successful
       expect(response.body).to include(I18n.t('plans.title'))
-      expect(response.body).to include(I18n.t('plans.names.free'))
-      expect(response.body).to include(I18n.t('plans.names.premium_monthly'))
-      expect(response.body).to include(I18n.t('plans.names.premium_semiannual'))
-      expect(response.body).to include(I18n.t('plans.names.premium_annual'))
-      expect(response.body).to include(I18n.t('plans.names.professional'))
+      expect(response.body).to include(*%i[free premium_monthly premium_semiannual premium_annual professional]
+                                           .map { |key| I18n.t("plans.names.#{key}") })
       expect(response.body).to include(I18n.t('plans.features.strava_no'))
       expect(response.body).to include(I18n.t('plans.features.ai_no'))
       expect(response.body).to include(I18n.t('plans.payment_notice'))
+      expect(response.body).to include(I18n.t('plans.cta.start_free'), I18n.t('plans.cta.choose'))
     end
   end
 
   describe 'GET /plans as an authenticated user' do
-    it 'renders the plan selection with the view-only CTA' do
-      sign_in create(:user)
+    it 'marks the current plan and keeps the others unavailable' do
+      sign_in create(:user, account_type: :premium)
 
       get plans_path
 
       expect(response).to be_successful
-      expect(response.body).to include(I18n.t('plans.cta.view'))
-      expect(response.body).to include(I18n.t('plans.nav'))
+      expect(response.body).to include(I18n.t('plans.cta.current'), I18n.t('plans.cta.soon'))
+      expect(response.body).not_to include(I18n.t('plans.cta.choose'))
+      expect(response.body).to include(I18n.t('user.plan', tier: I18n.t('plans.tiers.premium')))
     end
   end
 end

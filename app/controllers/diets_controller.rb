@@ -16,7 +16,7 @@ class DietsController < ApplicationController
               ::VisibleDietsQuery.new(current_user).call
             end
 
-    @pagy, @diets = pagy(diets.order(start_date: :desc, created_at: :desc), limit: 20)
+    @pagy, @diets = pagy(diets.includes(:user).order(start_date: :desc, created_at: :desc), limit: 20)
   end
 
   def show; end
@@ -59,7 +59,7 @@ class DietsController < ApplicationController
       flash[:notice] = t('diet.updated')
       redirect_to(root_path)
     else
-      render :edit
+      render :edit, status: :unprocessable_content
     end
   end
 
@@ -124,7 +124,7 @@ class DietsController < ApplicationController
       flash[:notice] = t('diet.created')
       redirect_to(root_path)
     else
-      render :new
+      render :new, status: :unprocessable_content
     end
   end
 end

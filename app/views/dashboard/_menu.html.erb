@@ -1,15 +1,16 @@
-<nav class="fit-nav fit-nav-shell mb-6 rounded-2xl p-4 text-white shadow-lg">
-  <div class="fit-nav-inner flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-    <%= link_to root_path, class: "fit-nav-brand inline-flex items-center gap-3 text-xl font-bold tracking-tight" do %>
-      <%= image_tag "/MOVARA.svg", alt: "", class: "fit-nav-logo h-10 w-auto" %>
+<nav class="fit-nav fit-nav-shell mb-6 rounded-2xl px-3 py-3 sm:p-4 text-white shadow-lg" aria-label="<%= t('user.main_navigation') %>">
+  <div class="fit-nav-inner flex items-center justify-between gap-3">
+    <%= link_to root_path, class: "fit-nav-brand inline-flex min-w-0 items-center gap-2 sm:gap-3 text-lg sm:text-xl font-bold tracking-tight" do %>
+      <%= image_tag "/MOVARA.svg", alt: "", class: "fit-nav-logo h-9 sm:h-10 w-auto" %>
       <span>MOVARA</span>
     <% end %>
 
-    <div class="fit-nav-actions flex flex-wrap items-center gap-2">
+    <div class="fit-nav-actions flex items-center gap-2">
       <% if current_user.present? %>
         <% if PremiumFeaturePolicy.new(current_user).coach? %>
-          <%= link_to chats_path, class: "tw-btn rounded-lg fit-nav-link-accent-warm" do %>
-            <i class="fa fa-magic mr-2" aria-hidden="true"></i><%= t('diet.suggestions') %>
+          <%= link_to chats_path, class: "tw-btn rounded-lg fit-nav-link-accent-warm", aria: { label: t('diet.suggestions') } do %>
+            <i class="fa fa-magic" aria-hidden="true"></i>
+            <span class="hidden sm:ml-2 sm:inline" aria-hidden="true"><%= t('diet.suggestions') %></span>
           <% end %>
         <% end %>
         <div class="relative">

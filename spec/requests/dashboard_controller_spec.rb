@@ -3,6 +3,10 @@
 require 'rails_helper'
 
 RSpec.describe '/dashboard', type: :request do
+  def page
+    response.parsed_body
+  end
+
   describe 'when user is not signed in' do
     describe 'GET /index' do
       it 'redirects to the index' do
@@ -41,22 +45,155 @@ RSpec.describe '/dashboard', type: :request do
         get root_path, params: { period_in_days: 60, active_tab: 'running' }
       end
 
-      it 'renders all day-period controls and preserves the tab scroll position' do
+      it 'renders every period link inside the dashboard frame, keeping the activity' do
         get root_path, params: { period_in_days: 90, active_tab: 'cycling' }
 
-        expect(response).to be_successful
-        expect(response.body).to include('30')
-        expect(response.body).to include('60')
-        expect(response.body).to include('90')
-        expect(response.body).to include('tabs#savePeriodScroll')
-        expect(response.body).to include('data-scroll-position-key-value="dashboard-tabs-scroll"')
+        periods = page.css('.period-btn')
+        expect(periods.pluck('href')).to eq(
+          [30, 60, 90].map { |days| root_path(period_in_days: days, active_tab: 'cycling') }
+        )
+        expect(periods.pluck('data-turbo-frame').uniq).to eq(['main'])
+        expect(page.at_css('.period-btn[aria-current="true"]').text).to include('90')
       end
 
-      it 'keeps the requested active workout tab' do
+      it 'falls back to the default period and activity for unknown values' do
+        expect(WeightQuery).to receive(:weights).with(user, 30).and_call_original
+
+        get root_path, params: { period_in_days: 'abc', active_tab: 'unknown' }
+
+        expect(response).to be_successful
+        expect(page.at_css('.period-btn[aria-current="true"]').text).to include('30')
+        expect(page.at_css('.fit-chip[aria-current="true"]').text.strip).to eq(I18n.t('dashboard.story.all'))
+      end
+
+      it "shows today's checklist and the week by habit" do
+        create(:running, user: user, workout_date: Date.current, duration: 30)
+
+        get root_path
+
+        expect(page.css('.fit-today-item').size).to eq(3)
+        expect(page.css('.fit-today-item.is-done').size).to eq(1)
+        expect(page.at_css('.fit-today-head').text).to include(I18n.t('dashboard.week.today_count', count: 1))
+        expect(page.css('.fit-week-grid tbody tr').size).to eq(3)
+        expect(page.css('.fit-week-grid thead th.is-today').size).to eq(1)
+      end
+
+      it 'shows an earlier week and keeps it in the other links' do
+        monday = Date.current.beginning_of_week - 7
+        create(:running, user: user, workout_date: monday, duration: 30)
+
+        get root_path, params: { week: monday.iso8601, active_tab: 'running' }
+
+        expect(page.at_css('#week-title').text).to include(I18n.l(monday, format: :month_day))
+        logged = DashboardJournalPresenter.new(user).then { |journal| journal.logged_count(journal.week(monday)) }
+        expect(page.at_css('.fit-week-head').text).to include(I18n.t('dashboard.week.logged_count', count: logged))
+        this_week_path = root_path(active_tab: 'running', period_in_days: 30)
+        expect(page.css('.fit-week-nav a').pluck('href')).to include(this_week_path)
+        expect(page.at_css('.fit-chip')['href']).to include("week=#{monday.iso8601}")
+      end
+
+      it 'offers to log each habit for any day up to today' do
+        get root_path
+
+        today = Date.current.iso8601
+        panel = page.at_css("#week-day-#{today}")
+        expect(panel.css('a').pluck('href'))
+          .to eq([new_meal_diary_path(date: today), new_weight_path(date: today), new_workout_path(date: today)])
+        expect(page.css('.fit-week-panel').size).to eq(Date.current.cwday)
+      end
+
+      it 'logs a workout of the sport the chart shows' do
+        get root_path, params: { active_tab: 'running' }
+
+        button = page.at_css('.fit-progress-log')
+        expect(button['href']).to eq(new_workout_path(workout_type: :running))
+        expect(button.text.strip).to eq(I18n.t('dashboard.story.log_sport', sport: 'running'))
+      end
+
+      it 'shows the section navigation with the current section marked' do
+        get root_path
+
+        expect(response.body).not_to include('fit-sidebar')
+        expect(response.body).to include('class="fit-tabbar"')
+        expect(response.body).to include(meal_diaries_path, workout_plans_path, diets_path)
+        expect(response.body).to match(/aria-current="page"[^>]*>\s*<i class="fa fa-house"/)
+      end
+
+      it 'shows the account menu with the plan, the theme choice and a direct sign out' do
+        user.update!(account_type: :premium)
+
+        get root_path
+
+        menu = page.at_css('#user-menu-dropdown')
+        expect(menu.at_css('.fit-user-menu__plan')['href']).to eq(plans_path)
+        expect(menu.at_css('.fit-user-menu__plan').text).to include(I18n.t('user.plan', tier: 'Premium'))
+        expect(menu.css('input[name="theme"]').pluck('value')).to eq(%w[light dark system])
+        expect(menu.at_css('.fit-user-menu__signout')['data-turbo-confirm']).to be_nil
+        expect(menu.css('.fit-user-menu__item').pluck('href')).to include(training_zones_path)
+      end
+
+      it 'links training zones from the training card and the More menu' do
+        get root_path
+
+        expect(page.css('.fit-summary-row').pluck('href')).to include(training_zones_path)
+        expect(page.css('.fit-tabbar-menu-link').pluck('href')).to include(training_zones_path)
+      end
+
+      it 'sets the page title and the quick log actions' do
+        get root_path
+
+        expect(response.body).to include("<title>#{I18n.t('dashboard.page_title')} · MOVARA</title>")
+        expect(response.body).to include(new_meal_diary_path)
+        expect(response.body).to include(I18n.t('dashboard.quick_log.meal'))
+      end
+
+      it 'offers an activity filter only for sports with records in the period' do
+        create(:running, user: user, workout_date: Date.current, duration: 30)
+
+        get root_path
+
+        expect(page.css('.fit-chip').map { |chip| chip.text.strip }).to eq(
+          [I18n.t('dashboard.story.all'), I18n.t('workout.types.running')]
+        )
+      end
+
+      it 'keeps the active sport as a filter even without records' do
+        get root_path, params: { active_tab: 'tennis' }
+
+        expect(page.at_css('.fit-chip[aria-current="true"]').text.strip).to eq(I18n.t('workout.types.tennis'))
+      end
+
+      it 'shows the BMI on the WHO band scale' do
+        user.update!(height: 1.80)
+
+        get root_path
+
+        expect(response.body).to include('class="fit-bmi-scale"')
+        expect(response.body).to include(I18n.t('dashboard.bmi_categories.healthy'))
+      end
+
+      it 'marks the current weight on the journey to the target' do
+        create(:diet, user: user, initial_weight: 80, target_weight: 70, weight_unit: Units::WEIGHTS::KG)
+
+        get root_path
+
+        expect(response.body).to include('class="fit-journey"')
+        expect(response.body).to include(I18n.t('dashboard.to_go', weight: '2.3 kg'))
+      end
+
+      it 'asks for the height when BMI cannot be calculated' do
+        user.update!(height: nil)
+
+        get root_path
+
+        expect(response.body).to include(I18n.t('dashboard.bmi_add_height'))
+      end
+
+      it 'keeps the requested activity across periods' do
         get root_path, params: { period_in_days: 60, active_tab: 'soccer' }
 
         expect(response).to be_successful
-        expect(response.body).to include('data-tabs-active-tab-value="soccer"')
+        expect(page.at_css('.fit-chip[aria-current="true"]').text.strip).to eq(I18n.t('workout.types.soccer'))
       end
 
       it 'shows meal diary streak and total weeks with records' do

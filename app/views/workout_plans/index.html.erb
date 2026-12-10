@@ -1,61 +1,65 @@
 <%= render "dashboard/menu" %>
 
 <turbo-frame id="main">
-  <section class="tw-card fit-list-card">
-    <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
-      <h1 class="text-2xl font-bold tracking-tight fit-text-primary"><%= t('workout_plan.title') %></h1>
-
-      <% if current_user.account_type_admin? || current_user.valid_physical_educator? %>
-        <%= link_to t('workout_plan.new'), new_workout_plan_path, class: 'tw-btn-primary', data: { turbo_frame: '_top' } %>
+  <% educator_view = current_user.account_type_admin? || current_user.valid_physical_educator? %>
+  <%= page_header t('workout_plan.title'), subtitle: (t('workout_plan.list.count', count: @pagy.count) if @pagy.count.positive?) do %>
+    <% if educator_view %>
+      <%= link_to new_workout_plan_path, class: 'tw-btn-primary', data: { turbo_frame: '_top' } do %>
+        <i class="fa fa-plus mr-2" aria-hidden="true"></i><%= t('workout_plan.new') %>
       <% end %>
-    </div>
-
-    <% if @workout_plans.any? %>
-      <div class="fit-list-table-shell">
-        <div class="overflow-x-auto rounded-xl border fit-border-subtle">
-          <table class="min-w-full text-sm">
-            <thead class="fit-surface-muted">
-              <tr>
-                <th class="px-4 py-3 text-left font-semibold fit-text-primary"><%= t('workout_plan.client') %></th>
-                <th class="px-4 py-3 text-left font-semibold fit-text-primary"><%= t('workout_plan.start_date') %></th>
-                <th class="px-4 py-3 text-left font-semibold fit-text-primary"><%= t('workout_plan.end_date') %></th>
-                <th class="px-4 py-3 text-left font-semibold fit-text-primary"><%= t('workout_plan.sessions') %></th>
-                <th class="px-4 py-3 text-right font-semibold fit-text-primary"><%= t('actions') %></th>
-              </tr>
-            </thead>
-            <tbody class="fit-surface-card fit-divide-subtle">
-              <% @workout_plans.each do |plan| %>
-                <% can_manage = WorkoutPlanPolicy.new(current_user, plan).manage? || current_user.account_type_admin? %>
-                <tr class="fit-hover-surface-muted">
-                  <td class="px-4 py-3 font-semibold fit-text-primary"><%= plan.user.name %></td>
-                  <td class="px-4 py-3"><%= l(plan.start_date, format: :short) %></td>
-                  <td class="px-4 py-3"><%= l(plan.end_date, format: :short) %></td>
-                  <td class="px-4 py-3"><%= plan.sessions.count %></td>
-                  <td class="px-4 py-3 text-right">
-                    <%= link_to workout_plan_path(plan), data: { turbo_frame: '_top' }, class: 'fit-icon-btn fit-icon-btn-show', title: t('show'), aria: { label: t('show') } do %>
-                      <i class="fa fa-eye" aria-hidden="true"></i>
-                    <% end %>
-                    <% if can_manage %>
-                      <%= link_to edit_workout_plan_path(plan), data: { turbo_frame: '_top' }, class: 'fit-icon-btn fit-icon-btn-edit', title: t('edit'), aria: { label: t('edit') } do %>
-                        <i class="fa fa-pencil text-lg"></i>
-                      <% end %>
-                      <%= link_to workout_plan_path(plan), data: { turbo_method: :delete, turbo_confirm: t('sure') }, class: 'fit-icon-btn fit-icon-btn-delete', title: t('remove'), aria: { label: t('remove') } do %>
-                        <i class="fa fa-trash" aria-hidden="true"></i>
-                      <% end %>
-                    <% end %>
-                  </td>
-                </tr>
-              <% end %>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    <% else %>
-      <div class="rounded-xl border border-dashed fit-border-subtle fit-surface-muted p-8 text-center">
-        <p class="fit-text-secondary"><%= t('workout_plan.none') %></p>
-      </div>
     <% end %>
+  <% end %>
 
-    <%= render 'shared/pagination', pagy: @pagy %>
-  </section>
+  <% if @workout_plans.any? %>
+    <% person_label = educator_view ? t('workout_plan.client') : t('workout_plan.physical_educator') %>
+    <div class="fit-table-shell">
+      <table class="fit-table fit-table--stack">
+        <thead>
+          <tr>
+            <th scope="col"><%= t('workout_plan.list.period') %></th>
+            <th scope="col"><%= person_label %></th>
+            <th scope="col"><%= t('diet.list.status') %></th>
+            <th scope="col" class="is-num"><%= t('workout_plan.sessions') %></th>
+            <th scope="col" class="is-actions"><span class="sr-only"><%= t('actions') %></span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @workout_plans.each do |plan| %>
+            <% can_manage = WorkoutPlanPolicy.new(current_user, plan).manage? || current_user.account_type_admin? %>
+            <% period = period_range(plan.start_date, plan.end_date) %>
+            <tr>
+              <td class="is-lead">
+                <%= link_to period, workout_plan_path(plan), data: { turbo_frame: '_top' }, class: 'fit-row-link fit-cell-primary' %>
+              </td>
+              <td data-label="<%= person_label %>">
+                <span class="fit-cell-primary"><%= educator_view ? plan.user.name : plan.physical_educator&.name %></span>
+              </td>
+              <td data-label="<%= t('diet.list.status') %>"><%= period_status_badge(plan.start_date, plan.end_date) %></td>
+              <td class="is-num" data-label="<%= t('workout_plan.sessions') %>">
+                <span class="fit-cell-primary"><%= plan.sessions.size %></span>
+              </td>
+              <td class="is-actions">
+                <% if can_manage %>
+                  <div class="fit-row-actions">
+                    <%= link_to edit_workout_plan_path(plan), data: { turbo_frame: '_top' }, class: 'fit-row-action', title: t('edit'), aria: { label: t('workout_plan.list.edit_label', period: period) } do %>
+                      <i class="fa fa-pencil" aria-hidden="true"></i>
+                    <% end %>
+                    <%= link_to workout_plan_path(plan), data: { turbo_method: :delete, turbo_confirm: t('workout_plan.list.delete_confirm') }, class: 'fit-row-action fit-row-action--danger', title: t('remove'), aria: { label: t('workout_plan.list.delete_label', period: period) } do %>
+                      <i class="fa fa-trash" aria-hidden="true"></i>
+                    <% end %>
+                  </div>
+                <% end %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+    <div class="fit-list-meta"><%= render 'shared/pagination', pagy: @pagy %></div>
+  <% else %>
+    <%= render 'shared/empty_state', icon: 'fa fa-clipboard-list', title: t('workout_plan.none'),
+               body: (educator_view ? t('workout_plan.list.empty_body_professional') : t('workout_plan.list.empty_body')),
+               action_label: (t('workout_plan.new') if educator_view), action_path: (new_workout_plan_path if educator_view),
+               action_data: { turbo_frame: '_top' } %>
+  <% end %>
 </turbo-frame>

@@ -1,87 +1,77 @@
-<%= form_with(model: diet, local: true) do |form| %>
-  <% if diet.errors.any? %>
-    <div id="error_explanation" class="fit-form-error">
-      <h2>
-        <%= pluralize(diet.errors.count, t('error.single')) %>
-        <%= t('error.saved') %>
-      </h2>
+<%= form_with(model: diet, class: 'fit-form', data: { controller: 'unit-label' }) do |form| %>
+  <%= hidden_field_tag :user_id, diet.user_id if diet.user.present? %>
 
-      <ul>
-        <% diet.errors.full_messages.each do |message| %>
-          <li><%= message %></li>
-        <% end %>
-      </ul>
+  <section class="fit-form-section">
+    <div class="fit-form-section__head">
+      <h2 class="fit-form-section__title"><%= t('diet.form.period_goal') %></h2>
+      <p class="fit-form-section__hint"><%= t('diet.form.period_goal_hint') %></p>
     </div>
-  <% end %>
 
-  <section class="tw-card" data-controller="nested-form unit-label">
-    <%= hidden_field_tag :user_id, diet.user_id if diet.user.present? %>
+    <div class="fit-form-section__body">
+      <%= render 'shared/form_errors', record: diet %>
 
-    <h2 class="mb-4 text-xl font-bold fit-text-primary"><%= t('diet.singular') %></h2>
+      <div class="fit-form-grid">
+        <div>
+          <%= form.label :start_date, t('diet.start_date'), class: 'tw-label' %>
+          <%= form.date_field :start_date, required: true, class: 'tw-input' %>
+        </div>
 
-    <div class="mb-5 rounded-xl border fit-border-subtle fit-surface-muted p-4">
-      <div class="flex items-start gap-3">
-        <i class="fa fa-circle-info mt-1 fit-text-primary" aria-hidden="true"></i>
-        <div class="text-sm fit-text-primary">
-          <p class="font-semibold"><%= t('diet.plan_banner.title') %></p>
-          <p class="mt-1 fit-text-secondary">
-            <%= t('diet.plan_banner.description') %>
-          </p>
+        <div>
+          <%= form.label :end_date, t('diet.end_date'), class: 'tw-label' %>
+          <%= form.date_field :end_date, required: true, class: 'tw-input' %>
         </div>
       </div>
-    </div>
 
-    <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-      <div class="xl:col-span-2">
-        <%= form.label :start_date, class: "tw-label" %>
-        <%= form.date_field :start_date, class: "tw-input" %>
+      <div class="fit-form-grid">
+        <div>
+          <%= form.label :initial_weight, t('diet.form.initial_weight'), class: 'tw-label' %>
+          <div class="fit-affix">
+            <%= form.number_field :initial_weight, step: 0.1, min: 0, inputmode: 'decimal', placeholder: '0' %>
+            <%= tag.span diet.weight_unit, class: 'fit-affix__unit', data: unit_suffix_data('weight') %>
+          </div>
+        </div>
+
+        <div>
+          <%= form.label :target_weight, t('diet.form.target_weight'), class: 'tw-label' %>
+          <div class="fit-affix">
+            <%= form.number_field :target_weight, step: 0.1, min: 0, inputmode: 'decimal', placeholder: '0' %>
+            <%= tag.span diet.weight_unit, class: 'fit-affix__unit', data: unit_suffix_data('weight') %>
+          </div>
+        </div>
+
+        <%= render 'shared/unit_toggle', form: form, attribute: :weight_unit, units: MeasurementUnits::WEIGHTS::ALL,
+                                         legend: t('diet.form.weight_unit'), key: 'weight', field: true %>
       </div>
-
-      <div class="xl:col-span-2">
-        <%= form.label :end_date, class: "tw-label" %>
-        <%= form.date_field :end_date, class: "tw-input" %>
-      </div>
-
-      <div>
-        <%= form.label :initial_weight, t('diet.initial_weight', unit: diet.weight_unit), class: "tw-label", data: unit_label_data('weight', 'diet.initial_weight') %>
-        <%= form.number_field :initial_weight, step: 0.1, class: "tw-input" %>
-      </div>
-
-      <div>
-        <%= form.label :target_weight, t('diet.target_weight', unit: diet.weight_unit), class: "tw-label", data: unit_label_data('weight', 'diet.target_weight') %>
-        <%= form.number_field :target_weight, step: 0.1, class: "tw-input" %>
-      </div>
-
-      <div>
-        <%= form.label :weight_unit, t('unit'), class: "tw-label" %>
-        <%= form.select :weight_unit, unit_options(MeasurementUnits::WEIGHTS::ALL), {}, class: "tw-input", data: unit_select_data('weight') %>
-      </div>
-    </div>
-
-    <div class="my-5 h-px fit-surface-border"></div>
-
-    <div class="mb-3 flex items-center justify-between gap-3">
-      <h3 class="text-lg font-semibold fit-text-primary"><%= t('meal.title') %></h3>
-      <button type="button" class="tw-btn-primary" data-action="nested-form#add">
-        <i class="fa fa-plus mr-2" aria-hidden="true"></i><%= t('meal.add') %>
-      </button>
-    </div>
-
-    <template data-nested-form-target="template">
-      <%= form.fields_for :meals, Meal.new, child_index: "NEW_RECORD" do |ff| %>
-        <%= render 'meal_fields', f: ff %>
-      <% end %>
-    </template>
-
-    <div data-nested-form-target="list">
-      <%= form.fields_for :meals do |ff| %>
-        <%= render 'meal_fields', f: ff %>
-      <% end %>
-    </div>
-
-    <div class="mt-5 flex gap-3">
-      <%= form.submit class: 'tw-btn-primary' %>
-      <%= link_to t('back'), diets_path, class: 'tw-btn-secondary' %>
     </div>
   </section>
+
+  <section class="fit-form-section" data-controller="nested-form">
+    <div class="fit-form-section__head">
+      <h2 class="fit-form-section__title"><%= t('diet.form.meal_plan') %></h2>
+      <p class="fit-form-section__hint"><%= t('diet.plan_banner.description') %></p>
+    </div>
+
+    <div class="fit-form-section__body">
+      <template data-nested-form-target="template">
+        <%= form.fields_for :meals, Meal.new, child_index: "NEW_RECORD" do |ff| %>
+          <%= render 'meal_fields', f: ff %>
+        <% end %>
+      </template>
+
+      <div class="fit-nested-list" data-nested-form-target="list">
+        <%= form.fields_for :meals do |ff| %>
+          <%= render 'meal_fields', f: ff %>
+        <% end %>
+      </div>
+
+      <button type="button" class="fit-add-row" data-action="nested-form#add">
+        <i class="fa fa-plus" aria-hidden="true"></i><span><%= t('meal.add') %></span>
+      </button>
+    </div>
+  </section>
+
+  <div class="fit-form-actions">
+    <%= link_to t('cancel'), diets_path, class: 'fit-btn-quiet' %>
+    <%= form.submit t('diet.form.save'), class: 'tw-btn-primary' %>
+  </div>
 <% end %>

@@ -1,0 +1,13 @@
+<%# locals: (icon:, title:, body: nil, action_label: nil, action_path: nil, action_data: {}) %>
+<div class="fit-empty">
+  <span class="fit-empty__icon" aria-hidden="true"><i class="<%= icon %>"></i></span>
+  <p class="fit-empty__title"><%= title %></p>
+  <% if body.present? %>
+    <p class="fit-empty__body"><%= body %></p>
+  <% end %>
+  <% if action_label.present? && action_path.present? %>
+    <%= link_to action_path, class: 'tw-btn-primary', data: action_data do %>
+      <i class="fa fa-plus mr-2" aria-hidden="true"></i><%= action_label %>
+    <% end %>
+  <% end %>
+</div>

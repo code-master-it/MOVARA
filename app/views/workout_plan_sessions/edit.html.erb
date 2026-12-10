@@ -1,56 +1,25 @@
 <%= render "dashboard/menu" %>
 
-<section class="tw-card mx-auto max-w-3xl">
-  <h1 class="mb-4 text-2xl font-bold fit-text-primary"><%= t('workout_plan.sessions') %></h1>
+<div class="fit-form-page">
+  <%= page_header t('workout_plan.form.edit_session'), subtitle: @session.title.presence,
+                  back: [t('workout_plan.form.back_to_session'), workout_plan_session_path(@session.workout_plan, @session)] %>
 
-  <%= form_with(model: [@session.workout_plan, @session], local: true) do |form| %>
-    <% if @session.errors.any? %>
-      <div class="fit-form-error mb-4">
-        <%= pluralize(@session.errors.count, t('error.single')) %>
-        <ul>
-          <% @session.errors.full_messages.each do |message| %>
-            <li><%= message %></li>
-          <% end %>
-        </ul>
+  <%= form_with(model: [@session.workout_plan, @session], class: 'fit-form') do |form| %>
+    <section class="fit-form-section">
+      <div class="fit-form-section__head">
+        <h2 class="fit-form-section__title"><%= t('workout_plan.form.session_section') %></h2>
+        <p class="fit-form-section__hint"><%= t('workout_plan.form.session_hint') %></p>
       </div>
-    <% end %>
 
-    <div class="grid gap-4 md:grid-cols-2">
-      <div>
-        <%= form.label :workout_type, t('workout.type'), class: 'tw-label' %>
-        <%= form.select :workout_type,
-              WorkoutPlanSession.workout_types.keys.map { |type| [t("workout.types.#{type}"), type] },
-              {}, class: 'tw-input' %>
+      <div class="fit-form-section__body">
+        <%= render 'shared/form_errors', record: @session %>
+        <%= render 'workout_plans/session_inputs', form: form, notes_rows: 4 %>
       </div>
-      <div>
-        <%= form.label :session_date, t('workout.date'), class: 'tw-label' %>
-        <%= form.date_field :session_date, class: 'tw-input' %>
-      </div>
-      <div>
-        <%= form.label :title, t('workout_plan.session_title'), class: 'tw-label' %>
-        <%= form.text_field :title, class: 'tw-input' %>
-      </div>
-      <div>
-        <%= form.label :duration, t('workout.duration'), class: 'tw-label' %>
-        <%= form.number_field :duration, min: 1, step: 1, class: 'tw-input' %>
-      </div>
-      <div>
-        <%= form.label :distance, t('workout.distance_label'), class: 'tw-label' %>
-        <%= form.number_field :distance, min: 0, step: :any, class: 'tw-input' %>
-      </div>
-      <div>
-        <%= form.label :distance_unit, t('unit'), class: 'tw-label' %>
-        <%= form.select :distance_unit, unit_options(MeasurementUnits::DISTANCES::ALL), {}, class: 'tw-input' %>
-      </div>
-      <div class="md:col-span-2">
-        <%= form.label :notes, t('workout_plan.session_notes'), class: 'tw-label' %>
-        <%= form.text_area :notes, rows: 4, class: 'tw-input' %>
-      </div>
-    </div>
+    </section>
 
-    <div class="mt-5 flex gap-3">
+    <div class="fit-form-actions">
+      <%= link_to t('cancel'), workout_plan_session_path(@session.workout_plan, @session), class: 'fit-btn-quiet' %>
       <%= form.submit t('workout.save'), class: 'tw-btn-primary' %>
-      <%= link_to t('back'), workout_plan_session_path(@session.workout_plan, @session), class: 'tw-btn-secondary' %>
     </div>
   <% end %>
-</section>
+</div>

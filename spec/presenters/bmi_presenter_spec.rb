@@ -53,4 +53,33 @@ RSpec.describe BmiPresenter do
       end
     end
   end
+
+  describe '#category' do
+    def bmi_user(weight_kg)
+      user = create(:user, height: 1.70)
+      create(:weight, value: weight_kg, weight_unit: Units::WEIGHTS::KG, user: user)
+      user
+    end
+
+    it 'follows the WHO adult categories' do
+      expect(described_class.new(bmi_user(50)).category).to eq(:underweight)
+      expect(described_class.new(bmi_user(65)).category).to eq(:healthy)
+      expect(described_class.new(bmi_user(80)).category).to eq(:overweight)
+      expect(described_class.new(bmi_user(90)).category).to eq(:obesity)
+    end
+
+    it 'is nil when the BMI cannot be calculated' do
+      expect(described_class.new(create(:user, height: nil)).category).to be_nil
+    end
+  end
+
+  describe '#missing_height?' do
+    it 'is true without a height' do
+      expect(described_class.new(create(:user, height: nil))).to be_missing_height
+    end
+
+    it 'is false with a height' do
+      expect(described_class.new(create(:user, height: 1.70))).not_to be_missing_height
+    end
+  end
 end

@@ -1,0 +1,89 @@
+<% habits = [[:meal, t('dashboard.today.meals'), 'fa fa-utensils'], [:workout, t('workout.training'), 'fa fa-person-running'], [:weight, t('weight.title'), 'fa fa-scale-balanced']] %>
+<% nav_data = { turbo_frame: 'main', turbo_action: 'advance' } %>
+<% this_monday = @journal.today.beginning_of_week %>
+<% next_week = @week_start + 7 %>
+<section class="tw-card fit-week" aria-labelledby="week-title"
+         data-controller="week-day" data-action="keydown.esc->week-day#clear">
+  <div class="fit-week-head">
+    <div class="fit-week-heading">
+      <h2 id="week-title"><%= @current_week ? t('dashboard.week.title') : period_range(@week.first.date, @week.last.date) %></h2>
+      <nav class="fit-week-nav" aria-label="<%= t('dashboard.week.nav_label') %>">
+        <%= link_to root_path(dashboard_link_params(week: (@week_start - 7).iso8601)), class: 'fit-week-nav__btn',
+              data: nav_data, title: t('dashboard.week.previous'), aria: { label: t('dashboard.week.previous') } do %>
+          <i class="fa fa-chevron-left" aria-hidden="true"></i>
+        <% end %>
+        <% if @current_week %>
+          <span class="fit-week-nav__btn" aria-disabled="true" title="<%= t('dashboard.week.next') %>">
+            <i class="fa fa-chevron-right" aria-hidden="true"></i>
+          </span>
+        <% else %>
+          <%= link_to root_path(dashboard_link_params(week: (next_week.iso8601 unless next_week == this_monday))), class: 'fit-week-nav__btn',
+                data: nav_data, title: t('dashboard.week.next'), aria: { label: t('dashboard.week.next') } do %>
+            <i class="fa fa-chevron-right" aria-hidden="true"></i>
+          <% end %>
+        <% end %>
+      </nav>
+    </div>
+    <p>
+      <% if @current_week %>
+        <%= t('dashboard.streak_weeks', count: @meal_diary_streak.streak_weeks) %> · <%= t('dashboard.week.today_count', count: @journal.logged_today_count) %>
+      <% else %>
+        <%= t('dashboard.week.logged_count', count: @journal.logged_count(@week)) %> ·
+        <%= link_to t('dashboard.week.back_to_current'), root_path(dashboard_link_params(week: nil)), data: nav_data %>
+      <% end %>
+    </p>
+  </div>
+
+  <div class="fit-week-scroll">
+    <table class="fit-week-grid">
+      <thead>
+        <tr>
+          <th scope="col"><span class="sr-only"><%= t('dashboard.week.habit') %></span></th>
+          <% @week.each do |day| %>
+            <% date = day.date.iso8601 %>
+            <th scope="col" class="<%= 'is-today' if day.today? %>" data-week-day-target="column" data-date="<%= date %>">
+              <% if day.future? %>
+                <span class="fit-week-day">
+                  <span class="fit-week-dayname"><%= l(day.date, format: '%a') %></span>
+                  <span class="fit-week-daynum"><%= day.date.day %></span>
+                </span>
+              <% else %>
+                <button type="button" class="fit-week-day" aria-pressed="false" aria-controls="week-day-<%= date %>"
+                        aria-label="<%= t('dashboard.week.pick_day', date: l(day.date, format: :weekday)) %>"
+                        data-week-day-target="button" data-action="week-day#select" data-week-day-date-param="<%= date %>">
+                  <span class="fit-week-dayname" aria-hidden="true"><%= l(day.date, format: '%a') %></span>
+                  <span class="fit-week-daynum" aria-hidden="true"><%= day.date.day %></span>
+                </button>
+              <% end %>
+            </th>
+          <% end %>
+        </tr>
+      </thead>
+      <tbody>
+        <% habits.each do |habit, label, icon| %>
+          <tr>
+            <th scope="row"><i class="<%= icon %>" aria-hidden="true"></i> <span class="fit-week-habit"><%= label %></span></th>
+            <% @week.each do |day| %>
+              <% state = day.future? ? 'upcoming' : (day.logged?(habit) ? 'done' : 'missed') %>
+              <%= tag.td class: ('is-today' if day.today?),
+                         data: { week_day_target: 'column', date: day.date.iso8601,
+                                 action: ('click->week-day#select' unless day.future?),
+                                 week_day_date_param: (day.date.iso8601 unless day.future?) } do %>
+                <span class="fit-week-dot is-<%= state %>" role="img" aria-label="<%= t("dashboard.week.#{state}") %>"></span>
+              <% end %>
+            <% end %>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="fit-week-panels" aria-live="polite">
+    <p class="fit-week-hint" data-week-day-target="hint">
+      <i class="fa fa-hand-pointer" aria-hidden="true"></i> <%= t('dashboard.week.pick_hint') %>
+    </p>
+    <% @week.reject(&:future?).each do |day| %>
+      <%= render 'dashboard/week_day', day: day %>
+    <% end %>
+  </div>
+</section>

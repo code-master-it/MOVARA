@@ -133,4 +133,28 @@ RSpec.describe WeightGoalPresenter do
       expect(described_class.new(user).progress_percent).to eq(50)
     end
   end
+
+  describe '#remaining_weight' do
+    let(:user) { create(:user) }
+
+    it 'is the distance to the target in the diet unit' do
+      create(:diet, user: user, initial_weight: 90, target_weight: 80, weight_unit: Units::WEIGHTS::KG)
+      create(:weight, user: user, value: 84.36, weight_unit: Units::WEIGHTS::KG, weight_date: Date.current)
+
+      expect(described_class.new(user).remaining_weight).to eq(4.4)
+    end
+
+    it 'converts the latest weight to the diet unit' do
+      create(:diet, user: user, initial_weight: 200, target_weight: 180, weight_unit: Units::WEIGHTS::LBS)
+      create(:weight, user: user, value: 85, weight_unit: Units::WEIGHTS::KG, weight_date: Date.current)
+
+      presenter = described_class.new(user)
+      expect(presenter.remaining_weight).to eq(7.4)
+      expect(presenter.weight_unit).to eq(Units::WEIGHTS::LBS)
+    end
+
+    it 'is nil without a weight or a diet' do
+      expect(described_class.new(user).remaining_weight).to be_nil
+    end
+  end
 end

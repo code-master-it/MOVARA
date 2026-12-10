@@ -1,117 +1,85 @@
 <% notification_center = StreakNotificationService.new(current_user).call %>
+<% menu_label = notification_center.any? ? t('user.menu_with_notifications', count: notification_center.count) : t('user.menu') %>
+<% initial = current_user.name&.first&.upcase || "U" %>
+<% tier = current_user.account_type %>
 <div class="user-menu" data-controller="user-menu">
   <button
     type="button"
-    class="tw-btn fit-nav-link fit-nav-link-neutral rounded-lg border px-3 py-2 flex items-center gap-2"
+    class="tw-btn fit-nav-link fit-nav-link-neutral rounded-lg border px-2.5 py-1.5 sm:px-3 sm:py-2 flex items-center gap-2"
     data-action="click->user-menu#toggleMenu"
     data-user-menu-target="trigger"
-    aria-haspopup="true"
     aria-expanded="false"
-    title="<%= t('user.menu') %>"
+    aria-controls="user-menu-dropdown"
+    aria-label="<%= menu_label %>"
+    title="<%= menu_label %>"
   >
-    <span class="relative bg-gradient-to-br from-emerald-400 to-teal-500 inline-flex h-8 w-8 items-center justify-center rounded-full text-sm font-bold text-white">
-      <%= current_user.name&.first&.upcase || "U" %>
+    <span class="fit-avatar relative inline-flex h-8 w-8 items-center justify-center rounded-full text-sm font-bold" aria-hidden="true">
+      <%= initial %>
       <% if notification_center.any? %>
-        <span class="absolute -right-1 -top-1 inline-flex min-w-5 h-5 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] text-white ring-2 ring-white dark:ring-slate-900">
-          <%= notification_center.count %>
-        </span>
+        <span class="fit-count-badge fit-count-badge--floating"><%= notification_center.count %></span>
       <% end %>
     </span>
 
     <i class="fa fa-chevron-down text-xs transition-transform duration-200" data-user-menu-target="chevron" aria-hidden="true"></i>
   </button>
 
-  <div 
-    class="absolute right-0 top-full z-50 hidden mt-2 w-64 rounded-xl border shadow-xl fit-surface-card fit-border-subtle"
-    data-user-menu-target="dropdown"
-  >
-    <div class="border-b fit-border-subtle px-4 py-3">
-      <p class="font-semibold truncate fit-text-primary">
-        <%= current_user.name || t('user.unknown') %>
-      </p>
-      <p class="text-xs truncate fit-text-secondary">
-        <%= current_user.email || t('user.unknown') %>
-      </p>
-    </div>
-
-    <div class="py-2">
-      <%= link_to training_zones_path, class: "user-menu-theme w-full flex items-center gap-3 px-4 py-2 fit-text-primary fit-hover-surface-muted transition-colors border-0 bg-transparent font-inherit" do %>
-        <i class="fa fa-heart-pulse w-4 fit-text-accent" aria-hidden="true"></i>
-        <span><%= t('training_zones.title') %></span>
-      <% end %>
-
-      <%= link_to plans_path, class: "user-menu-theme w-full flex items-center gap-3 px-4 py-2 fit-text-primary fit-hover-surface-muted transition-colors border-0 bg-transparent font-inherit" do %>
-        <i class="fa fa-tags w-4 fit-text-accent" aria-hidden="true"></i>
-        <span><%= t('plans.nav') %></span>
-      <% end %>
-
-      <%= link_to edit_user_registration_path, class: "user-menu-theme w-full flex items-center gap-3 px-4 py-2 fit-text-primary fit-hover-surface-muted transition-colors border-0 bg-transparent font-inherit" do %>
-        <i class="fa fa-user w-4 fit-text-accent" aria-hidden="true"></i>
-        <span><%= t('profile') %></span>
-      <% end %>
-
-      <div class="relative">
-        <%= link_to notifications_path, class: "user-menu-theme w-full flex items-center justify-between gap-3 px-4 py-2 fit-text-primary fit-hover-surface-muted transition-colors border-0 bg-transparent font-inherit" do %>
-          <span class="flex items-center gap-3">
-            <i class="fa fa-bell w-4 fit-text-accent" aria-hidden="true"></i>
-            <span><%= t('notifications.title') %></span>
-          </span>
-          <% if notification_center.any? %>
-            <span class="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white">
-              <%= notification_center.count %>
-            </span>
-          <% end %>
-        <% end %>
-      </div>
-
-      <button
-        type="button"
-        class="user-menu-theme w-full flex items-center justify-between px-4 py-2 fit-text-primary fit-hover-surface-muted transition-colors border-0 bg-transparent font-inherit text-left"
-        data-action="click->user-menu#toggleTheme"
-        data-user-menu-target="themeButton"
-        aria-pressed="false"
-        aria-label="<%= t('theme') %>"
-      >
-        <span class="flex items-center gap-3">
-          <i class="fa fa-adjust w-4 fit-text-accent" aria-hidden="true"></i>
-          <span><%= t('theme') %></span>
-        </span>
-
-        <span class="theme-toggle" aria-hidden="true">
-          <span class="theme-toggle-icon theme-toggle-icon-sun">
-            <i class="fa fa-sun" aria-hidden="true"></i>
-          </span>
-          <span class="theme-toggle-track">
-            <span class="theme-toggle-thumb"></span>
-          </span>
-          <span class="theme-toggle-icon theme-toggle-icon-moon">
-            <i class="fa fa-moon" aria-hidden="true"></i>
-          </span>
-        </span>
-      </button>
-
-      <div class="my-2 border-t fit-border-subtle"></div>
-
-      <div class="px-4 py-2 text-xs">
-        <p class="font-semibold mb-2 fit-text-primary"><%= t('about') %></p>
-        <div class="space-y-1">
-          <div class="flex justify-between fit-text-primary">
-            <span>Version:</span>
-            <span class="font-mono"><%= app_version %></span>
-          </div>
-          <div class="flex justify-between fit-text-primary">
-            <span>Build:</span>
-            <span class="font-mono"><%= app_build_date %></span>
-          </div>
+  <div id="user-menu-dropdown" class="fit-user-menu hidden" data-user-menu-target="dropdown">
+    <div class="fit-user-menu__card">
+      <div class="fit-user-menu__who">
+        <span class="fit-user-menu__avatar" aria-hidden="true"><%= initial %></span>
+        <div class="fit-user-menu__id">
+          <p class="fit-user-menu__name"><%= current_user.name || t('user.unknown') %></p>
+          <p class="fit-user-menu__email"><%= current_user.email %></p>
         </div>
       </div>
 
-      <div class="my-2 border-t fit-border-subtle"></div>
-
-      <%= link_to destroy_user_session_path, data: { turbo_method: :delete, turbo_confirm: t('sure') }, class: "user-menu-theme w-full flex items-center gap-3 px-4 py-2 fit-text-primary fit-hover-surface-muted transition-colors border-0 bg-transparent font-inherit fit-icon-btn-delete text-red-600 hover:bg-red-50 transition-colors" do %>
-        <i class="fa fa-sign-out w-4" aria-hidden="true"></i>
-        <span><%= t('sign.out') %></span>
+      <%= link_to plans_path, class: 'fit-user-menu__plan' do %>
+        <span class="fit-user-menu__tier">
+          <i class="fa fa-tag" aria-hidden="true"></i><%= t('user.plan', tier: t("plans.tiers.#{tier}", default: tier.to_s.humanize)) %>
+        </span>
+        <span class="fit-user-menu__plan-cta">
+          <%= t(current_user.account_type_free? ? 'user.upgrade_plan' : 'user.manage_plan') %><i class="fa fa-chevron-right" aria-hidden="true"></i>
+        </span>
       <% end %>
+    </div>
+
+    <p class="fit-user-menu__label"><%= t('user.account') %></p>
+    <div class="fit-user-menu__list">
+      <%= link_to edit_user_registration_path, class: 'fit-user-menu__item' do %>
+        <i class="fa fa-user" aria-hidden="true"></i><span><%= t('profile') %></span>
+      <% end %>
+      <%= link_to notifications_path, class: 'fit-user-menu__item' do %>
+        <i class="fa fa-bell" aria-hidden="true"></i><span><%= t('notifications.title') %></span>
+        <% if notification_center.any? %>
+          <span class="fit-count-badge"><%= notification_center.count %></span>
+        <% end %>
+      <% end %>
+    </div>
+
+    <p class="fit-user-menu__label"><%= t('workout.training') %></p>
+    <div class="fit-user-menu__list">
+      <%= link_to training_zones_path, class: 'fit-user-menu__item' do %>
+        <i class="fa fa-heart-pulse" aria-hidden="true"></i><span><%= t('training_zones.title') %></span>
+      <% end %>
+    </div>
+
+    <fieldset class="fit-user-menu__theme" data-controller="theme-choice">
+      <legend class="fit-user-menu__label"><%= t('theme') %></legend>
+      <div class="fit-user-menu__tiles">
+        <% [['light', 'fa-sun'], ['dark', 'fa-moon'], ['system', 'fa-desktop']].each do |value, icon| %>
+          <label>
+            <input type="radio" name="theme" value="<%= value %>" data-theme-choice-target="option" data-action="theme-choice#choose">
+            <i class="fa <%= icon %>" aria-hidden="true"></i><span><%= t("theme_options.#{value}") %></span>
+          </label>
+        <% end %>
+      </div>
+    </fieldset>
+
+    <div class="fit-user-menu__foot">
+      <%= link_to destroy_user_session_path, data: { turbo_method: :delete }, class: 'fit-user-menu__signout' do %>
+        <i class="fa fa-sign-out" aria-hidden="true"></i><span><%= t('sign.out') %></span>
+      <% end %>
+      <span class="fit-user-menu__version" title="<%= app_build_date %>">MOVARA <%= app_version %></span>
     </div>
   </div>
 </div>

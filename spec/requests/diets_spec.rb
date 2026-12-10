@@ -106,9 +106,9 @@ RSpec.describe '/diets', type: :request do
           end.not_to change(Diet, :count)
         end
 
-        it "renders a successful response (i.e. to display the 'new' template)" do
+        it 'renders the new template with an error status' do
           post diets_url, params: { diet: invalid_attributes }
-          expect(response).to be_successful
+          expect(response).to have_http_status(:unprocessable_content)
         end
       end
     end
@@ -150,10 +150,10 @@ RSpec.describe '/diets', type: :request do
       end
 
       context 'with invalid parameters' do
-        it "renders a successful response (i.e. to display the 'edit' template)" do
+        it 'renders the edit template with an error status' do
           diet = Diet.create! valid_attributes
           patch diet_url(diet), params: { diet: invalid_attributes }
-          expect(response).to be_successful
+          expect(response).to have_http_status(:unprocessable_content)
         end
       end
     end
@@ -218,7 +218,7 @@ RSpec.describe '/diets', type: :request do
       get diets_url, params: { user_id: client.id }
 
       expect(response).to be_successful
-      expect(response.body).to include(selected_diet.start_date.strftime('%m/%d/%Y'))
+      expect(response.body).to include(I18n.l(selected_diet.start_date, format: :month_day))
     end
 
     it 'does not show or edit a diet belonging to an unassigned client' do
@@ -253,7 +253,7 @@ RSpec.describe '/diets', type: :request do
       get diets_url
 
       expect(response).to be_successful
-      expect(response.body).to include(diet.start_date.strftime('%m/%d/%Y'))
+      expect(response.body).to include(I18n.l(diet.start_date, format: :month_day))
     end
   end
 

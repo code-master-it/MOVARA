@@ -1,6 +1,4 @@
-<h1 class="mb-4 text-2xl font-bold tracking-tight fit-text-primary"><%= t('meal.edit') %></h1>
-
-<%= render 'form', meal: @meal %>
-
-<%= link_to t('meal.back'), meals_path, class: 'tw-btn-soft mt-3' %>
-
+<div class="fit-form-page">
+  <%= page_header t('meal.edit'), back: [t('meal.title'), meals_path] %>
+  <%= render 'form', meal: @meal %>
+</div>
