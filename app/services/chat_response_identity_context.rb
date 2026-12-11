@@ -6,7 +6,7 @@ class ChatResponseIdentityContext
   end
 
   def call
-    ["Name: #{user.name}", "Email: #{user.email}", *unit_lines]
+    ["Name: #{user.name}", *unit_lines]
   end
 
   private

@@ -42,6 +42,7 @@ RSpec.describe ChatResponseService do
       system_prompt = captured_messages.first[:content]
       expect(system_prompt).to include('assistant specialized in running performance')
       expect(system_prompt).to include('USER DATA')
+      expect(system_prompt).not_to include(user.email)
       expect(system_prompt).not_to include(prompt)
       expect(captured_messages.last).to include(role: 'user', content: prompt)
     end
