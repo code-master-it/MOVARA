@@ -7,13 +7,9 @@ class ChatResponsesController < ApplicationController
   before_action :authorize_coach!
 
   def show
-    return head :unprocessable_content if professional_without_valid_client?
-
     user_prompt = params[:prompt].to_s.strip
-    guard = ChatAbuseGuard.new(user: current_user, prompt: user_prompt)
-    validation_status, validation_message = guard.validate
-    return render json: { error: validation_message }, status: validation_status unless validation_status.nil?
-    return head :too_many_requests unless guard.request_allowed?
+    request_error = chat_request_error(user_prompt)
+    return request_error if request_error
 
     configure_stream_headers
     stream_response(user_prompt)
@@ -66,5 +62,30 @@ class ChatResponsesController < ApplicationController
 
     client_id = params[:client_id].to_i
     client_id.zero? || !coach_context_users.exists?(id: client_id)
+  end
+
+  def chat_request_error(user_prompt)
+    professional_client_error || prompt_error(user_prompt) || rate_limit_error(user_prompt)
+  end
+
+  def professional_client_error
+    return unless professional_without_valid_client?
+
+    render json: { error: 'Select an assigned client before using the coach.' }, status: :unprocessable_content
+  end
+
+  def prompt_error(user_prompt)
+    guard = ChatAbuseGuard.new(user: current_user, prompt: user_prompt)
+    status, message = guard.validate
+    return if status.nil?
+
+    render json: { error: message }, status: status
+  end
+
+  def rate_limit_error(user_prompt)
+    guard = ChatAbuseGuard.new(user: current_user, prompt: user_prompt)
+    return if guard.request_allowed?
+
+    render json: { error: 'Too many requests. Please wait before trying again.' }, status: :too_many_requests
   end
 end

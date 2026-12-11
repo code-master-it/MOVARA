@@ -58,6 +58,17 @@ RSpec.describe 'ChatResponses', type: :request do
         get chat_responses_path, params: { prompt: 'Review my client', objective: 'general_health' }
 
         expect(response).to have_http_status(:unprocessable_content)
+        expect(response.parsed_body['error']).to include('Select an assigned client')
+      end
+
+      it 'returns a JSON reason when the rate limit is exceeded' do
+        guard = instance_double(ChatAbuseGuard, validate: [nil, nil], request_allowed?: false)
+        allow(ChatAbuseGuard).to receive(:new).and_return(guard)
+
+        get chat_responses_path, params: { prompt: 'Build a weekly plan', objective: 'weight_loss' }
+
+        expect(response).to have_http_status(:too_many_requests)
+        expect(response.parsed_body['error']).to include('Too many requests')
       end
     end
   end

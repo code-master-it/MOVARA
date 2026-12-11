@@ -70,35 +70,84 @@ export default class extends Controller {
     const text = this.promptTarget.value.trim()
     if (!text) return
 
-    this.promptTarget.value = ""
-    this.resizePrompt()
     this.isLoadingValue = true
-
-    this.#appendBubble("user", text)
-    const bubble = this.#appendBubble("assistant", "")
 
     const params = new URLSearchParams({ prompt: text })
     if (this.hasObjectiveTarget) params.append("objective", this.objectiveTarget.value)
     if (this.hasClientTarget) params.append("client_id", this.clientTarget.value)
 
-    let streamedText = ""
-    const eventSource = new EventSource(`/chat_responses?${params}`)
+    try {
+      const response = await fetch(`/chat_responses?${params}`, {
+        headers: { Accept: "text/event-stream" }
+      })
 
-    eventSource.addEventListener("message", (e) => {
-      const { message } = JSON.parse(e.data)
-      streamedText += message
-      bubble.querySelector(".chat-markdown").innerHTML = this.#renderMarkdown(streamedText)
-      this.#scrollToBottom()
-    })
-
-    eventSource.addEventListener("error", () => {
-      eventSource.close()
-      this.isLoadingValue = false
-      if (!streamedText) {
-        bubble.querySelector(".chat-markdown").innerHTML = this.#renderMarkdown("Unable to generate a response. Please try again.")
+      if (!response.ok) {
+        await this.#restoreAfterRequestError(response, text)
+        return
       }
-      this.#scrollToBottom()
-    })
+
+      this.promptTarget.value = ""
+      this.resizePrompt()
+      this.#appendBubble("user", text)
+      const bubble = this.#appendBubble("assistant", "")
+      await this.#readSseResponse(response, bubble)
+    } catch (_error) {
+      await this.#restoreAfterRequestError(null, text)
+    } finally {
+      this.isLoadingValue = false
+    }
+  }
+
+  async #readSseResponse(response, bubble) {
+    const reader = response.body.getReader()
+    const decoder = new TextDecoder()
+    let buffer = ""
+    let streamedText = ""
+
+    while (true) {
+      const { done, value } = await reader.read()
+      if (done) break
+
+      buffer += decoder.decode(value, { stream: true })
+      const blocks = buffer.split("\n\n")
+      buffer = blocks.pop() || ""
+
+      blocks.forEach(block => {
+        const dataLine = block.split("\n").find(line => line.startsWith("data:"))
+        if (!dataLine) return
+
+        const payload = JSON.parse(dataLine.slice(5).trim())
+        streamedText += payload.message
+        bubble.querySelector(".chat-markdown").innerHTML = this.#renderMarkdown(streamedText)
+        this.#scrollToBottom()
+      })
+    }
+
+    if (!streamedText) {
+      bubble.querySelector(".chat-markdown").innerHTML = this.#renderMarkdown("Unable to generate a response. Please try again.")
+    }
+  }
+
+  async #restoreAfterRequestError(response, text) {
+    let message = "Unable to generate a response. Please try again."
+
+    if (response) {
+      try {
+        const body = await response.json()
+        if (body.error) message = body.error
+      } catch (_error) {
+        if (response.status === 429) message = "Too many requests. Please wait before trying again."
+        if (response.status === 422) message = "The request could not be processed. Please review the selected client and try again."
+      }
+    }
+
+    this.promptTarget.value = text
+    this.resizePrompt()
+    this.conversationTarget.querySelectorAll(".dynamic-bubble").forEach(bubble => bubble.remove())
+
+    const bubble = this.#appendBubble("assistant", "")
+    bubble.querySelector(".chat-markdown").innerHTML = this.#renderMarkdown(message)
+    this.#scrollToBottom()
   }
 
   #renderMarkdown(text) {
