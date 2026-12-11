@@ -5,6 +5,7 @@ FactoryBot.define do
     role { :user }
     content { FFaker::Lorem.sentence }
     association :user
+    context_user { user }
   end
 
   factory :user_chat_message, parent: :chat_message do

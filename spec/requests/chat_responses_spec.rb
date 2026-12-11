@@ -46,6 +46,71 @@ RSpec.describe 'ChatResponses', type: :request do
           expect(response.body).to include('data: {"message":" healthy eggs."}')
         end
       end
+
+      it 'rejects a professional request without a valid assigned client' do
+        professional = create(:user, account_type: :professional,
+                                     professional_type: :nutritionist,
+                                     country_code: 'BR', professional_credential: 'CRN',
+                                     professional_registration_number: '123')
+        sign_out user
+        sign_in professional
+
+        get chat_responses_path, params: { prompt: 'Review my client', objective: 'general_health' }
+
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response.parsed_body['error']).to include('Select an assigned client')
+      end
+
+      it 'returns a JSON reason when the rate limit is exceeded' do
+        guard = instance_double(ChatAbuseGuard, validate: [nil, nil], request_allowed?: false)
+        allow(ChatAbuseGuard).to receive(:new).and_return(guard)
+
+        get chat_responses_path, params: { prompt: 'Build a weekly plan', objective: 'weight_loss' }
+
+        expect(response).to have_http_status(:too_many_requests)
+        expect(response.parsed_body['error']).to include('Too many requests')
+      end
+
+      it 'returns not found for a client that is not assigned to the professional' do
+        professional = create(:user, account_type: :professional,
+                                     professional_type: :nutritionist,
+                                     country_code: 'BR', professional_credential: 'CRN',
+                                     professional_registration_number: '123')
+        unassigned_client = create(:user)
+        sign_out user
+        sign_in professional
+
+        get chat_responses_path, params: {
+          prompt: 'Review this client', objective: 'general_health', client_id: unassigned_client.id
+        }
+
+        expect(response).to have_http_status(:not_found)
+      end
+
+      it 'uses an assigned client as the coaching context' do
+        professional = create(:user, account_type: :professional,
+                                     professional_type: :nutritionist,
+                                     country_code: 'BR', professional_credential: 'CRN',
+                                     professional_registration_number: '123')
+        client = create(:user)
+        create(:professional_assignment, client: client, nutritionist: professional)
+        service_mock = instance_double(ChatResponseService)
+        sign_out user
+        sign_in professional
+
+        expect(ChatResponseService).to receive(:new).with(
+          user: professional, prompt: 'Review this client',
+          objective: 'general_health', context_user: client
+        ).and_return(service_mock)
+        expect(service_mock).to receive(:call).and_yield('Client-focused response')
+
+        get chat_responses_path, params: {
+          prompt: 'Review this client', objective: 'general_health', client_id: client.id
+        }
+
+        expect(response).to be_successful
+        expect(response.body).to include('Client-focused response')
+      end
     end
   end
 end

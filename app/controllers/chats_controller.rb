@@ -7,6 +7,8 @@ class ChatsController < ApplicationController
   PER_PAGE = 5
 
   def index
+    assign_coach_clients
+    assign_coach_context
     assign_pagination
     respond_to do |format|
       format.html
@@ -29,7 +31,7 @@ class ChatsController < ApplicationController
   end
 
   def pagination_data
-    messages = apply_filter(current_user.chat_messages.ordered)
+    messages = apply_filter(context_chat_messages)
     total_pages = pagination_total(messages)
     page = pagination_page(total_pages)
 
@@ -76,5 +78,38 @@ class ChatsController < ApplicationController
         date: ActionController::Base.helpers.time_ago_in_words(msg.created_at)
       }
     end
+  end
+
+  def assign_coach_clients
+    @coach_clients = if current_user.valid_nutritionist?
+                       current_user.nutritionist_clients.order(:name).to_a
+                     elsif current_user.valid_physical_educator?
+                       current_user.physical_educator_clients.order(:name).to_a
+                     else
+                       []
+                     end
+  end
+
+  def assign_coach_context
+    @coach_context_user = if current_user.account_type_professional?
+                            resolve_professional_context
+                          else
+                            current_user
+                          end
+  end
+
+  def resolve_professional_context
+    return @coach_clients.first if params[:client_id].blank?
+
+    client = @coach_clients.find { |candidate| candidate.id == params[:client_id].to_i }
+    raise ActiveRecord::RecordNotFound unless client
+
+    client
+  end
+
+  def context_chat_messages
+    return ChatMessage.none unless @coach_context_user
+
+    current_user.chat_messages.ordered.for_context(@coach_context_user)
   end
 end
