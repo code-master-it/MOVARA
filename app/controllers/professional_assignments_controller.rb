@@ -40,12 +40,33 @@ class ProfessionalAssignmentsController < ApplicationController
 
   def save_assignment(client)
     assignment = ProfessionalAssignment.find_or_initialize_by(client:)
+
+    return redirect_to root_path, alert: occupied_slot_message if professional_slot_occupied?(assignment)
+
     assign_professional(assignment)
 
     if assignment.save
       redirect_to root_path, notice: t('professional_assignment.linked', name: client.name)
     else
       redirect_to root_path, alert: assignment.errors.full_messages.to_sentence
+    end
+  end
+
+  def professional_slot_occupied?(assignment)
+    if current_user.valid_nutritionist?
+      assignment.nutritionist_id.present? && assignment.nutritionist_id != current_user.id
+    elsif current_user.valid_physical_educator?
+      assignment.physical_educator_id.present? && assignment.physical_educator_id != current_user.id
+    else
+      false
+    end
+  end
+
+  def occupied_slot_message
+    if current_user.valid_nutritionist?
+      t('professional_assignment.nutritionist_slot_occupied')
+    else
+      t('professional_assignment.physical_educator_slot_occupied')
     end
   end
 

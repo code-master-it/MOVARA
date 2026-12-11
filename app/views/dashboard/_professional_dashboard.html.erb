@@ -6,18 +6,6 @@
     <p class="fit-text-secondary"><%= t('professional_dashboard.description') %></p>
   </div>
 
-  <%= form_with url: professional_assignments_path, method: :post, local: true, data: { turbo: false }, class: "mb-6 flex flex-col gap-3 rounded-xl border fit-border-subtle fit-surface-card p-4 sm:flex-row sm:items-end" do |form| %>
-    <div class="flex-1">
-      <%= form.label :email, t('professional_assignment.email'), class: "mb-1 block text-sm font-semibold fit-text-primary" %>
-      <%= form.email_field :email,
-                           required: true,
-                           autocomplete: "email",
-                           placeholder: t('professional_assignment.email_placeholder'),
-                           class: "w-full rounded-lg border fit-border-subtle px-3 py-2 fit-surface-card fit-text-primary" %>
-    </div>
-    <%= form.submit t('professional_assignment.link_client'), class: "tw-btn-primary rounded-lg px-4 py-2" %>
-  <% end %>
-
   <div class="mb-6 grid gap-4 md:grid-cols-2">
     <article class="fit-stat-card">
       <span class="fit-stat-icon fit-stat-icon--health">
@@ -121,16 +109,6 @@
                     <i class="fa fa-plus text-lg"></i>
                   <% end %>
                 <% end %>
-              <% end %>
-              <%= link_to professional_assignment_path(client.professional_assignment),
-                          data: {
-                            turbo_method: :delete,
-                            turbo_confirm: t('professional_assignment.remove_confirmation')
-                          },
-                          class: "fit-icon-btn fit-icon-btn-delete",
-                          title: t('professional_assignment.remove_client'),
-                          aria: { label: t('professional_assignment.remove_client') } do %>
-                <i class="fa fa-trash text-lg" aria-hidden="true"></i>
               <% end %>
             </td>
           </tr>
