@@ -94,7 +94,10 @@ export default class extends Controller {
     eventSource.addEventListener("error", () => {
       eventSource.close()
       this.isLoadingValue = false
-      this.#replaceLastBubbles()
+      if (!streamedText) {
+        bubble.querySelector(".chat-markdown").innerHTML = this.#renderMarkdown("Unable to generate a response. Please try again.")
+      }
+      this.#scrollToBottom()
     })
   }
 

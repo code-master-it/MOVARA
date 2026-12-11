@@ -46,6 +46,19 @@ RSpec.describe 'ChatResponses', type: :request do
           expect(response.body).to include('data: {"message":" healthy eggs."}')
         end
       end
+
+      it 'rejects a professional request without a valid assigned client' do
+        professional = create(:user, account_type: :professional,
+                                     professional_type: :nutritionist,
+                                     country_code: 'BR', professional_credential: 'CRN',
+                                     professional_registration_number: '123')
+        sign_out user
+        sign_in professional
+
+        get chat_responses_path, params: { prompt: 'Review my client', objective: 'general_health' }
+
+        expect(response).to have_http_status(:unprocessable_content)
+      end
     end
   end
 end

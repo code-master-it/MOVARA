@@ -7,6 +7,8 @@ class ChatResponsesController < ApplicationController
   before_action :authorize_coach!
 
   def show
+    return head :unprocessable_content if professional_without_valid_client?
+
     user_prompt = params[:prompt].to_s.strip
     guard = ChatAbuseGuard.new(user: current_user, prompt: user_prompt)
     validation_status, validation_message = guard.validate
@@ -46,15 +48,23 @@ class ChatResponsesController < ApplicationController
   end
 
   def coach_context_user
-    client_id = params[:client_id].to_i
-    clients = if current_user.valid_nutritionist?
-                current_user.nutritionist_clients
-              elsif current_user.valid_physical_educator?
-                current_user.physical_educator_clients
-              else
-                User.none
-              end
+    coach_context_users.find_by(id: params[:client_id].to_i) || raise(ActiveRecord::RecordNotFound)
+  end
 
-    clients.find_by(id: client_id) || raise(ActiveRecord::RecordNotFound)
+  def coach_context_users
+    if current_user.valid_nutritionist?
+      current_user.nutritionist_clients
+    elsif current_user.valid_physical_educator?
+      current_user.physical_educator_clients
+    else
+      User.none
+    end
+  end
+
+  def professional_without_valid_client?
+    return false unless current_user.account_type_professional?
+
+    client_id = params[:client_id].to_i
+    client_id.zero? || !coach_context_users.exists?(id: client_id)
   end
 end
