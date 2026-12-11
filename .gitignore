@@ -53,6 +53,8 @@ config/database.yml
 # Ignore env
 .env
 
+# Ignore prompt planning files
+*.prompt.md
 
 /app/assets/builds/*
 !/app/assets/builds/.keep

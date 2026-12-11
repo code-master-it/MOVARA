@@ -351,5 +351,49 @@ RSpec.describe '/dashboard', type: :request do
       expect(response.body).not_to include(I18n.t('dashboard.description'))
       expect(response.body).not_to include(I18n.t('training_zones.title'))
     end
+
+    it 'does not overwrite a client with another nutritionist' do
+      original_nutritionist = create(:user, account_type: :professional,
+                                            professional_type: :nutritionist,
+                                            country_code: 'BR',
+                                            professional_credential: 'CRN',
+                                            professional_registration_number: '123')
+      other_nutritionist = create(:user, account_type: :professional,
+                                         professional_type: :nutritionist,
+                                         country_code: 'BR',
+                                         professional_credential: 'CRN',
+                                         professional_registration_number: '789')
+      client = create(:user, email: 'occupied-client@example.com')
+      assignment = create(:professional_assignment, client:, nutritionist: original_nutritionist)
+      sign_in other_nutritionist
+
+      post professional_assignments_path, params: { email: client.email }
+
+      expect(response).to redirect_to(root_path)
+      expect(assignment.reload.nutritionist).to eq(original_nutritionist)
+      expect(flash[:alert]).to eq(I18n.t('professional_assignment.nutritionist_slot_occupied'))
+    end
+
+    it 'does not overwrite a client with another physical educator' do
+      original_educator = create(:user, account_type: :professional,
+                                        professional_type: :physical_educator,
+                                        country_code: 'BR',
+                                        professional_credential: 'CREF',
+                                        professional_registration_number: '456')
+      other_educator = create(:user, account_type: :professional,
+                                     professional_type: :physical_educator,
+                                     country_code: 'BR',
+                                     professional_credential: 'CREF',
+                                     professional_registration_number: '789')
+      client = create(:user, email: 'occupied-educator@example.com')
+      assignment = create(:professional_assignment, client:, physical_educator: original_educator)
+      sign_in other_educator
+
+      post professional_assignments_path, params: { email: client.email }
+
+      expect(response).to redirect_to(root_path)
+      expect(assignment.reload.physical_educator).to eq(original_educator)
+      expect(flash[:alert]).to eq(I18n.t('professional_assignment.physical_educator_slot_occupied'))
+    end
   end
 end

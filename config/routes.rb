@@ -22,5 +22,7 @@ Rails.application.routes.draw do
   draw :notifications
   draw :strava
 
+  resources :professional_assignments, only: %i[create destroy]
+
   match '*path', to: 'errors#not_found', via: :all
 end
