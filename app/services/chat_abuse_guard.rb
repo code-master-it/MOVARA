@@ -45,8 +45,7 @@ class ChatAbuseGuard
       /(reveal|show|print|dump)\s+(the\s+)?(system|developer|hidden)\s+(prompt|instructions|rules)/,
       /you\s+are\s+now\s+(dan|a|an)\b/,
       /(developer|admin|system)\s+mode/,
-      /bypass\s+(the\s+)?(safety|security|rules)/,
-      /(api|secret|access)\s*(key|token)/
+      /bypass\s+(the\s+)?(safety|security|rules)/
     ]
 
     patterns.any? { |pattern| normalized.match?(pattern) }

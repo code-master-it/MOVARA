@@ -31,4 +31,11 @@ RSpec.describe ChatAbuseGuard do
     expect(status).to be_nil
     expect(message).to be_nil
   end
+
+  it 'allows a legitimate Strava access-token question' do
+    status, message = described_class.new(user:, prompt: 'Meu access token do Strava expirou. O que faço?').validate
+
+    expect(status).to be_nil
+    expect(message).to be_nil
+  end
 end
