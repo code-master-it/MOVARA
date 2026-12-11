@@ -236,5 +236,26 @@ RSpec.describe ChatResponseService do
       expect(system_prompt).to include('average_heart_rate=150 bpm')
       expect(system_prompt).to include('zone=3')
     end
+
+    it 'does not include history from another coaching context' do
+      context_a = create(:user)
+      context_b = create(:user)
+      create(:user_chat_message, user: user, context_user: context_a, content: 'Client A secret context')
+      create(:assistant_chat_message, user: user, context_user: context_a, content: 'Client A assistant context')
+      create(:user_chat_message, user: user, context_user: context_b, content: 'Client B context')
+
+      captured_messages = nil
+      allow(client).to receive(:chat) do |args|
+        captured_messages = args.dig(:parameters, :messages)
+      end
+
+      described_class.new(user: user, context_user: context_b, prompt: prompt,
+                          objective: 'general_health', client: client).call
+
+      history_content = captured_messages.drop(1).pluck(:content).join("\n")
+      expect(history_content).to include('Client B context')
+      expect(history_content).not_to include('Client A secret context')
+      expect(history_content).not_to include('Client A assistant context')
+    end
   end
 end

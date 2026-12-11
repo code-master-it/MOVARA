@@ -58,8 +58,8 @@
         <%= form.label :client_id, t('professional_dashboard.client'), class: "tw-label" %>
         <%= form.select :client_id,
               @coach_clients.map { |client| [client.name, client.id] },
-              {},
-              { class: "tw-input", data: { chat_target: "client" } } %>
+              { selected: @coach_context_user&.id },
+              { class: "tw-input", data: { chat_target: "client", action: "change->chat#changeClient" } } %>
       </div>
     <% end %>
   <% end %>

@@ -27,7 +27,7 @@ class ChatResponseService
   attr_reader :user, :context_user, :prompt, :objective, :client
 
   def create_user_message
-    user.chat_messages.create!(role: 'user', content: prompt)
+    user.chat_messages.create!(role: 'user', content: prompt, context_user: context_user)
   end
 
   def chat_parameters(assistant_response, &)
@@ -50,11 +50,13 @@ class ChatResponseService
   end
 
   def create_assistant_message(assistant_response)
-    user.chat_messages.create!(role: 'assistant', content: assistant_response) if assistant_response.present?
+    return if assistant_response.blank?
+
+    user.chat_messages.create!(role: 'assistant', content: assistant_response, context_user: context_user)
   end
 
   def history_messages
-    user.chat_messages.ordered.where(role: %w[user assistant]).last(10).map do |msg|
+    user.chat_messages.ordered.for_context(context_user).where(role: %w[user assistant]).last(10).map do |msg|
       { role: msg.role, content: msg.content.to_s.slice(0, 500) }
     end
   end

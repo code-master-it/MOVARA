@@ -147,8 +147,23 @@ export default class extends Controller {
     return html.join("")
   }
 
+  async changeClient() {
+    const params = new URLSearchParams()
+    if (this.hasClientTarget) params.append("client_id", this.clientTarget.value)
+
+    const response = await fetch(`/chats.json?${params}`)
+    const data = await response.json()
+
+    this.conversationTarget.innerHTML = data.messages_html || ""
+    this.currentOldestPage = data.pagination?.page || 1
+    this.#updateLastMessageId()
+    this.#scrollToBottom()
+  }
+
   async #replaceLastBubbles() {
-    const response = await fetch(`/chats.json?after_id=${this.lastMessageId}`)
+    const params = new URLSearchParams({ after_id: this.lastMessageId })
+    if (this.hasClientTarget) params.append("client_id", this.clientTarget.value)
+    const response = await fetch(`/chats.json?${params}`)
     const data = await response.json()
     if (!data.messages_html) return
 
@@ -205,7 +220,9 @@ export default class extends Controller {
 
     this.isLoadingValue = true
     try {
-      const response = await fetch(`/chats.json?page=${pageToLoad}`)
+      const params = new URLSearchParams({ page: pageToLoad })
+      if (this.hasClientTarget) params.append("client_id", this.clientTarget.value)
+      const response = await fetch(`/chats.json?${params}`)
       const data = await response.json()
       if (!data.messages_html?.trim()) {
         this.currentOldestPage = 1

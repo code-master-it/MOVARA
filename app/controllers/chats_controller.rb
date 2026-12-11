@@ -7,8 +7,9 @@ class ChatsController < ApplicationController
   PER_PAGE = 5
 
   def index
-    assign_pagination
     assign_coach_clients
+    assign_coach_context
+    assign_pagination
     respond_to do |format|
       format.html
       format.json { render json: chat_json }
@@ -30,7 +31,7 @@ class ChatsController < ApplicationController
   end
 
   def pagination_data
-    messages = apply_filter(current_user.chat_messages.ordered)
+    messages = apply_filter(context_chat_messages)
     total_pages = pagination_total(messages)
     page = pagination_page(total_pages)
 
@@ -87,5 +88,28 @@ class ChatsController < ApplicationController
                      else
                        []
                      end
+  end
+
+  def assign_coach_context
+    @coach_context_user = if current_user.account_type_professional?
+                            resolve_professional_context
+                          else
+                            current_user
+                          end
+  end
+
+  def resolve_professional_context
+    return @coach_clients.first if params[:client_id].blank?
+
+    client = @coach_clients.find { |candidate| candidate.id == params[:client_id].to_i }
+    raise ActiveRecord::RecordNotFound unless client
+
+    client
+  end
+
+  def context_chat_messages
+    return ChatMessage.none unless @coach_context_user
+
+    current_user.chat_messages.ordered.for_context(@coach_context_user)
   end
 end
