@@ -8,7 +8,7 @@ class PremiumFeaturePolicy
   end
 
   def coach?
-    user.present? && (user.account_type_premium? || user.account_type_professional?)
+    user.present? && user.coach_access?
   end
 
   def strava?
