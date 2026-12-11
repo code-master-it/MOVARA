@@ -44,14 +44,16 @@
     <span><%= t('workout.title') %></span>
   <% end %>
 
-  <% more_current = %i[weights diets workout_plans training_zones].any? { |section| nav_section_current?(section) } %>
+  <% more_current = %i[weights diets workout_plans].any? { |section| nav_section_current?(section) } %>
   <details class="fit-tabbar-popover" data-popover-target="panel" data-action="toggle->popover#toggle">
     <summary class="fit-tabbar-link<%= ' is-current' if more_current %>">
       <i class="fa fa-ellipsis" aria-hidden="true"></i>
       <span><%= t('nav.more') %></span>
     </summary>
     <div class="fit-tabbar-menu fit-tabbar-menu--end">
-      <% sections.select { |section, *| %i[weights diets workout_plans training_zones].include?(section) }.each do |section, path, icon, label| %>
+      <% allowed_more_sections = %i[weights diets workout_plans] %>
+      <% allowed_more_sections << :training_zones unless current_user.account_type_professional? %>
+      <% sections.select { |section, *| allowed_more_sections.include?(section) }.each do |section, path, icon, label| %>
         <%= link_to path, class: "fit-tabbar-menu-link", aria: { current: (nav_section_current?(section) ? 'page' : nil) } do %>
           <i class="<%= icon %>" aria-hidden="true"></i><span><%= label %></span>
         <% end %>
