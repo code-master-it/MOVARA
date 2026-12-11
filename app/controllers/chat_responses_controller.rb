@@ -57,21 +57,26 @@ class ChatResponsesController < ApplicationController
     end
   end
 
-  def professional_without_valid_client?
-    return false unless current_user.account_type_professional?
-
-    client_id = params[:client_id].to_i
-    client_id.zero? || !coach_context_users.exists?(id: client_id)
-  end
-
-  def chat_request_error(user_prompt)
-    professional_client_error || prompt_error(user_prompt) || rate_limit_error(user_prompt)
+  def professional_missing_client?
+    current_user.account_type_professional? && params[:client_id].to_i.zero?
   end
 
   def professional_client_error
-    return unless professional_without_valid_client?
+    return unless professional_missing_client?
 
     render json: { error: 'Select an assigned client before using the coach.' }, status: :unprocessable_content
+  end
+
+  def ensure_professional_client_assigned!
+    return unless current_user.account_type_professional?
+
+    client_id = params[:client_id].to_i
+    raise ActiveRecord::RecordNotFound unless coach_context_users.exists?(id: client_id)
+  end
+
+  def chat_request_error(user_prompt)
+    professional_client_error || ensure_professional_client_assigned! ||
+      prompt_error(user_prompt) || rate_limit_error(user_prompt)
   end
 
   def prompt_error(user_prompt)
