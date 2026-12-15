@@ -67,6 +67,9 @@ class StravaController < ApplicationController
 
     flash[:alert] = t('strava.revoke_error') unless result.revoked
     redirect_to workouts_path, notice: disconnect_notice(result)
+  rescue ActiveRecord::ActiveRecordError => e
+    Rails.logger.error("Strava disconnect failed for user #{current_user.id}: #{error.message}")
+    redirect_to workouts_path, alert: t('strava.disconnect_error')
   end
 
   private

@@ -113,7 +113,7 @@ RSpec.describe '/strava', type: :request do
   end
 
   describe 'DELETE /strava/disconnect' do
-    let(:api) { instance_double(StravaApiService, deauthorize: { 'access_token' => 'access' }) }
+    let(:api) { instance_double(StravaApiService, revoke: true) }
 
     before do
       user.update!(
@@ -133,7 +133,7 @@ RSpec.describe '/strava', type: :request do
     it 'revokes Strava access, clears the connection and keeps workouts' do
       delete strava_disconnect_path
 
-      expect(api).to have_received(:deauthorize)
+      expect(api).to have_received(:revoke).with('refresh', token_type_hint: 'refresh_token')
       expect(response).to redirect_to(workouts_path)
       expect(flash[:notice]).to eq(I18n.t('strava.disconnected'))
       expect(flash[:alert]).to be_nil
@@ -161,7 +161,7 @@ RSpec.describe '/strava', type: :request do
     end
 
     it 'disconnects locally and warns the user when Strava revocation fails' do
-      allow(api).to receive(:deauthorize).and_raise(StravaApiService::Error, 'Strava unavailable')
+      allow(api).to receive(:revoke).and_raise(StravaApiService::Error, 'Strava revocation failed (503)')
 
       delete strava_disconnect_path
 
@@ -169,6 +169,20 @@ RSpec.describe '/strava', type: :request do
       expect(flash[:notice]).to eq(I18n.t('strava.disconnected'))
       expect(flash[:alert]).to eq(I18n.t('strava.revoke_error'))
       expect(user.reload.strava_access_token).to be_nil
+    end
+
+    it 'keeps the connection and warns the user when the local disconnect fails' do
+      service = instance_double(StravaDisconnectService)
+      allow(StravaDisconnectService).to receive(:new).and_return(service)
+      allow(service).to receive(:call).and_raise(ActiveRecord::RecordInvalid)
+
+      delete strava_disconnect_path, params: { delete_workouts: 'true' }
+
+      expect(response).to redirect_to(workouts_path)
+      expect(flash[:alert]).to eq(I18n.t('strava.disconnect_error'))
+      expect(flash[:notice]).to be_nil
+      expect(user.reload.strava_athlete_id).to eq(123)
+      expect(user.workouts.from_strava.count).to eq(2)
     end
   end
 end

@@ -24,6 +24,7 @@ en:
       one: "Strava disconnected and 1 imported workout deleted."
       other: "Strava disconnected and %{count} imported workouts deleted."
     revoke_error: "We could not revoke MOVARA's access on Strava. You can remove it in your Strava settings under My Apps."
+    disconnect_error: "We could not disconnect Strava. Nothing was changed, please try again."
     disconnect_dialog:
       title: "Disconnect Strava?"
       description: "MOVARA will revoke its access to your Strava account and stop importing activities."

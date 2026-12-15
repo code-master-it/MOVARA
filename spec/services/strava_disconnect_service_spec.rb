@@ -15,7 +15,7 @@ RSpec.describe StravaDisconnectService do
            strava_sync_error: 'Strava unavailable',
            strava_sync_imported_count: 4)
   end
-  let(:api) { instance_double(StravaApiService, deauthorize: { 'access_token' => 'access' }) }
+  let(:api) { instance_double(StravaApiService, revoke: true) }
   let!(:strava_workout) { create(:running, user: user, strava_activity_id: 111_111) }
   let!(:manual_workout) { create(:running, user: user) }
 
@@ -24,11 +24,31 @@ RSpec.describe StravaDisconnectService do
   end
 
   describe '#call' do
-    it 'revokes the access on Strava' do
+    it 'revokes the refresh token on Strava' do
       result = described_class.new(user).call
 
-      expect(api).to have_received(:deauthorize)
+      expect(api).to have_received(:revoke).with('refresh', token_type_hint: 'refresh_token')
       expect(result.revoked).to be(true)
+    end
+
+    it 'revokes the access token when there is no refresh token' do
+      user.update!(strava_refresh_token: nil)
+
+      described_class.new(user).call
+
+      expect(api).to have_received(:revoke).with('access', token_type_hint: 'access_token')
+    end
+
+    it 'revokes on Strava only after the local disconnect is saved' do
+      credentials_at_revocation = nil
+      allow(api).to receive(:revoke) do
+        credentials_at_revocation = User.find(user.id).slice(:strava_athlete_id, :strava_refresh_token)
+        true
+      end
+
+      described_class.new(user).call
+
+      expect(credentials_at_revocation).to eq('strava_athlete_id' => nil, 'strava_refresh_token' => nil)
     end
 
     it 'clears the Strava credentials and synchronization state' do
@@ -69,8 +89,18 @@ RSpec.describe StravaDisconnectService do
       expect(Workout.exists?(other_workout.id)).to be(true)
     end
 
+    it 'leaves Strava and the local data untouched when the local disconnect fails' do
+      allow(user).to receive(:update!).and_raise(ActiveRecord::RecordInvalid.new(user))
+
+      expect { described_class.new(user).call(delete_workouts: true) }.to raise_error(ActiveRecord::RecordInvalid)
+
+      expect(api).not_to have_received(:revoke)
+      expect(Workout.exists?(strava_workout.id)).to be(true)
+      expect(User.find(user.id).strava_refresh_token).to eq('refresh')
+    end
+
     it 'still disconnects locally when Strava revocation fails' do
-      allow(api).to receive(:deauthorize).and_raise(StravaApiService::Error, 'Authorization Error')
+      allow(api).to receive(:revoke).and_raise(StravaApiService::Error, 'Strava revocation failed (503)')
 
       result = described_class.new(user).call
 
@@ -83,7 +113,7 @@ RSpec.describe StravaDisconnectService do
 
       result = described_class.new(user).call
 
-      expect(api).not_to have_received(:deauthorize)
+      expect(api).not_to have_received(:revoke)
       expect(result.revoked).to be(true)
     end
   end

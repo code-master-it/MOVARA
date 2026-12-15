@@ -7,7 +7,7 @@ require 'uri'
 class StravaApiService
   AUTHORIZE_URL = 'https://www.strava.com/oauth/authorize'
   TOKEN_URL = 'https://www.strava.com/oauth/token'
-  DEAUTHORIZE_URL = 'https://www.strava.com/oauth/deauthorize'
+  REVOKE_URL = 'https://www.strava.com/oauth/revoke'
   ACTIVITIES_URL = 'https://www.strava.com/api/v3/athlete/activities'
 
   class Error < StandardError; end
@@ -66,9 +66,22 @@ class StravaApiService
     store_tokens(response)
   end
 
-  # Revokes every access and refresh token Strava issued to this app for the athlete.
-  def deauthorize
-    post_form(DEAUTHORIZE_URL, access_token: access_token)
+  # Revokes the given token on Strava. The token is sent as it is, so an expired access
+  # token is never refreshed first, and revoking a refresh token also revokes its access
+  # tokens. Strava answers 200 with an empty body, even for a token it no longer knows,
+  # so any other status is a failure.
+  def revoke(token, token_type_hint: nil)
+    raise Error, 'Strava token is missing' if token.blank?
+
+    uri = URI(REVOKE_URL)
+    request = Net::HTTP::Post.new(uri)
+    request.basic_auth(client_id, client_secret)
+    request.set_form_data({ token:, token_type_hint: }.compact)
+
+    response = Net::HTTP.start(uri.hostname, uri.port, use_ssl: true, open_timeout: 5, read_timeout: 5) do |http|
+      http.request(request)
+    end
+    raise Error, "Strava revocation failed (#{response.code})" unless response.is_a?(Net::HTTPOK)
   end
 
   private

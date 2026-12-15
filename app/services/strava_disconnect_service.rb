@@ -19,29 +19,42 @@ class StravaDisconnectService
     @user = user
   end
 
+  # The local disconnect runs first. When it fails, Strava is left untouched and the
+  # error reaches the caller, so the user stays connected on both sides.
   def call(delete_workouts: false)
-    revoked = revoke_access
-    deleted_workouts = 0
+    token, token_type_hint = revocable_token
+    deleted_workouts = disconnect_locally(delete_workouts:)
 
-    @user.transaction do
-      deleted_workouts = @user.workouts.from_strava.destroy_all.size if delete_workouts
-      @user.update!(CLEARED_ATTRIBUTES)
-    end
-
-    Result.new(revoked:, deleted_workouts:)
+    Result.new(revoked: revoke_on_strava(token, token_type_hint), deleted_workouts:)
   end
 
   private
 
-  # Best effort: the local disconnect must still happen when Strava is unreachable
-  # or the token was already revoked on Strava's side.
-  def revoke_access
-    return true if @user.strava_access_token.blank? && @user.strava_refresh_token.blank?
+  # Read before the local reset clears the credentials. The refresh token comes first:
+  # it outlives the access token, and revoking it revokes the access tokens too.
+  def revocable_token
+    return [@user.strava_refresh_token, 'refresh_token'] if @user.strava_refresh_token.present?
 
-    StravaApiService.new(@user).deauthorize
+    [@user.strava_access_token, 'access_token']
+  end
+
+  def disconnect_locally(delete_workouts:)
+    @user.transaction do
+      deleted_workouts = delete_workouts ? @user.workouts.from_strava.destroy_all.size : 0
+      @user.update!(CLEARED_ATTRIBUTES)
+      deleted_workouts
+    end
+  end
+
+  # Best effort: the user is already disconnected locally, so a Strava failure only
+  # means asking them to remove MOVARA in their Strava settings.
+  def revoke_on_strava(token, token_type_hint)
+    return true if token.blank?
+
+    StravaApiService.new(@user).revoke(token, token_type_hint:)
     true
   rescue StandardError => e
-    Rails.logger.warn("Strava deauthorization failed for user #{@user.id}: #{e.message}")
+    Rails.logger.warn("Strava revocation failed for user #{@user.id}: #{e.message}")
     false
   end
 end
