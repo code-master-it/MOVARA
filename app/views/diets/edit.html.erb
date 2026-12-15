@@ -1,7 +1,10 @@
 <%= render "dashboard/menu" %>
 
 <turbo-frame id="main">
-<h1 class="mb-4 text-2xl font-bold tracking-tight fit-text-primary"><%= t('diet.edit') %></h1>
-
-<%= render 'form', diet: @diet %>
+  <div class="fit-form-page">
+    <% client = @diet.user if @diet.user.present? && @diet.user != current_user %>
+    <%= page_header t('diet.edit'), subtitle: (t('diet.form.for_client', name: client.name) if client),
+                    back: [t('diet.title'), diets_path] %>
+    <%= render 'form', diet: @diet %>
+  </div>
 </turbo-frame>

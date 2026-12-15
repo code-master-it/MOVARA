@@ -33,4 +33,19 @@ RSpec.describe Meal, type: :model do
   describe 'nested attributes' do
     it { is_expected.to accept_nested_attributes_for(:meal_foods) }
   end
+
+  describe '#total_calories' do
+    it 'adds up the calories of its foods' do
+      meal = create(:meal)
+      create(:meal_food, meal: meal, calories: 120)
+      create(:meal_food, meal: meal, calories: 30.5)
+
+      expect(meal.reload.total_calories).to eq(150.5)
+    end
+
+    it 'falls back to the meal total when it has no foods' do
+      expect(build(:meal, calories: 330).total_calories).to eq(330)
+      expect(build(:meal, calories: nil).total_calories).to eq(0)
+    end
+  end
 end

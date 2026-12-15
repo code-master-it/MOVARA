@@ -64,7 +64,7 @@ RSpec.describe '/workouts', type: :request do
         get workouts_path, params: { type: :soccer }
 
         expect(response).to be_successful
-        expect(response.body).to include('3')
+        expect(response.body).to include('3 goals')
         expect(response.body).to include(I18n.t('workout.details.goals'))
         expect(response.body).to include('Forward')
       end
@@ -75,10 +75,8 @@ RSpec.describe '/workouts', type: :request do
         get workouts_path, params: { type: :basketball }
 
         expect(response).to be_successful
-        expect(response.body).to include('24')
         expect(response.body).to include(I18n.t('workout.details.points'))
-        expect(response.body).to include('8')
-        expect(response.body).to include(I18n.t('workout.details.rebounds'))
+        expect(response.body).to include('24 points', '8 rebounds')
       end
 
       it 'renders mixed workout highlights in the unfiltered table' do
@@ -89,6 +87,22 @@ RSpec.describe '/workouts', type: :request do
 
         expect(response).to be_successful
         expect(response.body).to include(I18n.t('workout.highlights'))
+      end
+
+      it 'shows an empty state named after the filtered sport' do
+        get workouts_path, params: { type: :yoga }
+
+        expect(response.body).to include(
+          I18n.t('workout.list.empty_sport', sport: I18n.t('workout.types.yoga')),
+          new_workout_path(workout_type: :yoga)
+        )
+      end
+
+      it 'ignores an unknown sport filter in the new workout link' do
+        get workouts_path, params: { type: 'curling' }
+
+        expect(response.body).to include(I18n.t('workout.list.empty_title'))
+        expect(response.body).not_to include('workout_type=curling')
       end
 
       it 'includes the Stimulus scroll position controller for workout filters' do
@@ -144,13 +158,29 @@ RSpec.describe '/workouts', type: :request do
         expect(response).to be_successful
       end
 
+      it 'posts every sport detail under workout[details]' do
+        get new_workout_path
+
+        expect(response.body).to include('name="workout[details][steps]"', 'name="workout[details][style]"',
+                                         'name="workout[details][sets_won]"')
+        expect(response.body).not_to include('workout[details[')
+      end
+
+      it 'opens on the day picked in the dashboard week, never in the future' do
+        get new_workout_path, params: { date: 1.day.ago.to_date.iso8601 }
+        assert_select %(input[name="workout[workout_date]"][value="#{1.day.ago.to_date.iso8601}"])
+
+        get new_workout_path, params: { date: 1.day.from_now.to_date.iso8601 }
+        assert_select %(input[name="workout[workout_date]"][value="#{Date.current.iso8601}"])
+      end
+
       it 'preselects the preferred units' do
         user.update!(distance_unit: MeasurementUnits::DISTANCES::MI, weight_unit: MeasurementUnits::WEIGHTS::LBS)
 
         get new_workout_path, params: { workout_type: :running }
 
-        expect(response.body).to include('<option selected="selected" value="mi">',
-                                         '<option selected="selected" value="lbs">')
+        assert_select 'input[type="radio"][name="workout[distance_unit]"][value="mi"][checked]'
+        assert_select 'input[type="radio"][name="workout[weight_unit]"][value="lbs"][checked]'
       end
 
       it 'preselects values from a planned session' do
@@ -252,6 +282,22 @@ RSpec.describe '/workouts', type: :request do
 
         expect(Workout.last.details).to have_attributes(style: 'backstroke', laps: 60)
       end
+
+      it 'links a workout to a planned session and updates adherence' do
+        plan = create(:workout_plan, user: user)
+        session = create(:workout_plan_session, workout_plan: plan, session_date: Date.current,
+                                                workout_type: :running, duration: 30, distance: 5)
+
+        expect do
+          post workouts_path, params: {
+            workout: valid_attributes.merge(workout_plan_session_id: session.id)
+          }
+        end.to change(Workout, :count).by(1)
+
+        expect(Workout.last.workout_plan_session).to eq(session)
+        presenter = WorkoutAdherencePresenter.new(user)
+        expect(presenter.adherence_percent).to eq(100)
+      end
     end
 
     describe 'PATCH /update' do
@@ -274,7 +320,7 @@ RSpec.describe '/workouts', type: :request do
         patch workout_path(workout), params: { workout: { duration: nil } }
 
         expect(response).to have_http_status(:unprocessable_content)
-        expect(response.body).to include(I18n.t('error.saved'))
+        expect(response.body).to include('id="error_explanation"')
       end
 
       it "returns not found when updating another user's workout" do

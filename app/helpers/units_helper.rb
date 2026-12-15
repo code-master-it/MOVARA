@@ -41,13 +41,28 @@ module UnitsHelper
 
   UNIT_PLACEHOLDER = '__unit__'
 
-  # Data attributes for a label whose unit follows a unit select in the same form.
+  # Data attributes for a label whose unit follows a unit control in the same form.
   def unit_label_data(key, translation_key)
-    { unit_label_target: 'label', unit_label_key: key, unit_label_template: t(translation_key, unit: UNIT_PLACEHOLDER) }
+    unit_suffix_data(key, t(translation_key, unit: UNIT_PLACEHOLDER))
+  end
+
+  # Same, for the unit shown inside a field: just the unit, or a template such as min/__unit__.
+  def unit_suffix_data(key, template = UNIT_PLACEHOLDER)
+    { unit_label_target: 'label', unit_label_key: key, unit_label_template: template }
   end
 
   def unit_select_data(key)
     { unit_label_target: 'select', unit_label_key: key, action: 'change->unit-label#update' }
+  end
+
+  # Change between two weigh-ins, signed, with no good/bad colour: whether a
+  # gain is good depends on the user's goal.
+  def weight_change_label(change, unit)
+    return tag.span('—', class: 'fit-text-secondary') if change.nil?
+    return t('weight.list.no_change') if change.zero?
+
+    sign, icon = change.positive? ? ['+', 'fa-arrow-trend-up'] : ['−', 'fa-arrow-trend-down']
+    safe_join([tag.i(class: "fa #{icon} mr-1", aria: { hidden: true }), "#{sign}#{measure(change.abs, unit)}"])
   end
 
   private

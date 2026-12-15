@@ -111,6 +111,14 @@ RSpec.describe ApplicationHelper, type: :helper do
     end
   end
 
+  describe '#weight_trend_color' do
+    it 'uses the theme-aware trend classes' do
+      expect(helper.weight_trend_color(-2.0, 90, 80)).to eq('fit-trend-positive')
+      expect(helper.weight_trend_color(2.0, 90, 80)).to eq('fit-trend-negative')
+      expect(helper.weight_trend_color(0, 90, 80)).to eq('fit-text-secondary')
+    end
+  end
+
   describe '#workout_duration' do
     it 'formats decimal minutes as minutes and seconds' do
       expect(helper.workout_duration(42.38)).to eq('42 min 23 s')

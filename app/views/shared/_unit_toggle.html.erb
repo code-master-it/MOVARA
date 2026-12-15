@@ -1,0 +1,26 @@
+<%# Radios for a unit attribute, drawn as a segmented control: inline beside a
+    field's label by default, or a field of its own with a visible legend
+    (field: true). key: pairs it with the unit labels and suffixes it updates;
+    input_data: adds data attributes to every radio (another controller's target). %>
+<%# locals: (form:, attribute:, units:, legend:, key: nil, field: false, input_data: {}) %>
+<% options = capture do %>
+  <% units.each do |unit| %>
+    <label class="fit-seg__option" title="<%= t("units.#{unit}") %>">
+      <%= form.radio_button attribute, unit, aria: { label: t("units.#{unit}") },
+                                             data: (key ? unit_select_data(key) : {}).merge(input_data) %>
+      <span aria-hidden="true"><%= unit %></span>
+    </label>
+  <% end %>
+<% end %>
+
+<% if field %>
+  <fieldset class="fit-fieldset">
+    <legend class="tw-label"><%= legend %></legend>
+    <div class="fit-seg fit-seg--field"><%= options %></div>
+  </fieldset>
+<% else %>
+  <fieldset class="fit-seg">
+    <legend class="sr-only"><%= legend %></legend>
+    <%= options %>
+  </fieldset>
+<% end %>

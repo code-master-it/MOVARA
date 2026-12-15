@@ -60,9 +60,9 @@ RSpec.describe '/meals', type: :request do
         end.not_to change(Meal, :count)
       end
 
-      it "renders a successful response (i.e. to display the 'new' template)" do
+      it 'renders the new template with an error status' do
         post meals_url, params: { meal: invalid_attributes }
-        expect(response).to be_successful
+        expect(response).to have_http_status(:unprocessable_content)
       end
     end
   end
@@ -87,10 +87,10 @@ RSpec.describe '/meals', type: :request do
     end
 
     context 'with invalid parameters' do
-      it "renders a successful response (i.e. to display the 'edit' template)" do
+      it 'renders the edit template with an error status' do
         meal = Meal.create! valid_attributes
         patch meal_url(meal), params: { meal: invalid_attributes }
-        expect(response).to be_successful
+        expect(response).to have_http_status(:unprocessable_content)
       end
     end
   end

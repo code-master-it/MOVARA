@@ -1,0 +1,51 @@
+<% today_weight = @journal.today_weight %>
+<% today_diary = @journal.today_meal_diary %>
+<% today_workouts = @journal.today_workouts %>
+<section class="tw-card fit-today" aria-labelledby="today-title">
+  <div class="fit-today-head">
+    <h2 id="today-title"><%= t('dashboard.today.title') %></h2>
+    <p><%= l(@journal.today, format: '%A, %b %-d') %> · <%= t('dashboard.week.today_count', count: @journal.logged_today_count) %></p>
+  </div>
+
+  <ul class="fit-today-list">
+    <li>
+      <%= link_to(today_weight ? weights_path : new_weight_path, class: "fit-today-item#{' is-done' if today_weight}") do %>
+        <span class="fit-today-check" aria-hidden="true"><i class="fa <%= today_weight ? 'fa-check' : 'fa-plus' %>"></i></span>
+        <span class="fit-today-text">
+          <span class="fit-stat-label"><%= t('weight.title') %></span>
+          <span class="fit-today-detail"><%= today_weight ? weight_in_preferred_unit(today_weight.value, today_weight.weight_unit) : t('dashboard.today.not_logged') %></span>
+        </span>
+      <% end %>
+    </li>
+    <li>
+      <%= link_to(today_diary ? meal_diary_path(today_diary) : new_meal_diary_path, class: "fit-today-item#{' is-done' if today_diary}") do %>
+        <span class="fit-today-check" aria-hidden="true"><i class="fa <%= today_diary ? 'fa-check' : 'fa-plus' %>"></i></span>
+        <span class="fit-today-text">
+          <span class="fit-stat-label"><%= t('dashboard.today.meals') %></span>
+          <span class="fit-today-detail">
+            <% if today_diary %>
+              <%= t('dashboard.today.meals_count', count: today_diary.meals.size) %> · <%= t('dashboard.today.kcal', value: number_with_delimiter(@journal.meal_calories(today_diary))) %>
+            <% else %>
+              <%= t('dashboard.today.not_logged') %>
+            <% end %>
+          </span>
+        </span>
+      <% end %>
+    </li>
+    <li>
+      <%= link_to(today_workouts.any? ? workouts_path : new_workout_path, class: "fit-today-item#{' is-done' if today_workouts.any?}") do %>
+        <span class="fit-today-check" aria-hidden="true"><i class="fa <%= today_workouts.any? ? 'fa-check' : 'fa-plus' %>"></i></span>
+        <span class="fit-today-text">
+          <span class="fit-stat-label"><%= t('workout.training') %></span>
+          <span class="fit-today-detail">
+            <% if today_workouts.any? %>
+              <%= today_workouts.first(2).map { |workout| "#{t("workout.types.#{workout.workout_type}")} #{workout_duration(workout.duration)}" }.join(', ') %>
+            <% else %>
+              <%= t('dashboard.today.not_logged') %>
+            <% end %>
+          </span>
+        </span>
+      <% end %>
+    </li>
+  </ul>
+</section>

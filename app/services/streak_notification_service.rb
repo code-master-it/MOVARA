@@ -9,6 +9,8 @@ class StreakNotificationService
   end
 
   def call
+    return [] if user.account_type_professional?
+
     add_weight_inactivity
     add_workout_inactivity
     add_meal_streak_started
@@ -17,6 +19,8 @@ class StreakNotificationService
   end
 
   def notifications
+    return [] if user.account_type_professional?
+
     unread_notifications
   end
 

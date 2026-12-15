@@ -1,0 +1,46 @@
+<%# One sport detail field (see WorkoutsHelper::DETAIL_FIELDS for the kinds). %>
+<%# locals: (form:, sport:, field:) %>
+<% workout = form.object %>
+<% kind = field[:kind] %>
+<% input = workout_detail_field(workout, sport, field[:attribute]) %>
+<% label = t("workout.form.fields.#{field[:attribute]}") %>
+
+<div>
+  <% if kind == :weight %>
+    <div class="fit-label-row">
+      <%= label_tag input[:id], label, class: 'tw-label' %>
+      <%= render 'shared/unit_toggle', form: form, attribute: :weight_unit, units: MeasurementUnits::WEIGHTS::ALL,
+                                       legend: t('workout.form.weight_unit'), key: 'weight' %>
+    </div>
+  <% else %>
+    <%= label_tag input[:id], label, class: 'tw-label' %>
+  <% end %>
+
+  <% if kind == :choice %>
+    <%= select_tag input[:name], options_for_select(workout_style_options(field[:options]), input[:value]),
+                   include_blank: t('workout.form.choose_style'), id: input[:id], class: 'tw-input' %>
+  <% elsif kind == :text %>
+    <%= text_field_tag input[:name], input[:value], id: input[:id], class: 'tw-input' %>
+  <% elsif kind == :count %>
+    <%= number_field_tag input[:name], input[:value], id: input[:id], min: 0, step: 1, inputmode: 'numeric',
+                         placeholder: '0', class: 'tw-input' %>
+  <% elsif kind == :pace %>
+    <div class="fit-affix">
+      <%= text_field_tag input[:name], input[:value], id: input[:id], readonly: true, disabled: true, placeholder: '—',
+                         data: { workout_form_locked: true }, aria: { describedby: "#{input[:id]}_hint" } %>
+      <%= tag.span t('workout.form.units.pace', unit: workout.distance_unit), class: 'fit-affix__unit',
+                   data: unit_label_data('distance', 'workout.form.units.pace') %>
+    </div>
+    <p id="<%= input[:id] %>_hint" class="fit-field-hint"><%= t('workout.form.pace_hint') %></p>
+  <% else %>
+    <div class="fit-affix">
+      <%= number_field_tag input[:name], input[:value], id: input[:id], min: 0, step: :any, inputmode: 'decimal', placeholder: '0' %>
+      <% if kind == :speed %>
+        <%= tag.span t('workout.form.units.speed', unit: workout.distance_unit), class: 'fit-affix__unit',
+                     data: unit_label_data('distance', 'workout.form.units.speed') %>
+      <% else %>
+        <%= tag.span workout.weight_unit, class: 'fit-affix__unit', data: unit_suffix_data('weight') %>
+      <% end %>
+    </div>
+  <% end %>
+</div>

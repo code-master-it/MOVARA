@@ -4,18 +4,22 @@ class NotificationsController < ApplicationController
   before_action :authenticate_user!
 
   def index
-    StreakNotificationService.new(current_user).call
-    @notifications = current_user.notifications.recent.limit(20)
+    if current_user.account_type_professional?
+      @notifications = Notification.none
+    else
+      StreakNotificationService.new(current_user).call
+      @notifications = current_user.notifications.recent.limit(20)
+    end
   end
 
   def mark_read
-    notification = current_user.notifications.find(params[:id])
-    notification.mark_read!
+    notification = current_user.notifications.find(params[:id]) unless current_user.account_type_professional?
+    notification&.mark_read!
     redirect_to notifications_path
   end
 
   def mark_all_read
-    current_user.notifications.unread.find_each(&:mark_read!)
+    current_user.notifications.unread.find_each(&:mark_read!) unless current_user.account_type_professional?
     redirect_to notifications_path
   end
 end

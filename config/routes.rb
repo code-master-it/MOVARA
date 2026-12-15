@@ -6,7 +6,7 @@ Rails.application.routes.draw do
   root to: 'dashboard#index'
   resources :workouts
   resources :workout_plans do
-    resources :sessions, controller: 'workout_plan_sessions', only: %i[show]
+    resources :sessions, controller: 'workout_plan_sessions', only: %i[show edit update]
   end
   resources :diets
   resources :meal_diaries
@@ -15,6 +15,8 @@ Rails.application.routes.draw do
   resources :chats, only: [:index]
   resource :chat_responses, only: [:show]
   get '/plans', to: 'plans#index', as: :plans
+  get '/training_zones', to: 'training_zones#index', as: :training_zones
+  patch '/training_zones', to: 'training_zones#update', as: :update_training_zones
   get 'unit_conversions/convert', to: 'unit_conversions#convert'
 
   draw :notifications

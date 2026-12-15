@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 class WorkoutsController < ApplicationController
+  include LogDate
+
   before_action :authenticate_user!
   before_action :set_workout, only: %i[edit update destroy]
 
@@ -22,6 +24,8 @@ class WorkoutsController < ApplicationController
   def create
     @workout = Workout.new(workout_params)
     @workout.user = current_user
+    session = planned_session_from_params
+    @workout.workout_plan_session = session if session
 
     if @workout.save
       flash[:notice] = t('workout.created')
@@ -55,22 +59,27 @@ class WorkoutsController < ApplicationController
   def workout_params
     params.expect(
       workout: [:duration, :distance, :distance_unit, :weight_unit, :calories, :workout_date, :workout_type,
-                :workout_plan_session_id, { details: {} }]
+                :workout_plan_session_id, :average_heart_rate, { details: {} }]
     )
   end
 
   def planned_session_from_params
-    return unless params[:workout_plan_session_id]
+    session_id = params[:workout_plan_session_id] || params.dig(:workout, :workout_plan_session_id)
+    return unless session_id
 
-    session = WorkoutPlanSession.find_by(id: params[:workout_plan_session_id])
+    session = WorkoutPlanSession.find_by(id: session_id)
     session if session&.workout_plan&.user_id == current_user.id
+  end
+
+  def log_date
+    requested_log_date || Date.current
   end
 
   def workout_attributes(workout_type, session)
     {
       workout_type: session&.workout_type || workout_type,
       workout_plan_session: session,
-      workout_date: session&.session_date || Date.current,
+      workout_date: session&.session_date || log_date,
       duration: session&.duration,
       distance: session&.distance,
       distance_unit: session&.distance_unit || current_user.distance_unit,

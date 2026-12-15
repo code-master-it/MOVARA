@@ -36,6 +36,23 @@ RSpec.describe StreakNotificationService do
     )
   end
 
+  it 'does not create notifications for professional accounts' do
+    professional = create(
+      :user,
+      account_type: :professional,
+      professional_type: :nutritionist,
+      country_code: 'BR',
+      professional_credential: 'CRN',
+      professional_registration_number: '123'
+    )
+    create(:weight, user: professional, weight_date: 8.days.ago.to_date)
+
+    notifications = described_class.new(professional, now: Time.current).call
+
+    expect(notifications).to be_empty
+    expect(professional.notifications).to be_empty
+  end
+
   it 'does not duplicate an already generated notification' do
     create(:weight, user: user, weight_date: 8.days.ago.to_date)
 

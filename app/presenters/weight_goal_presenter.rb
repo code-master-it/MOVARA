@@ -31,6 +31,19 @@ class WeightGoalPresenter
     current_diet&.target_weight
   end
 
+  def weight_unit
+    current_diet&.weight_unit
+  end
+
+  # Distance between the latest weight and the target, in the diet's unit.
+  def remaining_weight
+    current_weight = last_weight
+    target = target_weight
+    return if current_weight.nil? || target.nil?
+
+    (current_weight - target).abs.round(1)
+  end
+
   private
 
   attr_reader :user

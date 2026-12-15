@@ -1,0 +1,15 @@
+<div data-nested-form-wrapper class="fit-nested-item">
+  <%= session.hidden_field :id %>
+  <%= session.hidden_field :_destroy, value: '0' %>
+
+  <div class="fit-nested-item__head">
+    <p class="fit-nested-item__title">
+      <%= session.object.title.presence || t('workout_plan.form.new_session') %>
+    </p>
+    <button type="button" class="fit-btn-quiet fit-btn-quiet--danger" data-action="nested-form#remove">
+      <i class="fa fa-trash" aria-hidden="true"></i><span><%= t('workout_plan.form.remove_session') %></span>
+    </button>
+  </div>
+
+  <%= render 'workout_plans/session_inputs', form: session, notes_rows: 2 %>
+</div>

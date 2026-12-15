@@ -1,19 +1,22 @@
 # frozen_string_literal: true
 
 class MealDiariesController < ApplicationController
+  include LogDate
+
   before_action :authenticate_user!
   before_action :set_meal_diary, only: %i[show edit update destroy]
   before_action :authorized!, only: %i[show edit update destroy]
 
   def index
-    meal_diaries = MealDiary.authorized_user(current_user).order(diary_date: :desc, created_at: :desc)
+    meal_diaries = MealDiary.authorized_user(current_user).includes(meals: :meal_foods)
+                            .order(diary_date: :desc, created_at: :desc)
     @pagy, @meal_diaries = pagy(meal_diaries, limit: 20)
   end
 
   def show; end
 
   def new
-    @meal_diary = MealDiary.new
+    @meal_diary = MealDiary.new(diary_date: requested_log_date)
     meal = @meal_diary.meals.build
     meal.meal_foods.build
   end
@@ -28,7 +31,7 @@ class MealDiariesController < ApplicationController
     if @meal_diary.save
       redirect_to meal_diaries_path, notice: t('meal_diary.created')
     else
-      render :new
+      render :new, status: :unprocessable_content
     end
   end
 
@@ -36,7 +39,7 @@ class MealDiariesController < ApplicationController
     if @meal_diary.update(meal_diary_params)
       redirect_to meal_diaries_path, notice: t('meal_diary.updated')
     else
-      render :edit
+      render :edit, status: :unprocessable_content
     end
   end
 

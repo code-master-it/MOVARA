@@ -44,7 +44,8 @@ RSpec.describe StravaActivitySyncService do
                                                                            'start_date_local' => '2026-11-20T08:30:00Z',
                                                                            'moving_time' => 2543,
                                                                            'distance' => 5000,
-                                                                           'calories' => 420
+                                                                           'calories' => 420,
+                                                                           'average_heartrate' => 148
                                                                          }
                                                                        ])
 
@@ -58,6 +59,7 @@ RSpec.describe StravaActivitySyncService do
       expect(workout.distance_unit).to eq(MeasurementUnits::DISTANCES::KM)
       expect(workout.details.avg_pace).to eq(%(8'29"))
       expect(workout.calories).to eq(420)
+      expect(workout.average_heart_rate).to eq(148)
     end
 
     it 'maps walking, swimming and unknown activities' do

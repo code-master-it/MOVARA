@@ -1,7 +1,8 @@
 <%= render 'dashboard/menu' %>
 
 <turbo-frame id="main">
-  <h1 class="mb-4 text-2xl font-bold tracking-tight fit-text-primary"><%= t('meal_diary.edit') %></h1>
-
-  <%= render 'form', meal_diary: @meal_diary %>
+  <div class="fit-form-page">
+    <%= page_header t('meal_diary.edit'), back: [t('meal_diary.title'), meal_diaries_path] %>
+    <%= render 'form', meal_diary: @meal_diary %>
+  </div>
 </turbo-frame>

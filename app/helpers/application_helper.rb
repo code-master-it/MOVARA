@@ -31,6 +31,20 @@ module ApplicationHelper
     sanitize_chat_markdown(html.join)
   end
 
+  NAV_SECTIONS = {
+    dashboard: %w[dashboard],
+    weights: %w[weights],
+    diets: %w[diets meals fatsecret_foods],
+    meal_diaries: %w[meal_diaries],
+    workouts: %w[workouts strava],
+    workout_plans: %w[workout_plans workout_plan_sessions],
+    training_zones: %w[training_zones]
+  }.freeze
+
+  def nav_section_current?(section)
+    NAV_SECTIONS.fetch(section).include?(controller_name)
+  end
+
   def weight_trend_direction(trend, initial_weight, target_weight)
     return 'neutral' if trend.nil? || trend.zero? || initial_weight.nil? || target_weight.nil?
 
@@ -44,8 +58,8 @@ module ApplicationHelper
 
   def weight_trend_color(trend, initial_weight, target_weight)
     {
-      'positive' => 'text-emerald-600',
-      'negative' => 'text-amber-600',
+      'positive' => 'fit-trend-positive',
+      'negative' => 'fit-trend-negative',
       'neutral' => 'fit-text-secondary'
     }.fetch(weight_trend_direction(trend, initial_weight, target_weight))
   end

@@ -1,40 +1,38 @@
-<%= form_with(model: meal, local: true) do |form| %>
-  <% if meal.errors.any? %>
-    <div id="error_explanation" class="mb-4 rounded-xl border border-rose-200 bg-rose-100 p-4 text-rose-800">
-      <h2 class="font-semibold"><%= pluralize(meal.errors.count, t('error.single')) %> <%= t('error.saved') %></h2>
-      <ul class="mt-2 list-disc pl-5 text-sm">
-        <% meal.errors.full_messages.each do |message| %>
-          <li><%= message %></li>
-        <% end %>
-      </ul>
-    </div>
-  <% end %>
-
-  <section class="tw-card">
-    <div class="grid gap-4 md:grid-cols-2">
-      <div>
-        <%= form.label :schedule, class: "tw-label" %>
-        <%= form.time_field :schedule, class: "tw-input" %>
-      </div>
-
-      <div>
-        <%= form.label :meal_type, class: "tw-label" %>
-        <%= form.text_field :meal_type, class: "tw-input" %>
-      </div>
-
-      <div class="md:col-span-2">
-        <%= form.label :description, class: "tw-label" %>
-        <%= form.text_area :description, rows: 3, class: "tw-input" %>
-      </div>
-
-      <div>
-        <%= form.label :diet_id, class: "tw-label" %>
-        <%= form.text_field :diet_id, class: "tw-input" %>
-      </div>
+<%= form_with(model: meal, class: 'fit-form') do |form| %>
+  <section class="fit-form-section">
+    <div class="fit-form-section__head">
+      <h2 class="fit-form-section__title"><%= t('meal.singular') %></h2>
     </div>
 
-    <div class="mt-5">
-      <%= form.submit class: 'tw-btn-primary' %>
+    <div class="fit-form-section__body">
+      <%= render 'shared/form_errors', record: meal %>
+
+      <div class="fit-form-grid">
+        <div>
+          <%= form.label :meal_type, t('meal.type'), class: 'tw-label' %>
+          <%= form.select :meal_type, Meal.meal_type.options, { include_blank: true }, class: 'tw-input' %>
+        </div>
+
+        <div>
+          <%= form.label :schedule, t('meal.schedule'), class: 'tw-label' %>
+          <%= form.time_field :schedule, class: 'tw-input' %>
+        </div>
+
+        <div>
+          <%= form.label :diet_id, class: 'tw-label' %>
+          <%= form.text_field :diet_id, class: 'tw-input' %>
+        </div>
+
+        <div class="fit-field--full">
+          <%= form.label :description, t('meal.description'), class: 'tw-label' %>
+          <%= form.text_area :description, rows: 3, class: 'tw-input', placeholder: t('meal.description_placeholder') %>
+        </div>
+      </div>
     </div>
   </section>
+
+  <div class="fit-form-actions">
+    <%= link_to t('cancel'), meals_path, class: 'fit-btn-quiet' %>
+    <%= form.submit class: 'tw-btn-primary' %>
+  </div>
 <% end %>

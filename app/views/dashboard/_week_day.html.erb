@@ -1,0 +1,49 @@
+<%# What can be logged for one day of the dashboard week; shown when the day is picked. %>
+<%# locals: (day:) %>
+<% date = day.date.iso8601 %>
+<% diary = day.meal_diary %>
+<% workouts = day.workouts %>
+<div class="fit-week-panel" id="week-day-<%= date %>" data-week-day-target="panel" data-date="<%= date %>" hidden>
+  <p class="fit-week-panel__date"><%= l(day.date, format: :weekday) %></p>
+
+  <div class="fit-week-panel__actions">
+    <% meal_path = diary ? edit_meal_diary_path(diary) : new_meal_diary_path(date: date) %>
+    <%= link_to meal_path, class: "fit-week-action#{' is-done' if diary}" do %>
+      <span class="fit-week-action__icon" aria-hidden="true"><i class="fa fa-utensils"></i></span>
+      <span class="fit-week-action__text">
+        <span class="fit-week-action__label"><%= t(diary ? 'dashboard.week.edit_meals' : 'dashboard.quick_log.meal') %></span>
+        <span class="fit-week-action__detail">
+          <% if diary %>
+            <%= t('dashboard.today.meals_count', count: diary.meals.size) %> · <%= t('dashboard.today.kcal', value: number_with_delimiter(diary.total_calories)) %>
+          <% else %>
+            <%= t('dashboard.today.not_logged') %>
+          <% end %>
+        </span>
+      </span>
+    <% end %>
+
+    <%= link_to new_weight_path(date: date), class: "fit-week-action#{' is-done' if day.weight}" do %>
+      <span class="fit-week-action__icon" aria-hidden="true"><i class="fa fa-scale-balanced"></i></span>
+      <span class="fit-week-action__text">
+        <span class="fit-week-action__label"><%= t('dashboard.quick_log.weight') %></span>
+        <span class="fit-week-action__detail">
+          <%= day.weight ? weight_in_preferred_unit(day.weight.value, day.weight.weight_unit) : t('dashboard.today.not_logged') %>
+        </span>
+      </span>
+    <% end %>
+
+    <%= link_to new_workout_path(date: date), class: "fit-week-action#{' is-done' if workouts.any?}" do %>
+      <span class="fit-week-action__icon" aria-hidden="true"><i class="fa fa-person-running"></i></span>
+      <span class="fit-week-action__text">
+        <span class="fit-week-action__label"><%= t('dashboard.quick_log.workout') %></span>
+        <span class="fit-week-action__detail">
+          <% if workouts.any? %>
+            <%= workouts.first(2).map { |workout| "#{t("workout.types.#{workout.workout_type}")} #{workout_duration(workout.duration)}" }.join(', ') %>
+          <% else %>
+            <%= t('dashboard.today.not_logged') %>
+          <% end %>
+        </span>
+      </span>
+    <% end %>
+  </div>
+</div>

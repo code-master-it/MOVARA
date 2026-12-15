@@ -23,6 +23,13 @@ class Meal < ApplicationRecord
     supper: 5
   }
 
+  # Calories live on the foods; older meals kept a single total on the meal.
+  def total_calories
+    return calories.to_f if meal_foods.empty?
+
+    meal_foods.sum { |food| food.calories.to_f }
+  end
+
   private
 
   def diet_or_meal_diary_presence

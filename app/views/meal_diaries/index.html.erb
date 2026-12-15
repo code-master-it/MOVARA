@@ -1,44 +1,55 @@
 <%= render 'dashboard/menu' %>
 
-<section class="tw-card fit-list-card">
-  <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
-    <h1 class="text-2xl font-bold tracking-tight fit-text-primary"><%= t('meal_diary.title') %></h1>
-    <%= link_to t('meal_diary.new'), new_meal_diary_path, class: 'tw-btn-primary' %>
-  </div>
+<%= page_header t('meal_diary.title'), subtitle: (t('meal_diary.list.count', count: @pagy.count) if @pagy.count.positive?) do %>
+  <%= link_to new_meal_diary_path, class: 'tw-btn-primary' do %>
+    <i class="fa fa-plus mr-2" aria-hidden="true"></i><%= t('meal_diary.new') %>
+  <% end %>
+<% end %>
 
-  <div class="fit-list-table-shell">
-    <div class="overflow-x-auto rounded-xl border fit-border-subtle">
-      <table class="min-w-full text-sm">
-        <thead class="fit-surface-muted">
+<% if @meal_diaries.any? %>
+  <div class="fit-table-shell">
+    <table class="fit-table fit-table--stack">
+      <thead>
+        <tr>
+          <th scope="col"><%= t('meal_diary.diary_date') %></th>
+          <th scope="col" class="is-num"><%= t('meal.title') %></th>
+          <th scope="col" class="is-num"><%= t('meal_diary.list.calories') %></th>
+          <th scope="col" class="is-actions"><span class="sr-only"><%= t('actions') %></span></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @meal_diaries.each do |meal_diary| %>
+          <% date_label = l(meal_diary.diary_date, format: :weekday) %>
           <tr>
-            <th class="px-4 py-3 text-left font-semibold fit-text-primary"><%= t('meal_diary.diary_date') %></th>
-            <th class="px-4 py-3 text-left font-semibold fit-text-primary"><%= t('meal.title') %></th>
-            <th class="px-4 py-3 text-right font-semibold fit-text-primary"><%= t('actions') %></th>
-          </tr>
-        </thead>
-
-        <tbody class="fit-surface-card fit-divide-subtle">
-          <% @meal_diaries.each do |meal_diary| %>
-            <tr class="fit-hover-surface-muted">
-              <td class="px-4 py-3"><%= meal_diary.diary_date.strftime('%m/%d/%Y') %></td>
-              <td class="px-4 py-3"><%= meal_diary.meals.count %></td>
-              <td class="px-4 py-3 text-right">
-                <%= link_to meal_diary_path(meal_diary), class: 'fit-icon-btn fit-icon-btn-show', title: t('show'), aria: { label: t('show') } do %>
-                  <i class="fa fa-eye" aria-hidden="true"></i>
+            <td class="is-lead">
+              <%= link_to date_label, meal_diary_path(meal_diary), class: 'fit-row-link fit-cell-primary' %>
+              <% if meal_diary.notes.present? %>
+                <span class="fit-cell-sub"><%= truncate(meal_diary.notes, length: 60) %></span>
+              <% end %>
+            </td>
+            <td class="is-num" data-label="<%= t('meal.title') %>">
+              <span class="fit-cell-primary"><%= meal_diary.meals.size %></span>
+            </td>
+            <td class="is-num" data-label="<%= t('meal_diary.list.calories') %>">
+              <span class="fit-cell-primary"><%= t('meal_diary.list.kcal', value: number_with_delimiter(meal_diary.total_calories)) %></span>
+            </td>
+            <td class="is-actions">
+              <div class="fit-row-actions">
+                <%= link_to edit_meal_diary_path(meal_diary), class: 'fit-row-action', title: t('edit'), aria: { label: t('meal_diary.list.edit_label', date: date_label) } do %>
+                  <i class="fa fa-pencil" aria-hidden="true"></i>
                 <% end %>
-                <%= link_to edit_meal_diary_path(meal_diary), class: 'fit-icon-btn fit-icon-btn-edit', title: t('edit'), aria: { label: t('edit') } do %>
-                  <i class="fa fa-pencil text-lg"></i>
-                <% end %>
-                <%= link_to meal_diary_path(meal_diary), data: { turbo_method: :delete, turbo_confirm: t('sure') }, class: 'fit-icon-btn fit-icon-btn-delete', title: t('remove'), aria: { label: t('remove') } do %>
+                <%= link_to meal_diary_path(meal_diary), data: { turbo_method: :delete, turbo_confirm: t('meal_diary.list.delete_confirm') }, class: 'fit-row-action fit-row-action--danger', title: t('remove'), aria: { label: t('meal_diary.list.delete_label', date: date_label) } do %>
                   <i class="fa fa-trash" aria-hidden="true"></i>
                 <% end %>
-              </td>
-            </tr>
-          <% end %>
-        </tbody>
-      </table>
-    </div>
+              </div>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
   </div>
-
-  <%= render "shared/pagination", pagy: @pagy %>
-</section>
+  <div class="fit-list-meta"><%= render "shared/pagination", pagy: @pagy %></div>
+<% else %>
+  <%= render 'shared/empty_state', icon: 'fa fa-utensils', title: t('meal_diary.list.empty_title'),
+             body: t('meal_diary.list.empty_body'), action_label: t('meal_diary.new'), action_path: new_meal_diary_path %>
+<% end %>

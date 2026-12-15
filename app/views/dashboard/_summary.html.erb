@@ -1,0 +1,230 @@
+<section class="fit-summary" aria-labelledby="dashboard-summary-title">
+  <h2 id="dashboard-summary-title" class="sr-only"><%= t('dashboard.summary_title') %></h2>
+
+  <article class="tw-card fit-summary-card fit-summary-card--hero" aria-labelledby="summary-body-title">
+    <header class="fit-summary-head">
+      <span class="fit-summary-icon" style="--icon-color: var(--stat-icon-weight);">
+        <i class="fa fa-scale-balanced" aria-hidden="true"></i>
+      </span>
+      <h3 id="summary-body-title"><%= t('dashboard.body') %></h3>
+      <%= link_to weights_path, class: "fit-summary-link" do %>
+        <span><%= t('dashboard.all_entries') %></span>
+        <i class="fa fa-chevron-right" aria-hidden="true"></i>
+      <% end %>
+    </header>
+
+    <% current_weight = @recent_weight && weight_in_preferred_unit(@recent_weight.value, @recent_weight.weight_unit) %>
+    <% if current_weight %>
+      <div>
+        <p class="fit-stat-label"><%= t('dashboard.current_weight') %></p>
+        <p class="fit-body-value"><%= current_weight %></p>
+        <% if @weight_trend_30_days.present? %>
+          <p class="fit-stat-context <%= weight_trend_color(@weight_trend_30_days, @weight_goal.initial_weight, @weight_goal.target_weight) %>">
+            <% if @weight_trend_30_days.negative? %>
+              <i class="fa fa-arrow-down" aria-hidden="true"></i>
+              <%= t('dashboard.weight_decreased', weight: @weight_trend_30_days.abs, unit: current_user.weight_unit) %>
+            <% elsif @weight_trend_30_days.zero? %>
+              <i class="fa fa-minus" aria-hidden="true"></i>
+              <%= t('dashboard.weight_unchanged') %>
+            <% else %>
+              <i class="fa fa-arrow-up" aria-hidden="true"></i>
+              <%= t('dashboard.weight_increased', weight: @weight_trend_30_days, unit: current_user.weight_unit) %>
+            <% end %>
+            · <%= t('dashboard.last_n_days', days: 30) %>
+          </p>
+        <% else %>
+          <p class="fit-stat-context"><%= t('dashboard.no_30_day_trend') %></p>
+        <% end %>
+      </div>
+    <% else %>
+      <%= link_to new_weight_path, class: "fit-summary-row" do %>
+        <div>
+          <p class="fit-stat-label"><%= t('dashboard.current_weight') %></p>
+          <p class="fit-stat-absent"><%= t('dashboard.no_weight') %></p>
+          <p class="fit-stat-context"><%= t('dashboard.no_weight_hint') %></p>
+        </div>
+        <i class="fa fa-chevron-right fit-summary-chevron" aria-hidden="true"></i>
+      <% end %>
+    <% end %>
+
+    <div class="fit-body-block">
+      <div class="fit-body-block-head">
+        <p class="fit-stat-label"><%= t('dashboard.target') %></p>
+        <% if @weight_goal.target_weight.present? && @weight_goal.achieved? %>
+          <p class="fit-goal-status fit-goal-status--done">
+            <i class="fa fa-trophy" aria-hidden="true"></i>
+            <%= t('dashboard.target_reached') %>
+          </p>
+        <% elsif @weight_goal.remaining_weight.present? %>
+          <p class="fit-goal-status"><%= t('dashboard.to_go', weight: weight_in_preferred_unit(@weight_goal.remaining_weight, @weight_goal.weight_unit)) %></p>
+        <% end %>
+      </div>
+      <% if @weight_goal.target_weight.present? %>
+        <% if current_weight %>
+          <div class="fit-journey"
+               role="progressbar"
+               aria-label="<%= t('dashboard.goal_progress_label') %>"
+               aria-valuemin="0"
+               aria-valuemax="100"
+               aria-valuenow="<%= @weight_goal.progress_percent %>">
+            <span class="fit-journey-fill" style="width: <%= @weight_goal.progress_percent %>%;"></span>
+            <span class="fit-journey-ticks" aria-hidden="true"></span>
+            <span class="fit-journey-marker" style="--pos: <%= @weight_goal.progress_percent %>;">
+              <span class="fit-journey-label"><%= current_weight %></span>
+            </span>
+          </div>
+        <% end %>
+        <div class="fit-goal-scale">
+          <span><%= t('dashboard.start', weight: weight_in_preferred_unit(@weight_goal.initial_weight, @weight_goal.weight_unit)) %></span>
+          <span><%= t('dashboard.target_value', weight: weight_in_preferred_unit(@weight_goal.target_weight, @weight_goal.weight_unit)) %></span>
+        </div>
+      <% else %>
+        <p class="fit-stat-absent"><%= t('dashboard.no_target') %></p>
+        <p class="fit-stat-context"><%= t('dashboard.no_target_hint') %></p>
+      <% end %>
+    </div>
+
+    <div class="fit-body-block">
+      <div class="fit-body-block-head">
+        <p class="fit-stat-label"><%= t('bmi') %></p>
+        <% if @bmi.call.positive? %>
+          <p class="fit-bmi-value">
+            <strong><%= number_with_precision(@bmi.call, precision: 1) %></strong>
+            <span>· <%= t("dashboard.bmi_categories.#{@bmi.category}") %></span>
+          </p>
+        <% elsif @bmi.missing_height? %>
+          <%= link_to t('dashboard.bmi_add_height'), edit_user_registration_path, class: "fit-inline-link" %>
+        <% else %>
+          <%= link_to t('dashboard.bmi_add_weight'), new_weight_path, class: "fit-inline-link" %>
+        <% end %>
+      </div>
+      <% if @bmi.call.positive? %>
+        <div class="fit-bmi-scale"
+             role="img"
+             aria-label="<%= t('dashboard.bmi_scale_label', value: number_with_precision(@bmi.call, precision: 1), category: t("dashboard.bmi_categories.#{@bmi.category}")) %>">
+          <span class="fit-bmi-band fit-bmi-band--underweight"></span>
+          <span class="fit-bmi-band fit-bmi-band--healthy"></span>
+          <span class="fit-bmi-band fit-bmi-band--overweight"></span>
+          <span class="fit-bmi-band fit-bmi-band--obesity"></span>
+          <span class="fit-bmi-marker" style="--pos: <%= bmi_scale_position(@bmi.call) %>;"></span>
+        </div>
+        <div class="fit-bmi-thresholds" aria-hidden="true">
+          <span>18.5</span>
+          <span>25</span>
+          <span>30</span>
+        </div>
+      <% end %>
+    </div>
+  </article>
+
+  <article class="tw-card fit-summary-card" aria-labelledby="summary-nutrition-title">
+    <header class="fit-summary-head">
+      <span class="fit-summary-icon" style="--icon-color: var(--stat-icon-diet);">
+        <i class="fa fa-utensils" aria-hidden="true"></i>
+      </span>
+      <h3 id="summary-nutrition-title"><%= t('diet.nutrition') %></h3>
+    </header>
+
+    <div class="fit-summary-rows">
+      <%= link_to diets_path, class: "fit-summary-row" do %>
+        <div>
+          <p class="fit-stat-label"><%= t('dashboard.diet_adherence') %></p>
+          <% case @nutrition_adherence.state %>
+          <% when :not_set %>
+            <p class="fit-stat-absent"><%= t('dashboard.no_diet') %></p>
+            <p class="fit-stat-context"><%= t('dashboard.no_diet_hint') %></p>
+          <% when :no_plan %>
+            <p class="fit-stat-absent"><%= t('dashboard.no_meals_planned') %></p>
+          <% when :no_records %>
+            <p class="fit-stat-absent"><%= t('dashboard.no_diary_entries', days: DietAdherencePresenter::RECENT_DAYS) %></p>
+            <p class="fit-stat-context"><%= t('dashboard.log_meal_hint') %></p>
+          <% else %>
+            <p class="fit-stat-value"><%= @nutrition_adherence.adherence_percent %>%</p>
+            <p class="fit-stat-context"><%= t('dashboard.last_n_days', days: DietAdherencePresenter::RECENT_DAYS) %></p>
+          <% end %>
+        </div>
+        <i class="fa fa-chevron-right fit-summary-chevron" aria-hidden="true"></i>
+      <% end %>
+
+      <%= link_to meal_diaries_path, class: "fit-summary-row" do %>
+        <div>
+          <p class="fit-stat-label"><%= t('meal_diary.title') %></p>
+          <% if @meal_diary_streak.streak_weeks.positive? %>
+            <p class="fit-stat-value"><%= t('dashboard.streak_weeks', count: @meal_diary_streak.streak_weeks) %></p>
+          <% else %>
+            <p class="fit-stat-absent"><%= t('dashboard.no_streak') %></p>
+          <% end %>
+          <p class="fit-stat-context"><%= t('dashboard.total_weeks', count: @meal_diary_streak.total_weeks) %></p>
+        </div>
+        <i class="fa fa-chevron-right fit-summary-chevron" aria-hidden="true"></i>
+      <% end %>
+    </div>
+  </article>
+
+  <article class="tw-card fit-summary-card" aria-labelledby="summary-training-title">
+    <header class="fit-summary-head">
+      <span class="fit-summary-icon" style="--icon-color: var(--stat-icon-workout);">
+        <i class="fa fa-bolt" aria-hidden="true"></i>
+      </span>
+      <h3 id="summary-training-title"><%= t('workout.training') %></h3>
+    </header>
+
+    <div class="fit-summary-rows">
+      <%= link_to workouts_path, class: "fit-summary-row" do %>
+        <div>
+          <p class="fit-stat-label"><%= t('workout.title') %></p>
+          <% if @monthly_training_minutes.positive? %>
+            <p class="fit-stat-value"><%= training_duration_hours(@monthly_training_minutes) %></p>
+            <p class="fit-stat-context"><%= t('workout.this_month') %></p>
+          <% else %>
+            <p class="fit-stat-absent"><%= t('dashboard.no_workouts_month') %></p>
+            <p class="fit-stat-context"><%= t('dashboard.log_workout_hint') %></p>
+          <% end %>
+        </div>
+        <i class="fa fa-chevron-right fit-summary-chevron" aria-hidden="true"></i>
+      <% end %>
+
+      <%= link_to workout_plans_path, class: "fit-summary-row" do %>
+        <div>
+          <p class="fit-stat-label"><%= t('workout_plan.title') %></p>
+          <% if @workout_plan_count.positive? %>
+            <p class="fit-stat-value"><%= @workout_plan_count %></p>
+            <p class="fit-stat-context">
+              <% if @current_workout_plan %>
+                <%= t('dashboard.workout_plan_dates', start: l(@current_workout_plan.start_date, format: :short), end: l(@current_workout_plan.end_date, format: :short)) %>
+              <% else %>
+                <%= t('workout_plan.no_current') %>
+              <% end %>
+            </p>
+          <% else %>
+            <p class="fit-stat-absent"><%= t('workout_plan.none') %></p>
+            <p class="fit-stat-context"><%= t('dashboard.no_plan_hint') %></p>
+          <% end %>
+        </div>
+        <i class="fa fa-chevron-right fit-summary-chevron" aria-hidden="true"></i>
+      <% end %>
+
+      <%= link_to training_zones_path, class: "fit-summary-row" do %>
+        <div>
+          <p class="fit-stat-label"><%= t('training_zones.title') %></p>
+          <p class="fit-stat-context"><%= t('dashboard.training_zones_hint') %></p>
+        </div>
+        <i class="fa fa-chevron-right fit-summary-chevron" aria-hidden="true"></i>
+      <% end %>
+
+      <% unless @workout_adherence.state == :not_set %>
+        <div class="fit-summary-row">
+          <div>
+            <p class="fit-stat-label"><%= t('workout_plan.adherence') %></p>
+            <% if @workout_adherence.state == :tracked %>
+              <p class="fit-stat-value"><%= @workout_adherence.adherence_percent %>%</p>
+              <p class="fit-stat-context"><%= t('workout_plan.goal_adherence') %></p>
+            <% else %>
+              <p class="fit-stat-absent"><%= t('workout_plan.no_sessions') %></p>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  </article>
+</section>

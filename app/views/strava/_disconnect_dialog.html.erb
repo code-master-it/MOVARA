@@ -1,7 +1,7 @@
 <% imported_workouts = current_user.workouts.from_strava.count %>
 <div data-controller="dialog" data-action="turbo:before-cache@document->dialog#close">
-  <button type="button" class="tw-btn-danger" data-action="dialog#open">
-    <i class="fa fa-link-slash mr-2" aria-hidden="true"></i><%= t('strava.disconnect_dialog.open') %>
+  <button type="button" class="fit-btn-quiet fit-btn-quiet--danger" data-action="dialog#open">
+    <i class="fa fa-link-slash" aria-hidden="true"></i><%= t('strava.disconnect') %>
   </button>
 
   <dialog class="fit-dialog"

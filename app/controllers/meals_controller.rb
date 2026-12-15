@@ -36,7 +36,7 @@ class MealsController < ApplicationController
         format.html { redirect_to @meal, notice: t('meal.created') }
         format.json { render json: @meal, status: :created, location: @meal }
       else
-        format.html { render :new }
+        format.html { render :new, status: :unprocessable_content }
         format.json { render json: @meal.errors, status: :unprocessable_content }
       end
     end
@@ -49,7 +49,7 @@ class MealsController < ApplicationController
         format.html { redirect_to @meal, notice: t('meal.updated') }
         format.json { render json: @meal, status: :ok, location: @meal }
       else
-        format.html { render :edit }
+        format.html { render :edit, status: :unprocessable_content }
         format.json { render json: @meal.errors, status: :unprocessable_content }
       end
     end

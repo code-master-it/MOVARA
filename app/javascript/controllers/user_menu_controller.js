@@ -1,30 +1,37 @@
 import { Controller } from "@hotwired/stimulus"
 
-const THEME_STORAGE_KEY = "movara_theme"
-const AVAILABLE_THEMES = ["light", "dark"]
-
+// Opens and closes the account menu: the trigger toggles it; Escape, a click
+// outside or tabbing away closes it. The theme choice inside has its own
+// controller (theme-choice).
 export default class extends Controller {
-  static targets = ["trigger", "dropdown", "themeButton", "chevron"]
+  static targets = ["trigger", "dropdown", "chevron"]
 
   connect() {
-    // Close menu when clicking outside
-    document.addEventListener("click", this.handleOutsideClick.bind(this))
-    // Update theme button on connect
-    this.updateThemeButton()
+    this.handleOutsideClick = this.handleOutsideClick.bind(this)
+    this.handleKeydown = this.handleKeydown.bind(this)
+    this.handleFocusOut = this.handleFocusOut.bind(this)
+
+    document.addEventListener("click", this.handleOutsideClick)
+    document.addEventListener("keydown", this.handleKeydown)
+    this.element.addEventListener("focusout", this.handleFocusOut)
   }
 
   disconnect() {
-    document.removeEventListener("click", this.handleOutsideClick.bind(this))
+    document.removeEventListener("click", this.handleOutsideClick)
+    document.removeEventListener("keydown", this.handleKeydown)
+    this.element.removeEventListener("focusout", this.handleFocusOut)
+  }
+
+  isOpen() {
+    return !this.dropdownTarget.classList.contains("hidden")
   }
 
   toggleMenu(event) {
     event.stopPropagation()
-    const isHidden = this.dropdownTarget.classList.contains("hidden")
-
-    if (isHidden) {
-      this.openMenu()
-    } else {
+    if (this.isOpen()) {
       this.closeMenu()
+    } else {
+      this.openMenu()
     }
   }
 
@@ -35,52 +42,35 @@ export default class extends Controller {
     if (this.hasChevronTarget) {
       this.chevronTarget.classList.add("rotate-180")
     }
+    this.dropdownTarget.querySelector("a[href], button:not([disabled])")?.focus()
   }
 
-  closeMenu() {
+  closeMenu({ restoreFocus = false } = {}) {
     this.dropdownTarget.classList.add("hidden")
     this.triggerTarget.setAttribute("aria-expanded", "false")
     // Rotate chevron back down
     if (this.hasChevronTarget) {
       this.chevronTarget.classList.remove("rotate-180")
     }
+    if (restoreFocus) this.triggerTarget.focus()
   }
 
   handleOutsideClick(event) {
-    // Check if click is outside the container
-    if (!this.element.contains(event.target)) {
+    if (this.isOpen() && !this.element.contains(event.target)) {
       this.closeMenu()
     }
   }
 
-  toggleTheme(event) {
-    event.preventDefault()
-    event.stopPropagation()
-
-    const currentTheme = this.getCurrentTheme()
-    const nextTheme = currentTheme === "dark" ? "light" : "dark"
-    this.applyTheme(nextTheme)
-    this.updateThemeButton()
+  handleKeydown(event) {
+    if (event.key === "Escape" && this.isOpen()) {
+      event.preventDefault()
+      this.closeMenu({ restoreFocus: true })
+    }
   }
 
-  getCurrentTheme() {
-    const saved = localStorage.getItem(THEME_STORAGE_KEY)
-    return AVAILABLE_THEMES.includes(saved) ? saved : "light"
-  }
-
-  applyTheme(theme) {
-    const resolvedTheme = AVAILABLE_THEMES.includes(theme) ? theme : "light"
-    document.documentElement.dataset.theme = resolvedTheme
-    document.documentElement.classList.toggle("dark", resolvedTheme === "dark")
-    localStorage.setItem(THEME_STORAGE_KEY, resolvedTheme)
-    
-    // Trigger a repaint to ensure smooth transitions
-    void document.documentElement.offsetHeight
-  }
-
-  updateThemeButton() {
-    const currentTheme = this.getCurrentTheme()
-    const isPressed = currentTheme === "dark"
-    this.themeButtonTarget.setAttribute("aria-pressed", isPressed ? "true" : "false")
+  handleFocusOut(event) {
+    if (this.isOpen() && event.relatedTarget && !this.element.contains(event.relatedTarget)) {
+      this.closeMenu()
+    }
   }
 }

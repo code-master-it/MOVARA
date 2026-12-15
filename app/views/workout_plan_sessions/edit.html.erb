@@ -1,0 +1,25 @@
+<%= render "dashboard/menu" %>
+
+<div class="fit-form-page">
+  <%= page_header t('workout_plan.form.edit_session'), subtitle: @session.title.presence,
+                  back: [t('workout_plan.form.back_to_session'), workout_plan_session_path(@session.workout_plan, @session)] %>
+
+  <%= form_with(model: [@session.workout_plan, @session], class: 'fit-form') do |form| %>
+    <section class="fit-form-section">
+      <div class="fit-form-section__head">
+        <h2 class="fit-form-section__title"><%= t('workout_plan.form.session_section') %></h2>
+        <p class="fit-form-section__hint"><%= t('workout_plan.form.session_hint') %></p>
+      </div>
+
+      <div class="fit-form-section__body">
+        <%= render 'shared/form_errors', record: @session %>
+        <%= render 'workout_plans/session_inputs', form: form, notes_rows: 4 %>
+      </div>
+    </section>
+
+    <div class="fit-form-actions">
+      <%= link_to t('cancel'), workout_plan_session_path(@session.workout_plan, @session), class: 'fit-btn-quiet' %>
+      <%= form.submit t('workout.save'), class: 'tw-btn-primary' %>
+    </div>
+  <% end %>
+</div>

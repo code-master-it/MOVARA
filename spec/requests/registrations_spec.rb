@@ -52,6 +52,19 @@ RSpec.describe 'User Registrations & Updates', type: :request do
 
       expect(response.body).to include(%(value="#{ERB::Util.html_escape(%(5'9"))}"))
     end
+
+    it 'groups the settings and keeps account deletion apart' do
+      sign_in create(:user)
+
+      get edit_user_registration_path
+
+      page = response.parsed_body
+      expect(page.css('.fit-form-section__title').map(&:text)).to eq(
+        [I18n.t('account.sections.personal'), I18n.t('account.sections.units'),
+         I18n.t('account.sections.password'), I18n.t('account.sections.confirm')]
+      )
+      expect(page.at_css('.fit-danger-zone button').text).to eq(I18n.t('account.delete.action'))
+    end
   end
 
   describe 'PUT /users' do

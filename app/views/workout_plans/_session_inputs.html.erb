@@ -1,0 +1,45 @@
+<%# locals: (form:, notes_rows: 3) %>
+<div class="fit-form-grid" data-controller="unit-label">
+  <div>
+    <%= form.label :workout_type, t('workout.type'), class: 'tw-label' %>
+    <%= form.select :workout_type,
+          WorkoutPlanSession.workout_types.keys.map { |type| [t("workout.types.#{type}"), type] },
+          { include_blank: false },
+          class: 'tw-input' %>
+  </div>
+
+  <div>
+    <%= form.label :session_date, t('workout.date'), class: 'tw-label' %>
+    <%= form.date_field :session_date, class: 'tw-input' %>
+  </div>
+
+  <div>
+    <%= form.label :title, t('workout_plan.session_title'), class: 'tw-label' %>
+    <%= form.text_field :title, class: 'tw-input', placeholder: t('workout_plan.form.title_placeholder') %>
+  </div>
+
+  <div>
+    <%= form.label :duration, t('workout.form.fields.duration'), class: 'tw-label' %>
+    <div class="fit-affix">
+      <%= form.number_field :duration, min: 1, step: 1, inputmode: 'numeric', placeholder: '0' %>
+      <span class="fit-affix__unit"><%= t('workout.form.units.minutes') %></span>
+    </div>
+  </div>
+
+  <div>
+    <div class="fit-label-row">
+      <%= form.label :distance, t('workout_plan.form.distance'), class: 'tw-label' %>
+      <%= render 'shared/unit_toggle', form: form, attribute: :distance_unit, units: MeasurementUnits::DISTANCES::ALL,
+                                       legend: t('workout.form.distance_unit'), key: 'distance' %>
+    </div>
+    <div class="fit-affix">
+      <%= form.number_field :distance, min: 0, step: :any, inputmode: 'decimal', placeholder: '0' %>
+      <%= tag.span form.object.distance_unit, class: 'fit-affix__unit', data: unit_suffix_data('distance') %>
+    </div>
+  </div>
+
+  <div class="fit-field--full">
+    <%= form.label :notes, t('workout_plan.session_notes'), class: 'tw-label' %>
+    <%= form.text_area :notes, rows: notes_rows, class: 'tw-input', placeholder: t('workout_plan.form.notes_placeholder') %>
+  </div>
+</div>

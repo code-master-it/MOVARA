@@ -1,55 +1,94 @@
 <%= render "dashboard/menu" %>
 
-<section class="mx-auto max-w-xl rounded-2xl border fit-border-subtle fit-surface-card p-6 shadow-sm">
-  <h1 class="mb-4 text-2xl font-bold tracking-tight fit-text-primary">Edit <%= resource_name.to_s.humanize %></h1>
+<div class="fit-form-page">
+  <%= page_header t('account.title'), subtitle: t('account.subtitle') %>
 
-  <%= form_for(resource, as: resource_name, url: registration_path(resource_name), html: { method: :put, data: { turbo: false } }) do |f| %>
-    <%= render "devise/shared/error_messages", resource: resource %>
+  <%= form_for(resource, as: resource_name, url: registration_path(resource_name), html: { method: :put, class: 'fit-form', data: { turbo: false } }) do |f| %>
+    <section class="fit-form-section">
+      <div class="fit-form-section__head">
+        <h2 class="fit-form-section__title"><%= t('account.sections.personal') %></h2>
+        <p class="fit-form-section__hint"><%= t('account.sections.personal_hint') %></p>
+      </div>
 
-    <div class="mb-3">
-      <%= f.label :name, class: "tw-label" %>
-      <%= f.text_field :name, autocomplete: "name", class: "tw-input" %>
-    </div>
+      <div class="fit-form-section__body">
+        <%= render "devise/shared/error_messages", resource: resource %>
 
-    <%= render 'devise/registrations/unit_preferences', f: f, info_key: 'preferences.edit_info' %>
+        <div class="fit-form-grid">
+          <div>
+            <%= f.label :name, t('account.fields.name'), class: "tw-label" %>
+            <%= f.text_field :name, autocomplete: "name", class: "tw-input" %>
+          </div>
 
-    <div class="mb-3">
-      <%= f.label :email, class: "tw-label" %>
-      <%= f.email_field :email, autofocus: true, autocomplete: "email", class: "tw-input" %>
-    </div>
+          <div class="fit-field--span-2">
+            <%= f.label :email, t('account.fields.email'), class: "tw-label" %>
+            <%= f.email_field :email, autocomplete: "email", class: "tw-input" %>
+            <% if devise_mapping.confirmable? && resource.pending_reconfirmation? %>
+              <p class="fit-field-hint"><%= t('account.pending_email', email: resource.unconfirmed_email) %></p>
+            <% end %>
+          </div>
+        </div>
+      </div>
+    </section>
 
-    <% if devise_mapping.confirmable? && resource.pending_reconfirmation? %>
-      <div class="mb-3 rounded-lg border border-sky-200 bg-sky-50 px-4 py-3 text-sm text-sky-800">Currently waiting confirmation for: <%= resource.unconfirmed_email %></div>
-    <% end %>
+    <section class="fit-form-section">
+      <div class="fit-form-section__head">
+        <h2 class="fit-form-section__title"><%= t('account.sections.units') %></h2>
+        <p class="fit-form-section__hint"><%= t('preferences.edit_info') %></p>
+      </div>
 
-    <div class="mb-3">
-      <%= f.label :password, class: "tw-label" %>
-      <small class="mb-1 block text-xs fit-text-secondary">leave blank if you don't want to change it</small>
-      <%= f.password_field :password, autocomplete: "new-password", class: "tw-input" %>
-      <% if @minimum_password_length %>
-        <small class="mt-1 block text-xs fit-text-secondary"><%= @minimum_password_length %> characters minimum</small>
-      <% end %>
-    </div>
+      <div class="fit-form-section__body">
+        <%= render 'devise/registrations/unit_preferences', f: f %>
+      </div>
+    </section>
 
-    <div class="mb-3">
-      <%= f.label :password_confirmation, class: "tw-label" %>
-      <%= f.password_field :password_confirmation, autocomplete: "new-password", class: "tw-input" %>
-    </div>
+    <section class="fit-form-section">
+      <div class="fit-form-section__head">
+        <h2 class="fit-form-section__title"><%= t('account.sections.password') %></h2>
+        <p class="fit-form-section__hint"><%= t('account.sections.password_hint') %></p>
+      </div>
 
-    <div class="mb-3">
-      <%= f.label :current_password, class: "tw-label" %>
-      <small class="mb-1 block text-xs fit-text-secondary">we need your current password to confirm your changes</small>
-      <%= f.password_field :current_password, autocomplete: "current-password", class: "tw-input" %>
-    </div>
+      <div class="fit-form-section__body fit-form-grid">
+        <div>
+          <%= f.label :password, t('account.fields.new_password'), class: "tw-label" %>
+          <%= f.password_field :password, autocomplete: "new-password", class: "tw-input", aria: { describedby: ('password_hint' if @minimum_password_length) } %>
+          <% if @minimum_password_length %>
+            <p id="password_hint" class="fit-field-hint"><%= t('account.password_length', count: @minimum_password_length) %></p>
+          <% end %>
+        </div>
 
-    <div class="mb-4">
-      <%= f.submit "Update", class: "tw-btn-primary w-full" %>
+        <div>
+          <%= f.label :password_confirmation, t('account.fields.password_confirmation'), class: "tw-label" %>
+          <%= f.password_field :password_confirmation, autocomplete: "new-password", class: "tw-input" %>
+        </div>
+      </div>
+    </section>
+
+    <section class="fit-form-section">
+      <div class="fit-form-section__head">
+        <h2 class="fit-form-section__title"><%= t('account.sections.confirm') %></h2>
+        <p class="fit-form-section__hint"><%= t('account.sections.confirm_hint') %></p>
+      </div>
+
+      <div class="fit-form-section__body fit-form-grid">
+        <div>
+          <%= f.label :current_password, t('account.fields.current_password'), class: "tw-label" %>
+          <%= f.password_field :current_password, autocomplete: "current-password", required: true, class: "tw-input" %>
+        </div>
+      </div>
+    </section>
+
+    <div class="fit-form-actions">
+      <%= link_to t('cancel'), root_path, class: 'fit-btn-quiet' %>
+      <%= f.submit t('account.save'), class: "tw-btn-primary" %>
     </div>
   <% end %>
 
-  <div class="mb-4">
-    <%= button_to "Cancel my account", registration_path(resource_name), data: { turbo_confirm: "Are you sure?" }, method: :delete, class: "tw-btn-danger w-full" %>
-  </div>
-
-  <%= link_to t('back'), root_path, class: "tw-btn-soft w-full" %>
-</section>
+  <section class="fit-danger-zone" aria-labelledby="delete_account_title">
+    <div>
+      <h2 id="delete_account_title"><%= t('account.delete.title') %></h2>
+      <p><%= t('account.delete.body') %></p>
+    </div>
+    <%= button_to t('account.delete.action'), registration_path(resource_name), method: :delete,
+          data: { turbo_confirm: t('account.delete.confirm') }, class: "tw-btn-danger" %>
+  </section>
+</div>
