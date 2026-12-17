@@ -63,17 +63,25 @@ class StravaController < ApplicationController
   end
 
   def disconnect
-    current_user.update!(
-      strava_athlete_id: nil,
-      strava_access_token: nil,
-      strava_refresh_token: nil,
-      strava_token_expires_at: nil
-    )
+    result = StravaDisconnectService.new(current_user).call(delete_workouts: delete_strava_workouts?)
 
-    redirect_to workouts_path, notice: t('strava.disconnected')
+    flash[:alert] = t('strava.revoke_error') unless result.revoked
+    redirect_to workouts_path, notice: disconnect_notice(result)
+  rescue ActiveRecord::ActiveRecordError
+    redirect_to workouts_path, alert: t('strava.disconnect_error')
   end
 
   private
+
+  def delete_strava_workouts?
+    ActiveModel::Type::Boolean.new.cast(params[:delete_workouts])
+  end
+
+  def disconnect_notice(result)
+    return t('strava.disconnected') if result.deleted_workouts.zero?
+
+    t('strava.disconnected_and_deleted', count: result.deleted_workouts)
+  end
 
   def authorize_strava!
     return if PremiumFeaturePolicy.new(current_user).strava?

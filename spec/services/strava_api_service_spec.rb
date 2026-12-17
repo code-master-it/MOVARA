@@ -66,6 +66,62 @@ RSpec.describe StravaApiService do
     end
   end
 
+  describe '#revoke' do
+    let(:http) { instance_double(Net::HTTP) }
+    let(:sent_requests) { [] }
+
+    def stub_revoke_response(response)
+      allow(http).to receive(:request) do |request|
+        sent_requests << request
+        response
+      end
+      allow(Net::HTTP).to receive(:start).and_yield(http).and_return(response)
+    end
+
+    it 'revokes the token with the app credentials' do
+      stub_revoke_response(Net::HTTPOK.new('1.1', '200', 'OK'))
+
+      expect { service.revoke('refresh', token_type_hint: 'refresh_token') }.not_to raise_error
+
+      request = sent_requests.first
+      expect(Net::HTTP).to have_received(:start).with('www.strava.com', 443, hash_including(use_ssl: true))
+      expect(request.path).to eq('/oauth/revoke')
+      expect(request['Authorization']).to eq("Basic #{Base64.strict_encode64('123:secret')}")
+      expect(URI.decode_www_form(request.body).to_h).to eq('token' => 'refresh', 'token_type_hint' => 'refresh_token')
+    end
+
+    it 'does not refresh an expired access token before revoking it' do
+      user.update!(strava_access_token: 'access', strava_refresh_token: 'refresh',
+                   strava_token_expires_at: 1.hour.ago)
+      allow(Net::HTTP).to receive(:post_form)
+      stub_revoke_response(Net::HTTPOK.new('1.1', '200', 'OK'))
+
+      service.revoke('access', token_type_hint: 'access_token')
+
+      expect(Net::HTTP).not_to have_received(:post_form)
+      expect(user.reload.strava_access_token).to eq('access')
+    end
+
+    it 'treats any response other than 200 as a failed revocation' do
+      stub_revoke_response(Net::HTTPAccepted.new('1.1', '202', 'Accepted'))
+
+      expect { service.revoke('refresh') }.to raise_error(StravaApiService::Error, 'Strava revocation failed (202)')
+    end
+
+    it 'raises a service error when Strava rejects the revocation' do
+      stub_revoke_response(Net::HTTPServiceUnavailable.new('1.1', '503', 'Service Unavailable'))
+
+      expect { service.revoke('refresh') }.to raise_error(StravaApiService::Error, 'Strava revocation failed (503)')
+    end
+
+    it 'does not call Strava without a token' do
+      allow(Net::HTTP).to receive(:start)
+
+      expect { service.revoke(nil) }.to raise_error(StravaApiService::Error, 'Strava token is missing')
+      expect(Net::HTTP).not_to have_received(:start)
+    end
+  end
+
   describe '#access_token' do
     it 'refreshes an expired access token' do
       user.update!(

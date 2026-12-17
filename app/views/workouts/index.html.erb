@@ -6,10 +6,7 @@
   <% sport_filter = nil unless WorkoutType::MAPPING.key?(sport_filter) %>
   <%= page_header t('workout.title'), subtitle: (t('workout.list.count', count: @pagy.count) if @pagy.count.positive?) do %>
     <% if strava && current_user.strava_athlete_id.present? %>
-      <%= button_to strava_disconnect_path, method: :delete, class: "fit-btn-quiet fit-btn-quiet--danger",
-            form: { data: { turbo_confirm: t('strava.disconnect_confirm') } } do %>
-        <i class="fa fa-link-slash" aria-hidden="true"></i><%= t('strava.disconnect') %>
-      <% end %>
+      <%= render "strava/disconnect_dialog" %>
       <%= button_to strava_sync_path, method: :post, class: "tw-btn-secondary gap-2", form: { data: { turbo: false } } do %>
         <i class="fa fa-arrows-rotate" aria-hidden="true"></i><%= t('strava.sync') %>
       <% end %>

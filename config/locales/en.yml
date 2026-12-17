@@ -20,6 +20,21 @@ en:
   strava:
     connected: "Strava connected successfully."
     disconnected: "Strava disconnected."
+    disconnected_and_deleted:
+      one: "Strava disconnected and 1 imported workout deleted."
+      other: "Strava disconnected and %{count} imported workouts deleted."
+    revoke_error: "We could not revoke MOVARA's access on Strava. You can remove it in your Strava settings under My Apps."
+    disconnect_error: "We could not disconnect Strava. Nothing was changed, please try again."
+    disconnect_dialog:
+      title: "Disconnect Strava?"
+      description: "MOVARA will revoke its access to your Strava account and stop importing activities."
+      imported_workouts:
+        one: "You have 1 workout imported from Strava. Do you want to keep it or delete it?"
+        other: "You have %{count} workouts imported from Strava. Do you want to keep them or delete them?"
+      cancel: "Cancel"
+      confirm: "Disconnect"
+      keep_workouts: "Keep workouts"
+      delete_workouts: "Delete workouts"
     connect_error: "Could not connect to Strava: %{message}"
     sync_success: "%{count} activity/activities imported from Strava."
     sync_error: "Could not synchronize: %{message}"
@@ -28,7 +43,6 @@ en:
     connect: "Connect Strava"
     sync: "Sync Strava"
     disconnect: "Disconnect Strava"
-    disconnect_confirm: "Disconnect Strava? Workouts you already imported stay in MOVARA."
   title: "MOVARA"
   about: "About"
   theme: "Theme"

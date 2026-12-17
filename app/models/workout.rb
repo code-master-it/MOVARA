@@ -12,6 +12,8 @@ class Workout < ApplicationRecord
 
   enum :workout_type, WorkoutType::MAPPING
 
+  scope :from_strava, -> { where.not(strava_activity_id: nil) }
+
   def self.find_sti_class(type_name)
     type_label = if type_name.to_s.match?(/\A\d+\z/)
                    workout_types.key(type_name.to_i)
