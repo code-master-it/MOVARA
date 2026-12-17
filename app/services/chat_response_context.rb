@@ -20,30 +20,24 @@ class ChatResponseContext
   end
 
   def call
-    lines = identity_lines
-    lines.concat(diet_and_meal_lines)
-    lines.concat(weight_history_lines)
-    lines.concat(workout_history_lines)
-    lines.join("\n")
+    (identity_and_diet_lines + progress_and_workout_lines).join("\n")
+  end
+
+  def identity_and_diet_lines
+    ChatResponseIdentityContext.new(user).call + account_and_goal_lines + diet_and_meal_lines
+  end
+
+  def progress_and_workout_lines
+    ChatResponseTrackingContext.new(user).call + workout_history_lines +
+      ChatResponsePlanContext.new(user).call
   end
 
   private
 
   attr_reader :user
 
-  def identity_lines
-    ["Name: #{user.name}", "Email: #{user.email}", *unit_preference_lines]
-  end
-
-  def unit_preference_lines
-    preferred_units = [user.weight_unit, user.distance_unit, user.height_unit].join(', ')
-
-    ["Weight Unit Preference: #{user.weight_unit}",
-     "Distance Unit Preference: #{user.distance_unit}",
-     "Height Unit Preference: #{user.height_unit}",
-     'Instruction to Assistant: The weight, diet and workout history below is provided with the exact unit ' \
-     'each record was saved in. You MUST convert where necessary and ALWAYS write recommendations, goals, ' \
-     "stats and text using the user's preferred units (#{preferred_units})."]
+  def account_and_goal_lines
+    ["Account type: #{user.account_type}", 'Data scope: coaching data for this person']
   end
 
   def diet_and_meal_lines
@@ -71,17 +65,6 @@ class ChatResponseContext
     "- schedule=#{meal.schedule}, type=#{meal.meal_type}, description=#{meal.description}"
   end
 
-  def weight_history_lines
-    weights = user.weights.order(weight_date: :desc, id: :desc).limit(30)
-    return ['Weight history: empty'] unless weights.any?
-
-    ['Weight history (most recent):', *weights.map { |weight| weight_line(weight) }]
-  end
-
-  def weight_line(weight)
-    "- date=#{weight.weight_date}, value=#{weight.value} #{weight.weight_unit}"
-  end
-
   def workout_history_lines
     workout_types.flat_map do |type, association|
       records = user.public_send(association).order(workout_date: :desc, id: :desc).limit(10)
@@ -105,8 +88,9 @@ class ChatResponseContext
   end
 
   def workout_line(workout)
+    heart_rate = heart_rate_field(workout)
     "- date=#{workout.workout_date}, #{distance_field(workout)}duration=#{workout.duration}, " \
-      "calories=#{workout.calories}, details=#{workout.details}#{weight_unit_field(workout)}"
+      "calories=#{workout.calories}, details=#{workout.details}#{heart_rate}#{weight_unit_field(workout)}"
   end
 
   def distance_field(workout)
@@ -117,5 +101,12 @@ class ChatResponseContext
 
   def weight_unit_field(workout)
     workout.weightlifting? ? ", weight_unit=#{workout.weight_unit}" : ''
+  end
+
+  def heart_rate_field(workout)
+    return '' if workout.average_heart_rate.blank?
+
+    zone = user.training_zone_for(workout.average_heart_rate)
+    ", average_heart_rate=#{workout.average_heart_rate} bpm, zone=#{zone}"
   end
 end

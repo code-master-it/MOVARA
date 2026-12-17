@@ -89,7 +89,7 @@ class User < ApplicationRecord
   end
 
   def coach_access?
-    premium_access?
+    account_type_premium? || account_type_professional?
   end
 
   def strava_access?
