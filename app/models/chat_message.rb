@@ -2,7 +2,7 @@
 
 class ChatMessage < ApplicationRecord
   belongs_to :user
-  belongs_to :context_user, class_name: 'User'
+  belongs_to :context_user, class_name: 'User', inverse_of: :context_chat_messages
 
   validates :role, presence: true, inclusion: { in: %w[user assistant system] }
   validates :content, presence: true

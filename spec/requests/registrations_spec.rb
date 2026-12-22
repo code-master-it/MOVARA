@@ -83,4 +83,24 @@ RSpec.describe 'User Registrations & Updates', type: :request do
       end
     end
   end
+
+  describe 'DELETE /users' do
+    it 'deletes contextual professional chat messages when a client deletes their account' do
+      client = create(:user)
+      professional = create(:user)
+      another_client = create(:user)
+      contextual_message = create(:user_chat_message, user: professional, context_user: client)
+      unrelated_message = create(:assistant_chat_message, user: professional, context_user: another_client)
+      sign_in client
+
+      expect do
+        delete user_registration_path
+      end.to change(User, :count).by(-1)
+
+      expect(response).to redirect_to(root_path)
+      expect(ChatMessage.exists?(contextual_message.id)).to be(false)
+      expect(ChatMessage.exists?(unrelated_message.id)).to be(true)
+      expect(professional.reload.chat_messages).to contain_exactly(unrelated_message)
+    end
+  end
 end
