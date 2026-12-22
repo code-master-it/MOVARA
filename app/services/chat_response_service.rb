@@ -10,11 +10,11 @@ class ChatResponseService
   end
 
   def call(&)
-    create_user_message
+    current_message = create_user_message
     assistant_response = +''
 
     begin
-      client.chat(parameters: chat_parameters(assistant_response, &))
+      client.chat(parameters: chat_parameters(assistant_response, current_message, &))
     ensure
       create_assistant_message(assistant_response)
     end
@@ -30,10 +30,10 @@ class ChatResponseService
     user.chat_messages.create!(role: 'user', content: prompt, context_user: context_user)
   end
 
-  def chat_parameters(assistant_response, &)
+  def chat_parameters(assistant_response, current_message, &)
     {
       model: ENV.fetch('OPENAI_MODEL', 'gpt-4o-mini'),
-      messages: [system_message, *history_messages],
+      messages: [system_message, *history_messages(current_message)],
       max_tokens: Integer(ENV.fetch('OPENAI_MAX_RESPONSE_TOKENS', '600')),
       stream: stream_handler(assistant_response, &)
     }
@@ -55,9 +55,10 @@ class ChatResponseService
     user.chat_messages.create!(role: 'assistant', content: assistant_response, context_user: context_user)
   end
 
-  def history_messages
+  def history_messages(current_message)
     user.chat_messages.ordered.for_context(context_user).where(role: %w[user assistant]).last(10).map do |msg|
-      { role: msg.role, content: msg.content.to_s.slice(0, 500) }
+      content = msg.id == current_message.id ? msg.content.to_s : msg.content.to_s.slice(0, 500)
+      { role: msg.role, content: content }
     end
   end
 

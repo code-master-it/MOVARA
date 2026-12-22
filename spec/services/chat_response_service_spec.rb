@@ -258,5 +258,23 @@ RSpec.describe ChatResponseService do
       expect(history_content).not_to include('Client A secret context')
       expect(history_content).not_to include('Client A assistant context')
     end
+
+    it 'keeps the full current prompt while truncating older history messages' do
+      previous_content = 'p' * 700
+      current_prompt = 'c' * 1_500
+      create(:user_chat_message, user: user, content: previous_content)
+
+      captured_messages = nil
+      allow(client).to receive(:chat) do |args|
+        captured_messages = args.dig(:parameters, :messages)
+      end
+
+      described_class.new(user: user, prompt: current_prompt, client: client).call
+
+      history_messages = captured_messages.drop(1)
+      expect(history_messages.first[:content]).to eq('p' * 500)
+      expect(history_messages.last[:content]).to eq(current_prompt)
+      expect(history_messages.last[:content].length).to eq(1_500)
+    end
   end
 end
