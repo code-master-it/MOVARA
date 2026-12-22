@@ -71,6 +71,7 @@ export default class extends Controller {
     if (!text) return
 
     this.isLoadingValue = true
+    const requestBubbles = []
 
     const params = new URLSearchParams({ prompt: text })
     if (this.hasObjectiveTarget) params.append("objective", this.objectiveTarget.value)
@@ -82,17 +83,18 @@ export default class extends Controller {
       })
 
       if (!response.ok) {
-        await this.#restoreAfterRequestError(response, text)
+        await this.#restoreAfterRequestError(response, text, requestBubbles)
         return
       }
 
       this.promptTarget.value = ""
       this.resizePrompt()
-      this.#appendBubble("user", text)
+      requestBubbles.push(this.#appendBubble("user", text))
       const bubble = this.#appendBubble("assistant", "")
+      requestBubbles.push(bubble)
       await this.#readSseResponse(response, bubble)
     } catch (_error) {
-      await this.#restoreAfterRequestError(null, text)
+      await this.#restoreAfterRequestError(null, text, requestBubbles)
     } finally {
       this.isLoadingValue = false
     }
@@ -128,7 +130,7 @@ export default class extends Controller {
     }
   }
 
-  async #restoreAfterRequestError(response, text) {
+  async #restoreAfterRequestError(response, text, requestBubbles) {
     let message = "Unable to generate a response. Please try again."
 
     if (response) {
@@ -143,7 +145,7 @@ export default class extends Controller {
 
     this.promptTarget.value = text
     this.resizePrompt()
-    this.conversationTarget.querySelectorAll(".dynamic-bubble").forEach(bubble => bubble.remove())
+    requestBubbles.forEach(bubble => bubble.remove())
 
     const bubble = this.#appendBubble("assistant", "")
     bubble.querySelector(".chat-markdown").innerHTML = this.#renderMarkdown(message)
@@ -208,21 +210,6 @@ export default class extends Controller {
 
     this.conversationTarget.innerHTML = data.messages_html || ""
     this.currentOldestPage = data.pagination?.page || 1
-    this.#updateLastMessageId()
-    this.#scrollToBottom()
-  }
-
-  async #replaceLastBubbles() {
-    const params = new URLSearchParams({ after_id: this.lastMessageId })
-    if (this.hasClientTarget) params.append("client_id", this.clientTarget.value)
-    const response = await fetch(`/chats.json?${params}`)
-    const data = await response.json()
-    if (!data.messages_html) return
-
-    const dynamicBubbles = this.conversationTarget.querySelectorAll(".dynamic-bubble")
-    dynamicBubbles.forEach(bubble => bubble.remove())
-
-    this.conversationTarget.insertAdjacentHTML("beforeend", data.messages_html)
     this.#updateLastMessageId()
     this.#scrollToBottom()
   }
