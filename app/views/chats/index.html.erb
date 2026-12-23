@@ -1,6 +1,9 @@
 <%= render "dashboard/menu" %>
 
-<section class="tw-card" data-controller="chat" data-chat-user-label-value="<%= t('chat.user_label') %>" data-chat-assistant-label-value="<%= t('chat.assistant_label') %>">
+<section class="tw-card" data-controller="chat" data-chat-user-label-value="<%= t('chat.user_label') %>" data-chat-assistant-label-value="<%= t('chat.assistant_label') %>"
+         data-chat-request-failed-value="<%= t('chat.errors.request_failed') %>"
+         data-chat-too-many-requests-value="<%= t('chat.errors.too_many_requests') %>"
+         data-chat-invalid-request-value="<%= t('chat.errors.invalid_request') %>">
   <h1 class="mb-2 text-2xl font-bold tracking-tight fit-text-primary"><%= t('diet.suggestions') %></h1>
 
   <div class="mb-5 rounded-xl border fit-border-subtle fit-surface-muted p-4">

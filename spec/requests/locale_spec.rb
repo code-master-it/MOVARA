@@ -69,6 +69,20 @@ RSpec.describe 'Locale', type: :request do
       expect(html_lang).to eq('pt-BR')
     end
 
+    it 'answers coach errors in the account language' do
+      get chat_responses_path, params: { prompt: '' }
+
+      expect(response.parsed_body['error']).to eq('A mensagem não pode ficar em branco')
+    end
+
+    it 'gives the coach page its error messages in the account language' do
+      get chats_path
+
+      expect(response.body).to include(
+        'data-chat-request-failed-value="Não foi possível gerar uma resposta. Tente novamente."'
+      )
+    end
+
     it 'does not leak the language to the next request' do
       get root_path
       sign_out user

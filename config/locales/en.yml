@@ -461,6 +461,14 @@ en:
     assistant_label: "AI Coach"
     user_label: "You"
     no_messages: "No messages yet."
+    errors:
+      blank_prompt: "Prompt cannot be blank"
+      prompt_too_long: "Prompt is too long"
+      unsupported_instructions: "Prompt contains unsupported instruction overrides"
+      client_required: "Select an assigned client before using the coach."
+      too_many_requests: "Too many requests. Please wait before trying again."
+      invalid_request: "The request could not be processed. Please review the selected client and try again."
+      request_failed: "Unable to generate a response. Please try again."
     banner:
       title: "Personalized guidance"
       description: "This chat offers personalized follow-up based on your current data. Ask questions about your diet, training routine, and practical strategies to improve your health outcomes."

@@ -5,7 +5,10 @@ export default class extends Controller {
   static values = {
     isLoading: Boolean,
     userLabel: { type: String, default: "You" },
-    assistantLabel: { type: String, default: "Diet suggester" }
+    assistantLabel: { type: String, default: "Diet suggester" },
+    requestFailed: String,
+    tooManyRequests: String,
+    invalidRequest: String
   }
 
   connect() {
@@ -126,20 +129,20 @@ export default class extends Controller {
     }
 
     if (!streamedText) {
-      bubble.querySelector(".chat-markdown").innerHTML = this.#renderMarkdown("Unable to generate a response. Please try again.")
+      bubble.querySelector(".chat-markdown").innerHTML = this.#renderMarkdown(this.requestFailedValue)
     }
   }
 
   async #restoreAfterRequestError(response, text, requestBubbles) {
-    let message = "Unable to generate a response. Please try again."
+    let message = this.requestFailedValue
 
     if (response) {
       try {
         const body = await response.json()
         if (body.error) message = body.error
       } catch (_error) {
-        if (response.status === 429) message = "Too many requests. Please wait before trying again."
-        if (response.status === 422) message = "The request could not be processed. Please review the selected client and try again."
+        if (response.status === 429) message = this.tooManyRequestsValue
+        if (response.status === 422) message = this.invalidRequestValue
       }
     }
 

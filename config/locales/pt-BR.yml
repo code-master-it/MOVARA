@@ -516,6 +516,14 @@ pt-BR:
     assistant_label: "Coach IA"
     user_label: "Você"
     no_messages: "Nenhuma mensagem ainda."
+    errors:
+      blank_prompt: "A mensagem não pode ficar em branco"
+      prompt_too_long: "A mensagem é longa demais"
+      unsupported_instructions: "A mensagem contém instruções que o coach não aceita"
+      client_required: "Selecione um cliente vinculado a você antes de usar o coach."
+      too_many_requests: "Muitas solicitações. Aguarde antes de tentar novamente."
+      invalid_request: "Não foi possível processar a solicitação. Revise o cliente selecionado e tente novamente."
+      request_failed: "Não foi possível gerar uma resposta. Tente novamente."
     banner:
       title: "Orientação personalizada"
       description: "Este chat oferece acompanhamento personalizado com base nos seus dados atuais. Pergunte sobre sua dieta, sua rotina de treinos e estratégias práticas para melhorar sua saúde."
