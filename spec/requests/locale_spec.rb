@@ -62,6 +62,13 @@ RSpec.describe 'Locale', type: :request do
       expect(html_lang).to eq('pt-BR')
     end
 
+    it 'shows the not found page in the account language' do
+      get edit_workout_path(0)
+
+      expect(response).to have_http_status(:not_found)
+      expect(html_lang).to eq('pt-BR')
+    end
+
     it 'does not leak the language to the next request' do
       get root_path
       sign_out user

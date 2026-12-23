@@ -3,7 +3,7 @@
 class ApplicationController < ActionController::Base
   include Pagy::Backend
 
-  around_action :switch_locale
+  before_action :set_locale
   before_action :configure_permitted_parameters, if: :devise_controller?
   rescue_from ActiveRecord::RecordNotFound, with: :render_not_found
 
@@ -42,8 +42,8 @@ class ApplicationController < ActionController::Base
 
   private
 
-  def switch_locale(&)
-    I18n.with_locale(current_user&.locale || browser_locale, &)
+  def set_locale
+    I18n.locale = current_user&.locale || browser_locale
   end
 
   # Matches on the language alone, so pt-PT gets pt-BR and es-MX gets es.
