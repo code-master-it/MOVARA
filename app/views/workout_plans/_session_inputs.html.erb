@@ -5,12 +5,12 @@
     <%= form.select :workout_type,
           WorkoutPlanSession.workout_types.keys.map { |type| [t("workout.types.#{type}"), type] },
           { include_blank: false },
-          class: 'tw-input' %>
+          aria: { required: true }, class: 'tw-input' %>
   </div>
 
   <div>
     <%= form.label :session_date, t('workout.date'), class: 'tw-label' %>
-    <%= form.date_field :session_date, class: 'tw-input' %>
+    <%= form.date_field :session_date, required: true, class: 'tw-input' %>
   </div>
 
   <div>
@@ -28,7 +28,7 @@
 
   <div>
     <div class="fit-label-row">
-      <%= form.label :distance, t('workout_plan.form.distance'), class: 'tw-label' %>
+      <%= form.label :distance, t('workout.form.fields.distance'), class: 'tw-label' %>
       <%= render 'shared/unit_toggle', form: form, attribute: :distance_unit, units: MeasurementUnits::DISTANCES::ALL,
                                        legend: t('workout.form.distance_unit'), key: 'distance' %>
     </div>

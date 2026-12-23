@@ -12,17 +12,17 @@
   <div class="fit-form-grid fit-form-grid--meal">
     <div>
       <%= f.label :meal_type, t('meal.type'), class: "tw-label" %>
-      <%= f.select :meal_type, Meal.meal_type.options, {}, class: "tw-input" %>
+      <%= f.select :meal_type, Meal.meal_type.options, {}, aria: { required: true }, class: "tw-input" %>
     </div>
 
     <div>
       <%= f.label :schedule, t('meal.schedule'), class: "tw-label" %>
-      <%= f.time_field :schedule, class: "tw-input" %>
+      <%= f.time_field :schedule, required: true, class: "tw-input" %>
     </div>
 
     <div>
       <%= f.label :description, t('meal.description'), class: "tw-label" %>
-      <%= f.text_field :description, class: "tw-input", placeholder: t('meal.description_placeholder') %>
+      <%= f.text_field :description, required: true, class: "tw-input", placeholder: t('meal.description_placeholder') %>
     </div>
   </div>
 

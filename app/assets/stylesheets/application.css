@@ -1201,6 +1201,17 @@ select.tw-input option {
   font-size: 0.875rem;
 }
 
+/* Asterisk on every required field, read from the input itself. Selects that
+   always hold a value use aria-required: Rails adds a blank option to required ones. */
+:is(div, article):has(
+  > :is(:required, [aria-required="true"]),
+  > .field_with_errors > :is(:required, [aria-required="true"]),
+  > .fit-affix :required
+) .tw-label::after {
+  content: " *";
+  color: var(--form-error-text);
+}
+
 .field_with_errors {
   display: contents;
 }

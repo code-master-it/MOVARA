@@ -16,12 +16,12 @@
         <div class="fit-form-grid">
           <div>
             <%= f.label :name, t('account.fields.name'), class: "tw-label" %>
-            <%= f.text_field :name, autocomplete: "name", class: "tw-input" %>
+            <%= f.text_field :name, required: true, autocomplete: "name", class: "tw-input" %>
           </div>
 
           <div class="fit-field--span-2">
             <%= f.label :email, t('account.fields.email'), class: "tw-label" %>
-            <%= f.email_field :email, autocomplete: "email", class: "tw-input" %>
+            <%= f.email_field :email, required: true, autocomplete: "email", class: "tw-input" %>
             <% if devise_mapping.confirmable? && resource.pending_reconfirmation? %>
               <p class="fit-field-hint"><%= t('account.pending_email', email: resource.unconfirmed_email) %></p>
             <% end %>

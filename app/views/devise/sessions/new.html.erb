@@ -6,12 +6,12 @@
   <%= form_for(resource, as: resource_name, url: session_path(resource_name), data: { turbo: false }) do |f| %>
     <div class="mb-3">
       <%= f.label :email, class: "tw-label" %>
-      <%= f.email_field :email, autofocus: true, autocomplete: "email", class: "tw-input" %>
+      <%= f.email_field :email, required: true, autofocus: true, autocomplete: "email", class: "tw-input" %>
     </div>
 
     <div class="mb-3">
       <%= f.label :password, class: "tw-label" %>
-      <%= f.password_field :password, autocomplete: "current-password", class: "tw-input" %>
+      <%= f.password_field :password, required: true, autocomplete: "current-password", class: "tw-input" %>
     </div>
 
     <% if devise_mapping.rememberable? %>

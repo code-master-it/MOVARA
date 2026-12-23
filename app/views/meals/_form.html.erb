@@ -10,12 +10,12 @@
       <div class="fit-form-grid">
         <div>
           <%= form.label :meal_type, t('meal.type'), class: 'tw-label' %>
-          <%= form.select :meal_type, Meal.meal_type.options, { include_blank: true }, class: 'tw-input' %>
+          <%= form.select :meal_type, Meal.meal_type.options, { include_blank: true }, required: true, class: 'tw-input' %>
         </div>
 
         <div>
           <%= form.label :schedule, t('meal.schedule'), class: 'tw-label' %>
-          <%= form.time_field :schedule, class: 'tw-input' %>
+          <%= form.time_field :schedule, required: true, class: 'tw-input' %>
         </div>
 
         <div>
@@ -25,7 +25,7 @@
 
         <div class="fit-field--full">
           <%= form.label :description, t('meal.description'), class: 'tw-label' %>
-          <%= form.text_area :description, rows: 3, class: 'tw-input', placeholder: t('meal.description_placeholder') %>
+          <%= form.text_area :description, required: true, rows: 3, class: 'tw-input', placeholder: t('meal.description_placeholder') %>
         </div>
       </div>
     </div>

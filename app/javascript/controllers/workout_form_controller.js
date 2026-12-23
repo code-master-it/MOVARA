@@ -25,6 +25,7 @@ export default class extends Controller {
   ]
 
   static DISTANCE_SPORTS = ["running", "walking", "cycling", "swimming"]
+  static DISTANCE_REQUIRED_SPORTS = ["running", "walking", "cycling"]
 
   static SPORT_TARGETS = {
     running: "runningFields",
@@ -54,6 +55,7 @@ export default class extends Controller {
     const type = this.selectedType
 
     this.toggle(this.distanceFieldTarget, this.constructor.DISTANCE_SPORTS.includes(type))
+    this.distanceTarget.required = this.constructor.DISTANCE_REQUIRED_SPORTS.includes(type)
 
     Object.entries(this.constructor.SPORT_TARGETS).forEach(([sport, target]) => {
       this.toggle(this[`${target}Target`], type === sport)
