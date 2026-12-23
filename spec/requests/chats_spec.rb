@@ -32,6 +32,21 @@ RSpec.describe 'Chats', type: :request do
           get chats_path
           expect(response).to be_successful
         end
+
+        it 'shows an empty state instead of the coach form for a professional with no clients' do
+          professional = create(:user, account_type: :professional,
+                                       professional_type: :nutritionist,
+                                       country_code: 'BR', professional_credential: 'CRN',
+                                       professional_registration_number: '123')
+          sign_out user
+          sign_in professional
+
+          get chats_path
+
+          expect(response).to be_successful
+          expect(response.body).to include(I18n.t('professional_dashboard.no_clients'))
+          expect(response.body).not_to include('chat#generateResponse')
+        end
       end
 
       describe 'JSON response structure' do

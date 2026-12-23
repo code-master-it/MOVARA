@@ -10,6 +10,8 @@ Rails.application.configure do
   config.consider_all_requests_local = false
 
   config.action_controller.perform_caching = true
+  config.cache_store = :redis_cache_store,
+                       { url: ENV.fetch('REDIS_URL', 'redis://localhost:6379/1'), expires_in: 1.hour }
 
   config.public_file_server.headers = { 'cache-control' => "public, max-age=#{1.year.to_i}" }
 

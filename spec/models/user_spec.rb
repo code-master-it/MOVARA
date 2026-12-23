@@ -4,10 +4,19 @@ require 'rails_helper'
 
 RSpec.describe User, type: :model do
   describe 'relations' do
+    subject(:user) { described_class.new }
+
     it { is_expected.to have_many(:diets).dependent(:destroy) }
     it { is_expected.to have_many(:meal_diaries).dependent(:destroy) }
     it { is_expected.to have_many(:weights).dependent(:destroy) }
     it { is_expected.to have_many(:workouts).dependent(:destroy) }
+
+    it do
+      expect(user).to have_many(:context_chat_messages)
+        .class_name('ChatMessage')
+        .with_foreign_key(:context_user_id)
+        .dependent(:delete_all)
+    end
   end
 
   describe 'validations' do

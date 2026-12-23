@@ -164,7 +164,7 @@ RSpec.describe 'Locale', type: :request do
         create(:running, user: user, average_heart_rate: 140, workout_date: Date.current)
         create(:martial_arts, user: user, workout_date: 1.day.ago.to_date)
         create(:meal_diary, user: user, diary_date: Date.current)
-        user.chat_messages.create!(role: 'user', content: 'oi')
+        create(:chat_message, user: user)
       end
 
       it 'renders without missing translations' do

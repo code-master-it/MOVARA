@@ -12,6 +12,8 @@ class User < ApplicationRecord
   has_many :meal_diaries, dependent: :destroy
   has_many :workouts, dependent: :destroy
   has_many :chat_messages, dependent: :destroy
+  has_many :context_chat_messages, class_name: 'ChatMessage', foreign_key: :context_user_id,
+                                   dependent: :delete_all, inverse_of: :context_user
   has_many :notifications, dependent: :destroy
   has_one :professional_assignment, foreign_key: :client_id, dependent: :destroy,
                                     inverse_of: :client
@@ -98,7 +100,7 @@ class User < ApplicationRecord
   end
 
   def coach_access?
-    premium_access?
+    account_type_premium? || account_type_professional?
   end
 
   def strava_access?
