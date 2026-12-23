@@ -24,13 +24,14 @@ class UnitConversionsController < ApplicationController
 
   # Heights in feet may be typed as feet and inches (5'9").
   def input_value
-    return FeetAndInches.parse(params[:value]) if height_in_feet?(params[:from_unit])
+    value = params[:value].to_s.tr(',', '.')
+    return FeetAndInches.parse(value) if height_in_feet?(params[:from_unit])
 
-    Float(params[:value], exception: false)
+    Float(value, exception: false)
   end
 
   def display(value)
-    height_in_feet?(params[:to_unit]) ? FeetAndInches.display(value) : value.to_s
+    height_in_feet?(params[:to_unit]) ? FeetAndInches.display(value) : value.to_s.tr('.', t('number.format.separator'))
   end
 
   def height_in_feet?(unit)

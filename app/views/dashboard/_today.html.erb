@@ -4,7 +4,7 @@
 <section class="tw-card fit-today" aria-labelledby="today-title">
   <div class="fit-today-head">
     <h2 id="today-title"><%= t('dashboard.today.title') %></h2>
-    <p><%= l(@journal.today, format: '%A, %b %-d') %> · <%= t('dashboard.week.today_count', count: @journal.logged_today_count) %></p>
+    <p><%= l(@journal.today, format: :today) %> · <%= t('dashboard.week.today_count', count: @journal.logged_today_count) %></p>
   </div>
 
   <ul class="fit-today-list">

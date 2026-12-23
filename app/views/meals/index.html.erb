@@ -19,9 +19,9 @@
         <tbody class="fit-surface-card fit-divide-subtle">
           <% @meals.each do |meal| %>
             <tr class="fit-hover-surface-muted">
-              <td class="px-4 py-3"><%= meal.schedule %></td>
+              <td class="px-4 py-3"><%= meal.schedule.strftime('%H:%M') %></td>
               <td class="px-4 py-3"><%= meal.description %></td>
-              <td class="px-4 py-3"><%= meal.meal_type %></td>
+              <td class="px-4 py-3"><%= meal.meal_type.text %></td>
               <td class="px-4 py-3 text-right">
                 <%= link_to meal, class: 'fit-icon-btn fit-icon-btn-show', title: t('show'), aria: { label: t('show') } do %>
                   <i class="fa fa-eye" aria-hidden="true"></i>

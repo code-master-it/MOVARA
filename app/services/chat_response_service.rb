@@ -69,6 +69,7 @@ class ChatResponseService
   def system_prompt_text
     <<~PROMPT
       #{objective_instructions}
+      Answer in the user's language (locale: #{user.locale}), unless they write in another one.
       #{security_instructions}
       USER DATA
       #{user_context_for_ai}

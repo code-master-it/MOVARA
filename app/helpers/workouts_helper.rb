@@ -56,7 +56,7 @@ module WorkoutsHelper
   end
 
   def workout_style_options(styles)
-    styles.map { |style| [style.titleize, style] }
+    styles.map { |style| [workout_style_name(style), style] }
   end
 
   # Returns [main, secondary]; either can be nil.
@@ -66,6 +66,10 @@ module WorkoutsHelper
   end
 
   private
+
+  def workout_style_name(style)
+    style && t("workout.styles.#{style}", default: style.titleize)
+  end
 
   def running_highlight(workout)
     [workout_distance(workout), pace_in_preferred_unit(workout)]
@@ -91,7 +95,7 @@ module WorkoutsHelper
   end
 
   def yoga_highlight(workout)
-    [workout_detail(workout, :style)&.titleize, nil]
+    [workout_style_name(workout_detail(workout, :style)), nil]
   end
 
   def soccer_highlight(workout)
@@ -112,7 +116,7 @@ module WorkoutsHelper
   end
 
   def martial_arts_highlight(workout)
-    [workout_detail(workout, :style)&.titleize, workout_detail(workout, :belt)]
+    [workout_style_name(workout_detail(workout, :style)), workout_detail(workout, :belt)]
   end
 
   def workout_distance(workout)

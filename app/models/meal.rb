@@ -35,6 +35,6 @@ class Meal < ApplicationRecord
   def diet_or_meal_diary_presence
     return if diet.present? || meal_diary.present?
 
-    errors.add(:base, 'Meal must belong to a diet or meal diary')
+    errors.add(:base, :diet_or_diary_required)
   end
 end

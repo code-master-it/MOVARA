@@ -12,11 +12,8 @@ class User < ApplicationRecord
   has_many :meal_diaries, dependent: :destroy
   has_many :workouts, dependent: :destroy
   has_many :chat_messages, dependent: :destroy
-  has_many :context_chat_messages,
-           class_name: 'ChatMessage',
-           foreign_key: :context_user_id,
-           dependent: :delete_all,
-           inverse_of: :context_user
+  has_many :context_chat_messages, class_name: 'ChatMessage', foreign_key: :context_user_id,
+                                   dependent: :delete_all, inverse_of: :context_user
   has_many :notifications, dependent: :destroy
   has_one :professional_assignment, foreign_key: :client_id, dependent: :destroy,
                                     inverse_of: :client
@@ -31,6 +28,9 @@ class User < ApplicationRecord
   has_many :physical_educator_clients, through: :physical_educator_assignments, source: :client
   has_many :workout_plans, dependent: :destroy
 
+  # A new account starts in the language its owner was browsing in.
+  attribute :locale, default: -> { I18n.locale.to_s }
+
   def current_diet
     diets.order(start_date: :desc, created_at: :desc).first
   end
@@ -40,6 +40,7 @@ class User < ApplicationRecord
 
   validates :email, uniqueness: true
   validates :name, presence: true
+  validates :locale, inclusion: { in: I18n.available_locales.map(&:to_s) }
   validates :height, numericality: { greater_than: 0 }, allow_nil: true
   validate :professional_fields_consistent
 
@@ -49,7 +50,7 @@ class User < ApplicationRecord
   enum :account_type, { free: 0, premium: 1, professional: 2, admin: 3 }, prefix: true, validate: true
   enum :professional_type, { nutritionist: 0, physical_educator: 1 }, prefix: true
 
-  before_validation :parse_height_in_feet, if: :height_unit_ft?
+  before_validation :parse_height
 
   WorkoutType::MAPPING.each_key do |workout_type|
     define_method workout_type.to_s do
@@ -59,6 +60,11 @@ class User < ApplicationRecord
     define_method workout_type.to_s.pluralize do
       workouts.send(workout_type)
     end
+  end
+
+  # Devise e-mails use the account language, not the browser's.
+  def send_devise_notification(notification, *args)
+    I18n.with_locale(locale) { super }
   end
 
   def meal_diary_streak
@@ -107,18 +113,19 @@ class User < ApplicationRecord
     return unless account_type_professional?
 
     if professional_type.blank?
-      errors.add(:professional_type, 'must be selected')
+      errors.add(:professional_type, :not_selected)
     elsif professional_credentials_present? == false
-      errors.add(:base, 'country, credential and registration number are required')
+      errors.add(:base, :credentials_required)
     end
   end
 
-  # Accepts 5'9" as well as decimal feet; unparseable input is kept so validation reports it.
-  def parse_height_in_feet
-    raw_height = height_before_type_cast
-    return unless raw_height.is_a?(String)
+  # Accepts a decimal comma and, in feet, 5'9"; unparseable input is kept so validation reports it.
+  def parse_height
+    typed = height_before_type_cast
+    return unless typed.is_a?(String)
 
-    parsed = FeetAndInches.parse(raw_height)
-    self.height = parsed if parsed
+    typed = typed.tr(',', '.')
+    typed = FeetAndInches.parse(typed) || typed if height_unit_ft?
+    self.height = typed
   end
 end

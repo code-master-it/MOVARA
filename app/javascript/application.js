@@ -201,7 +201,7 @@ const fsSelectFood = (input, food) => {
   fetch(`/fatsecret_foods/${food.food_id}`)
     .then((r) => r.json())
     .then((payload) => fsFillMacros(input, payload))
-    .catch(() => fsShowMessage(input, "Falha ao carregar macros do alimento.", true))
+    .catch(() => fsShowMessage(input, input.dataset.detailsError, true))
 }
 
 const fsShowSuggestions = (input, foods) => {
@@ -214,7 +214,7 @@ const fsShowSuggestions = (input, foods) => {
 
   foods.forEach((food) => {
     const li = document.createElement("li")
-    li.textContent = food.food_name || "(sem nome)"
+    li.textContent = food.food_name || input.dataset.unnamed
     li.tabIndex = 0
     li.addEventListener("click", () => fsSelectFood(input, food))
     li.addEventListener("keydown", (event) => {
@@ -237,21 +237,21 @@ const fsSearchFoods = (input) => {
   }
 
   fetch(`/fatsecret_foods?q=${encodeURIComponent(query)}`)
-    .then(async (r) => {
-      if (!r.ok) {
-        const payload = await r.json().catch(() => ({}))
-        throw new Error(payload.error || "Nao foi possivel buscar alimentos agora.")
-      }
+    .then((r) => {
+      if (!r.ok) throw new Error(`Food search failed with status ${r.status}`)
       return r.json()
     })
     .then((foods) => {
       if (!Array.isArray(foods) || foods.length === 0) {
-        fsShowMessage(input, "Nenhum alimento encontrado.")
+        fsShowMessage(input, input.dataset.emptyMessage)
         return
       }
       fsShowSuggestions(input, foods)
     })
-    .catch((error) => fsShowMessage(input, error.message, true))
+    .catch((error) => {
+      console.error(error)
+      fsShowMessage(input, input.dataset.searchError, true)
+    })
 }
 
 document.addEventListener("input", (event) => {

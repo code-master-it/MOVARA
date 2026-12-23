@@ -24,4 +24,5 @@ Rails.application.configure do
   config.active_job.queue_adapter = :test
 
   config.action_controller.raise_on_missing_callback_actions = true
+  config.i18n.raise_on_missing_translations = true
 end

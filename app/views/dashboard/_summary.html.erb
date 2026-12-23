@@ -22,13 +22,13 @@
           <p class="fit-stat-context <%= weight_trend_color(@weight_trend_30_days, @weight_goal.initial_weight, @weight_goal.target_weight) %>">
             <% if @weight_trend_30_days.negative? %>
               <i class="fa fa-arrow-down" aria-hidden="true"></i>
-              <%= t('dashboard.weight_decreased', weight: @weight_trend_30_days.abs, unit: current_user.weight_unit) %>
+              <%= t('dashboard.weight_decreased', weight: number_with_delimiter(@weight_trend_30_days.abs), unit: current_user.weight_unit) %>
             <% elsif @weight_trend_30_days.zero? %>
               <i class="fa fa-minus" aria-hidden="true"></i>
               <%= t('dashboard.weight_unchanged') %>
             <% else %>
               <i class="fa fa-arrow-up" aria-hidden="true"></i>
-              <%= t('dashboard.weight_increased', weight: @weight_trend_30_days, unit: current_user.weight_unit) %>
+              <%= t('dashboard.weight_increased', weight: number_with_delimiter(@weight_trend_30_days), unit: current_user.weight_unit) %>
             <% end %>
             · <%= t('dashboard.last_n_days', days: 30) %>
           </p>
@@ -109,7 +109,7 @@
           <span class="fit-bmi-marker" style="--pos: <%= bmi_scale_position(@bmi.call) %>;"></span>
         </div>
         <div class="fit-bmi-thresholds" aria-hidden="true">
-          <span>18.5</span>
+          <span><%= number_with_delimiter(18.5) %></span>
           <span>25</span>
           <span>30</span>
         </div>

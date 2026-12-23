@@ -50,9 +50,9 @@ class Workout < ApplicationRecord
     return unless workout_plan_session
 
     if workout_plan_session.workout_plan.user_id != user_id
-      errors.add(:workout_plan_session, 'must belong to the workout user')
+      errors.add(:workout_plan_session, :wrong_user)
     elsif workout_plan_session.session_date != workout_date
-      errors.add(:workout_plan_session, 'must match the workout date')
+      errors.add(:workout_plan_session, :wrong_date)
     end
   end
 end

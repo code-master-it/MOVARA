@@ -24,6 +24,8 @@ rescue ActiveRecord::PendingMigrationError
 end
 
 RSpec.configure do |config|
+  config.around { |example| I18n.with_locale(I18n.default_locale) { example.run } }
+
   # RSpec Rails 8 uses fixture_paths (plural).
   if config.respond_to?(:fixture_paths=)
     config.fixture_paths = [Rails.root.join('spec/fixtures').to_s]

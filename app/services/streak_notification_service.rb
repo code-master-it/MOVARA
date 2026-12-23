@@ -40,8 +40,7 @@ class StreakNotificationService
       category: :weight,
       action_type: 'weight_inactive',
       action_key: inactivity_key(last_date),
-      title: I18n.t('notifications.weight_inactive.title'),
-      body: I18n.t('notifications.weight_inactive.body', days: inactive_days(last_date))
+      quantity: inactive_days(last_date)
     )
   end
 
@@ -53,8 +52,7 @@ class StreakNotificationService
       category: :workout,
       action_type: 'workout_inactive',
       action_key: inactivity_key(last_date),
-      title: I18n.t('notifications.workout_inactive.title'),
-      body: I18n.t('notifications.workout_inactive.body', days: inactive_days(last_date))
+      quantity: inactive_days(last_date)
     )
   end
 
@@ -67,8 +65,7 @@ class StreakNotificationService
       category: :streak,
       action_type: 'meal_streak_started',
       action_key: "#{weeks}-#{active_or_previous_week}",
-      title: I18n.t('notifications.streak_started.title'),
-      body: I18n.t('notifications.streak_started.body', weeks: weeks)
+      quantity: weeks
     )
   end
 
@@ -90,9 +87,7 @@ class StreakNotificationService
     create_notification(
       category: :streak,
       action_type: 'meal_streak_broken',
-      action_key: "#{latest}-#{today.beginning_of_week(:monday)}",
-      title: I18n.t('notifications.streak_broken.title'),
-      body: I18n.t('notifications.streak_broken.body')
+      action_key: "#{latest}-#{today.beginning_of_week(:monday)}"
     )
   end
 
@@ -122,8 +117,7 @@ class StreakNotificationService
       action_key: attributes.fetch(:action_key)
     ) do |notification|
       notification.category = attributes.fetch(:category)
-      notification.title = attributes.fetch(:title)
-      notification.body = attributes.fetch(:body)
+      notification.quantity = attributes[:quantity]
     end
   end
 end

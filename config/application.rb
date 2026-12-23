@@ -29,5 +29,6 @@ module WeightMonitor
     config.generators.system_tests = nil
 
     config.active_job.queue_adapter = :solid_queue
+    config.i18n.available_locales = %i[en pt-BR es]
   end
 end

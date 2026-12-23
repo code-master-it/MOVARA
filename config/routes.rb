@@ -11,7 +11,7 @@ Rails.application.routes.draw do
   resources :diets
   resources :meal_diaries
   resources :fatsecret_foods, only: %i[index show]
-  devise_for :users
+  devise_for :users, controllers: { registrations: 'registrations' }
   resources :chats, only: [:index]
   resource :chat_responses, only: [:show]
   get '/plans', to: 'plans#index', as: :plans

@@ -64,7 +64,7 @@ class ChatResponsesController < ApplicationController
   def professional_client_error
     return unless professional_missing_client?
 
-    render json: { error: 'Select an assigned client before using the coach.' }, status: :unprocessable_content
+    render json: { error: t('chat.errors.client_required') }, status: :unprocessable_content
   end
 
   def ensure_professional_client_assigned!
@@ -91,6 +91,6 @@ class ChatResponsesController < ApplicationController
     guard = ChatAbuseGuard.new(user: current_user, prompt: user_prompt)
     return if guard.request_allowed?
 
-    render json: { error: 'Too many requests. Please wait before trying again.' }, status: :too_many_requests
+    render json: { error: t('chat.errors.too_many_requests') }, status: :too_many_requests
   end
 end

@@ -11,9 +11,9 @@ class ChatAbuseGuard
   end
 
   def validate
-    return [:unprocessable_content, 'Prompt cannot be blank'] if prompt.blank?
-    return [:unprocessable_content, 'Prompt is too long'] if prompt.length > MAX_PROMPT_LENGTH
-    return [:unprocessable_content, 'Prompt contains unsupported instruction overrides'] if injection_attempt?
+    return [:unprocessable_content, I18n.t('chat.errors.blank_prompt')] if prompt.blank?
+    return [:unprocessable_content, I18n.t('chat.errors.prompt_too_long')] if prompt.length > MAX_PROMPT_LENGTH
+    return [:unprocessable_content, I18n.t('chat.errors.unsupported_instructions')] if injection_attempt?
 
     [nil, nil]
   end

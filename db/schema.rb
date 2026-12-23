@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_12_11_000000) do
+ActiveRecord::Schema[8.0].define(version: 2026_12_22_120100) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -86,13 +86,12 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_11_000000) do
   create_table "notifications", force: :cascade do |t|
     t.bigint "user_id", null: false
     t.string "category", null: false
-    t.string "title", null: false
-    t.text "body", null: false
     t.string "action_type"
     t.string "action_key"
     t.datetime "read_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "quantity"
     t.index ["user_id", "action_type", "action_key"], name: "index_notifications_on_user_action", unique: true
     t.index ["user_id"], name: "index_notifications_on_user_id"
   end
@@ -290,6 +289,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_11_000000) do
     t.integer "zone_2_max", default: 139, null: false
     t.integer "zone_3_max", default: 159, null: false
     t.integer "zone_4_max", default: 179, null: false
+    t.string "locale", default: "en", null: false
     t.index ["account_type"], name: "index_users_on_account_type"
     t.index ["email"], name: "index_users_on_email", unique: true
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true

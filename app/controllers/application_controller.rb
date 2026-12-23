@@ -3,6 +3,7 @@
 class ApplicationController < ActionController::Base
   include Pagy::Backend
 
+  before_action :set_locale
   before_action :configure_permitted_parameters, if: :devise_controller?
   rescue_from ActiveRecord::RecordNotFound, with: :render_not_found
 
@@ -31,7 +32,7 @@ class ApplicationController < ActionController::Base
   end
 
   def account_update_attributes
-    %i[name email password current_password height account_type professional_type country_code
+    %i[name email locale password current_password height account_type professional_type country_code
        professional_credential professional_registration_number]
   end
 
@@ -40,6 +41,19 @@ class ApplicationController < ActionController::Base
   end
 
   private
+
+  def set_locale
+    I18n.locale = current_user&.locale || browser_locale
+  end
+
+  # Matches on the language alone, so pt-PT gets pt-BR and es-MX gets es.
+  # shortcut: trusts the header order and ignores q-values; browsers already send it sorted.
+  def browser_locale
+    languages = request.headers['Accept-Language'].to_s.downcase.scan(/(?:\A|,)\s*([a-z]{2})/).flatten
+    supported = I18n.available_locales.index_by { |locale| locale.to_s.first(2) }
+
+    supported.values_at(*languages).compact.first || I18n.default_locale
+  end
 
   def render_not_found
     respond_to do |format|

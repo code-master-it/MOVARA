@@ -22,6 +22,6 @@ class WorkoutPlanSession < ApplicationRecord
 
     return if session_date.between?(workout_plan.start_date, workout_plan.end_date)
 
-    errors.add(:session_date, 'must be within the workout plan period')
+    errors.add(:session_date, :outside_plan)
   end
 end

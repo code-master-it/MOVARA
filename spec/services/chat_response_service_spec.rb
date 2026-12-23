@@ -75,6 +75,16 @@ RSpec.describe ChatResponseService do
       expect(system_prompt).to include('You are a health and performance assistant')
     end
 
+    it "asks for the answer in the user's language" do
+      captured_messages = nil
+      allow(client).to receive(:chat) { |args| captured_messages = args.dig(:parameters, :messages) }
+      user.update!(locale: 'pt-BR')
+
+      described_class.new(user: user, prompt: prompt, client: client).call
+
+      expect(captured_messages.first[:content]).to include("Answer in the user's language (locale: pt-BR)")
+    end
+
     it 'includes only the latest 10 history messages plus current prompt' do
       15.times do |index|
         create(:chat_message, user: user, role: :user, content: "previous message #{index}")
