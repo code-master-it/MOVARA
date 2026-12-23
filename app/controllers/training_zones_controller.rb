@@ -91,7 +91,7 @@ class TrainingZonesController < ApplicationController
     end
 
     values_by_date.sort_by { |date, _value| date }.to_h do |date, value|
-      [date.strftime('%b %d'), value.round]
+      [l(date, format: :month_day), value.round]
     end
   end
 end

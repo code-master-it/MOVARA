@@ -102,9 +102,9 @@ class User < ApplicationRecord
     return unless account_type_professional?
 
     if professional_type.blank?
-      errors.add(:professional_type, 'must be selected')
+      errors.add(:professional_type, :not_selected)
     elsif professional_credentials_present? == false
-      errors.add(:base, 'country, credential and registration number are required')
+      errors.add(:base, :credentials_required)
     end
   end
 

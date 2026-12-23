@@ -23,7 +23,7 @@
     <div class="mb-3">
       <%= f.label :password, class: "tw-label" %>
       <% if @minimum_password_length %>
-        <small class="mt-1 block text-xs fit-text-secondary">(<%= @minimum_password_length %> characters minimum)</small>
+        <small class="mt-1 block text-xs fit-text-secondary"><%= t('devise.shared.minimum_password_length', count: @minimum_password_length) %></small>
       <% end %>
       <%= f.password_field :password, autocomplete: "new-password", class: "tw-input" %>
     </div>

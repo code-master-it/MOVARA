@@ -19,7 +19,7 @@
 
   <section class="max-h-[55vh] min-h-[300px] overflow-y-auto rounded-xl border fit-border-subtle fit-surface-muted p-4 shadow-inner" data-chat-target="conversation" data-action="scroll->chat#onScroll" data-chat-current-page="<%= @page %>">
     <% if @serialized_chat_messages.empty? %>
-      <p class="text-xs fit-text-secondary italic opacity-70">No messages yet.</p>
+      <p class="text-xs fit-text-secondary italic opacity-70"><%= t('chat.no_messages') %></p>
     <% end %>
     <% @serialized_chat_messages.each do |message| %>
       <%= render partial: "chats/message", locals: { message: message } %>

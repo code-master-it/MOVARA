@@ -8,6 +8,8 @@
       <%= f.text_field :food_name,
                        class: 'tw-input fatsecret-autocomplete',
                        placeholder: t('meal.search_food_placeholder'),
+                       data: { empty_message: t('meal.search_empty'), search_error: t('meal.search_error'),
+                               details_error: t('meal.food_details_error'), unnamed: t('meal.unnamed_food') },
                        autocomplete: 'off' %>
       <%= f.hidden_field :fatsecret_food_id %>
     </div>

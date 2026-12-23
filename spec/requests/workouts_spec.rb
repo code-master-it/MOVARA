@@ -34,8 +34,8 @@ RSpec.describe '/workouts', type: :request do
         get workouts_path, params: { type: :running }
 
         expect(response).to be_successful
-        expect(response.body).to include(running.workout_date.strftime('%b %d, %Y'))
-        expect(response.body).not_to include(cycling.workout_date.strftime('%b %d, %Y'))
+        expect(response.body).to include(I18n.l(running.workout_date, format: :list))
+        expect(response.body).not_to include(I18n.l(cycling.workout_date, format: :list))
       end
 
       it 'renders distance and running pace for running workouts' do

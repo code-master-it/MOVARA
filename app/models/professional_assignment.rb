@@ -11,17 +11,14 @@ class ProfessionalAssignment < ApplicationRecord
   private
 
   def professionals_are_valid
-    if nutritionist.present? && !nutritionist.valid_nutritionist?
-      errors.add(:nutritionist,
-                 'must be a valid nutritionist')
-    end
+    errors.add(:nutritionist, :invalid_nutritionist) if nutritionist.present? && !nutritionist.valid_nutritionist?
     return unless physical_educator.present? && !physical_educator.valid_physical_educator?
 
-    errors.add(:physical_educator, 'must be a valid physical educator')
+    errors.add(:physical_educator, :invalid_physical_educator)
   end
 
   def not_self_assigned
-    errors.add(:base, 'cannot assign a professional to themselves') if
+    errors.add(:base, :self_assigned) if
       [nutritionist_id, physical_educator_id].compact.include?(client_id)
   end
 end

@@ -4,8 +4,46 @@ en:
       models:
         user:
           attributes:
+            base:
+              credentials_required: "country, credential and registration number are required"
+            professional_type:
+              not_selected: "must be selected"
             zone_1_max:
               not_increasing: "must define increasing zone limits"
+        meal:
+          attributes:
+            base:
+              diet_or_diary_required: "Meal must belong to a diet or meal diary"
+        workout:
+          attributes:
+            workout_plan_session:
+              wrong_user: "must belong to the workout user"
+              wrong_date: "must match the workout date"
+        workout_plan:
+          attributes:
+            end_date:
+              before_start_date: "must be on or after start date"
+        workout_plan_session:
+          attributes:
+            session_date:
+              outside_plan: "must be within the workout plan period"
+        professional_assignment:
+          attributes:
+            base:
+              self_assigned: "cannot assign a professional to themselves"
+            nutritionist:
+              invalid_nutritionist: "must be a valid nutritionist"
+            physical_educator:
+              invalid_physical_educator: "must be a valid physical educator"
+  enumerize:
+    meal:
+      meal_type:
+        breakfast: "Breakfast"
+        brunch: "Brunch"
+        lunch: "Lunch"
+        linner: "Linner"
+        dinner: "Dinner"
+        supper: "Supper"
   premium:
     coach_required: "Coach access requires a premium account."
     strava_required: "Strava integration requires a premium account."
@@ -43,6 +81,11 @@ en:
     connect: "Connect Strava"
     sync: "Sync Strava"
     disconnect: "Disconnect Strava"
+    errors:
+      invalid_response: "Invalid response received from Strava"
+      not_connected: "Strava is not connected"
+      authorization_failed: "Strava authorization failed"
+      request_failed: "Strava request failed (%{code})"
   title: "MOVARA"
   about: "About"
   theme: "Theme"
@@ -181,6 +224,29 @@ en:
       basketball: "Basketball"
       tennis: "Tennis"
       martial_arts: "Martial Arts"
+    styles:
+      freestyle: "Freestyle"
+      backstroke: "Backstroke"
+      breaststroke: "Breaststroke"
+      butterfly: "Butterfly"
+      medley: "Medley"
+      hatha: "Hatha"
+      vinyasa: "Vinyasa"
+      ashtanga: "Ashtanga"
+      yin: "Yin"
+      kundalini: "Kundalini"
+      bikram: "Bikram"
+      power: "Power"
+      restorative: "Restorative"
+      jiu_jitsu: "Jiu Jitsu"
+      muay_thai: "Muay Thai"
+      boxing: "Boxing"
+      karate: "Karate"
+      judo: "Judo"
+      taekwondo: "Taekwondo"
+      capoeira: "Capoeira"
+      mma: "MMA"
+      wrestling: "Wrestling"
     details:
       style: "Style"
       exercises_count: "Number of Exercises"
@@ -273,6 +339,10 @@ en:
     edit: "Edit Meal"
     food_name: "Food"
     search_food_placeholder: "Search food..."
+    search_empty: "No food found."
+    search_error: "Could not search foods right now."
+    food_details_error: "Could not load the food's nutrition facts."
+    unnamed_food: "(no name)"
     description_placeholder: "e.g. Oats with banana"
     calories: "Calories (kcal)"
     protein: "Protein (g)"
@@ -346,6 +416,7 @@ en:
       list: "%b %-d, %Y"
       month_day: "%b %-d"
       weekday: "%a, %b %-d, %Y"
+      today: "%A, %b %-d"
   error:
     single: "error"
     plural: "errors"
@@ -387,6 +458,7 @@ en:
     objective_label: "Objective"
     assistant_label: "AI Coach"
     user_label: "You"
+    no_messages: "No messages yet."
     banner:
       title: "Personalized guidance"
       description: "This chat offers personalized follow-up based on your current data. Ask questions about your diet, training routine, and practical strategies to improve your health outcomes."
@@ -623,8 +695,6 @@ en:
     no_period_data: "No heart-rate data in the selected period."
     personal_limits: "Personal zone limits"
     heart_rate_chart: "Heart rate by day"
-    predominant_period: "Predominant zone — last %{count} days"
-    no_period_data: "No heart-rate data in the selected period."
     start_date: "Start date"
     end_date: "End date"
     apply: "Apply"

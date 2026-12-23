@@ -63,7 +63,7 @@
                   </span>
                   <div>
                     <%= link_to t("workout.types.#{sport}"), edit_workout_path(workout), data: { turbo_frame: "main" }, class: "fit-row-link fit-cell-primary" %>
-                    <span class="fit-cell-sub"><%= workout.workout_date.strftime("%b %d, %Y") %></span>
+                    <span class="fit-cell-sub"><%= l(workout.workout_date, format: :list) %></span>
                   </div>
                 </div>
               </td>
@@ -81,10 +81,10 @@
               </td>
               <td class="is-actions">
                 <div class="fit-row-actions">
-                  <%= link_to edit_workout_path(workout), data: { turbo_frame: "main" }, class: "fit-row-action", title: t('edit'), aria: { label: t('workout.list.edit_label', sport: t("workout.types.#{sport}"), date: workout.workout_date.strftime("%b %d, %Y")) } do %>
+                  <%= link_to edit_workout_path(workout), data: { turbo_frame: "main" }, class: "fit-row-action", title: t('edit'), aria: { label: t('workout.list.edit_label', sport: t("workout.types.#{sport}"), date: l(workout.workout_date, format: :list)) } do %>
                     <i class="fa fa-pencil" aria-hidden="true"></i>
                   <% end %>
-                  <%= link_to workout_path(workout), data: { turbo_method: :delete, turbo_confirm: t('workout.list.delete_confirm') }, class: "fit-row-action fit-row-action--danger", title: t('remove'), aria: { label: t('workout.list.delete_label', sport: t("workout.types.#{sport}"), date: workout.workout_date.strftime("%b %d, %Y")) } do %>
+                  <%= link_to workout_path(workout), data: { turbo_method: :delete, turbo_confirm: t('workout.list.delete_confirm') }, class: "fit-row-action fit-row-action--danger", title: t('remove'), aria: { label: t('workout.list.delete_label', sport: t("workout.types.#{sport}"), date: l(workout.workout_date, format: :list)) } do %>
                     <i class="fa fa-trash" aria-hidden="true"></i>
                   <% end %>
                 </div>

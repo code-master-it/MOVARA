@@ -51,11 +51,11 @@ class StravaApiService
     response = get(uri, access_token)
     JSON.parse(response.body)
   rescue JSON::ParserError
-    raise Error, 'Invalid response received from Strava'
+    raise Error, I18n.t('strava.errors.invalid_response')
   end
 
   def refresh_token
-    raise Error, 'Strava is not connected' if @user.strava_refresh_token.blank?
+    raise Error, I18n.t('strava.errors.not_connected') if @user.strava_refresh_token.blank?
 
     response = post_form(TOKEN_URL,
                          client_id: client_id,
@@ -99,7 +99,7 @@ class StravaApiService
   end
 
   def store_tokens(response)
-    raise Error, response['message'] || 'Strava authorization failed' unless response['access_token']
+    raise Error, response['message'] || I18n.t('strava.errors.authorization_failed') unless response['access_token']
 
     @user.update!(
       strava_access_token: response['access_token'],
@@ -116,11 +116,13 @@ class StravaApiService
     response = Net::HTTP.post_form(uri, params)
     parsed = JSON.parse(response.body)
 
-    raise Error, parsed['message'] || "Strava request failed (#{response.code})" unless response.is_a?(Net::HTTPSuccess)
+    unless response.is_a?(Net::HTTPSuccess)
+      raise Error, parsed['message'] || I18n.t('strava.errors.request_failed', code: response.code)
+    end
 
     parsed
   rescue JSON::ParserError
-    raise Error, 'Invalid response received from Strava'
+    raise Error, I18n.t('strava.errors.invalid_response')
   end
 
   def get(uri, token)
@@ -131,7 +133,7 @@ class StravaApiService
       http.request(request)
     end
 
-    raise Error, "Strava request failed (#{response.code})" unless response.is_a?(Net::HTTPSuccess)
+    raise Error, I18n.t('strava.errors.request_failed', code: response.code) unless response.is_a?(Net::HTTPSuccess)
 
     response
   end
