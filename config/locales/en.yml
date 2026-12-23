@@ -604,14 +604,14 @@ en:
     mark_all_read: "Mark all as read"
     weight_inactive:
       title: "Weight tracking paused"
-      body: "Your weight has not been recorded for %{days} days."
+      body: "Your weight has not been recorded for %{count} days."
     workout_inactive:
       title: "Workout streak needs attention"
-      body: "It has been %{days} days since your last workout record."
-    streak_started:
+      body: "It has been %{count} days since your last workout record."
+    meal_streak_started:
       title: "New streak started"
-      body: "You started a meal diary streak of %{weeks} weeks. Keep it going!"
-    streak_broken:
+      body: "You started a meal diary streak of %{count} weeks. Keep it going!"
+    meal_streak_broken:
       title: "Sequence broken"
       body: "Your meal diary streak was broken. Start a new streak today."
   training_zones:

@@ -10,8 +10,7 @@ RSpec.describe '/notifications', type: :request do
   it 'lists notifications' do
     user.notifications.create!(
       category: :weight,
-      title: 'Weight tracking paused',
-      body: 'Record your weight.',
+      quantity: 8,
       action_type: 'weight_inactive',
       action_key: 'test-weight'
     )
@@ -33,8 +32,7 @@ RSpec.describe '/notifications', type: :request do
     )
     professional.notifications.create!(
       category: :weight,
-      title: 'Old user notification',
-      body: 'This should not appear.',
+      quantity: 8,
       action_type: 'weight_inactive',
       action_key: 'professional-test'
     )
@@ -44,14 +42,13 @@ RSpec.describe '/notifications', type: :request do
     get notifications_path
 
     expect(response).to be_successful
-    expect(response.body).not_to include('Old user notification')
+    expect(response.body).not_to include(I18n.t('notifications.weight_inactive.title'))
   end
 
   it 'marks a notification as read' do
     notification = user.notifications.create!(
       category: :workout,
-      title: 'Workout streak',
-      body: 'Train again.',
+      quantity: 9,
       action_type: 'workout_inactive',
       action_key: 'test-workout'
     )

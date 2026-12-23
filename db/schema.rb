@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_11_28_130000) do
+ActiveRecord::Schema[8.0].define(version: 2026_12_22_120100) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -84,13 +84,12 @@ ActiveRecord::Schema[8.0].define(version: 2026_11_28_130000) do
   create_table "notifications", force: :cascade do |t|
     t.bigint "user_id", null: false
     t.string "category", null: false
-    t.string "title", null: false
-    t.text "body", null: false
     t.string "action_type"
     t.string "action_key"
     t.datetime "read_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "quantity"
     t.index ["user_id", "action_type", "action_key"], name: "index_notifications_on_user_action", unique: true
     t.index ["user_id"], name: "index_notifications_on_user_id"
   end

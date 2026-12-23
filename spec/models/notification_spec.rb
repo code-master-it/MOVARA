@@ -7,8 +7,7 @@ RSpec.describe Notification do
     user = create(:user)
     notification = user.notifications.create!(
       category: :streak,
-      title: 'New streak',
-      body: 'You started a new streak.',
+      quantity: 2,
       action_type: 'meal_streak_started',
       action_key: '2-current'
     )
@@ -16,5 +15,7 @@ RSpec.describe Notification do
     expect(notification).not_to be_read
     notification.mark_read!
     expect(notification).to be_read
+    expect(notification.title).to eq('New streak started')
+    expect(notification.body).to include('2 weeks')
   end
 end
