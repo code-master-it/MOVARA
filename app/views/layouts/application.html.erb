@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html>
+<html lang="<%= I18n.locale %>">
   <head>
     <title><%= content_for?(:title) ? "#{content_for(:title)} · MOVARA" : "MOVARA" %></title>
     <link rel="icon" type="image/svg+xml" href="/MOVARA.svg">
@@ -18,7 +18,21 @@
 
       // Time axes use their display format (e.g. "Nov 2"); Chartkick would otherwise print and truncate full dates.
       window.addEventListener("chartkick:load", function () {
+        // The date adapter only speaks English, so the formats our charts use go through Intl in the page language.
+        var dateOptions = {
+          "MMM d": { month: "short", day: "numeric" },
+          "MMM yyyy": { month: "short", year: "numeric" },
+          "PP": { dateStyle: "medium" }
+        };
+        var dateAdapter = Chart._adapters._date;
+        var englishFormat = dateAdapter.prototype.format;
+        dateAdapter.override({ format: function (time, format) {
+          if (!dateOptions[format]) return englishFormat.call(this, time, format);
+          return new Intl.DateTimeFormat(document.documentElement.lang, dateOptions[format]).format(time);
+        } });
+
         Chartkick.options = Object.assign({}, Chartkick.options, {
+          decimal: (1.1).toLocaleString(document.documentElement.lang).charAt(1),
           library: { scales: { x: { ticks: { callback: function (value) {
             if (this.type !== "time") return this.getLabelForValue(value);
             var formats = this.options.time.displayFormats;

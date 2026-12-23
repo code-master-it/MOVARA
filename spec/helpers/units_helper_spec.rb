@@ -54,7 +54,13 @@ RSpec.describe UnitsHelper, type: :helper do
     end
 
     it 'shows the stored number for other units' do
-      expect(helper.height_field_value(build(:user, height: 1.75, height_unit: Units::HEIGHTS::M))).to eq(1.75)
+      expect(helper.height_field_value(build(:user, height: 1.75, height_unit: Units::HEIGHTS::M))).to eq('1.75')
+    end
+
+    it 'uses the decimal comma in Portuguese and Spanish' do
+      user = build(:user, height: 1.75, height_unit: Units::HEIGHTS::M)
+
+      %i[pt-BR es].each { |locale| I18n.with_locale(locale) { expect(helper.height_field_value(user)).to eq('1,75') } }
     end
 
     it 'shows what was typed when the height is invalid' do

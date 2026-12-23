@@ -26,6 +26,9 @@ class User < ApplicationRecord
   has_many :physical_educator_clients, through: :physical_educator_assignments, source: :client
   has_many :workout_plans, dependent: :destroy
 
+  # A new account starts in the language its owner was browsing in.
+  attribute :locale, default: -> { I18n.locale.to_s }
+
   def current_diet
     diets.order(start_date: :desc, created_at: :desc).first
   end
@@ -35,6 +38,7 @@ class User < ApplicationRecord
 
   validates :email, uniqueness: true
   validates :name, presence: true
+  validates :locale, inclusion: { in: I18n.available_locales.map(&:to_s) }
   validates :height, numericality: { greater_than: 0 }, allow_nil: true
   validate :professional_fields_consistent
 
@@ -54,6 +58,14 @@ class User < ApplicationRecord
     define_method workout_type.to_s.pluralize do
       workouts.send(workout_type)
     end
+  end
+
+  def height=(value)
+    super(value.is_a?(String) ? value.tr(',', '.') : value)
+  end
+
+  def send_devise_notification(...)
+    I18n.with_locale(locale) { super }
   end
 
   def meal_diary_streak

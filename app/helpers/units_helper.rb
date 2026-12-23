@@ -32,7 +32,7 @@ module UnitsHelper
   def height_field_value(user)
     return user.height_before_type_cast if user.errors.include?(:height)
 
-    user.height_unit_ft? ? FeetAndInches.display(user.height) : user.height
+    user.height_unit_ft? ? FeetAndInches.display(user.height) : user.height.to_s.tr('.', t('number.format.separator'))
   end
 
   def height_placeholder(unit)

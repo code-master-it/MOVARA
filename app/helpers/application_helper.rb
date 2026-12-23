@@ -11,6 +11,11 @@ module ApplicationHelper
     ENV['BUILD_DATE'] || Time.current.to_date.to_s
   end
 
+  # Each language is listed by its own name, so anyone can find theirs.
+  def language_options
+    I18n.available_locales.map { |locale| [t('language_name', locale: locale), locale] }
+  end
+
   def workout_duration(duration)
     total_seconds = (duration.to_f * 60).round
     minutes, seconds = total_seconds.divmod(60)

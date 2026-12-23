@@ -287,6 +287,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_22_120100) do
     t.integer "zone_2_max", default: 139, null: false
     t.integer "zone_3_max", default: 159, null: false
     t.integer "zone_4_max", default: 179, null: false
+    t.string "locale", default: "en", null: false
     t.index ["account_type"], name: "index_users_on_account_type"
     t.index ["email"], name: "index_users_on_email", unique: true
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true

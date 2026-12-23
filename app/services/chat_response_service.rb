@@ -64,6 +64,7 @@ class ChatResponseService
         #{objective_instructions}
         Use the user data below to respond in an objective, personalized and safe manner.
         If any important data is missing, ask short questions to gather it.
+        Answer in the user's language (locale: #{user.locale}), unless they write in another one.
 
         USER DATA
         #{user_context_for_ai}

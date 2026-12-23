@@ -128,6 +128,11 @@ requires a name, email address and password. Existing users can sign in at
 The account profile also allows users to configure preferred units for weight,
 height and distance. MOVARA uses these preferences when displaying measurements.
 
+MOVARA is available in English, Brazilian Portuguese and Spanish. Visitors see the
+language of their browser; after signing in, the language chosen in the account
+profile applies. Texts live in `config/locales`, and `spec/i18n_spec.rb` fails when
+one of the languages is missing a key.
+
 ### Dashboard
 
 After signing in, the dashboard at [http://localhost:3000](http://localhost:3000)

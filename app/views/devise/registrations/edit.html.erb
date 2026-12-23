@@ -38,6 +38,13 @@
 
       <div class="fit-form-section__body">
         <%= render 'devise/registrations/unit_preferences', f: f %>
+
+        <div class="fit-form-grid fit-form-grid--3">
+          <div>
+            <%= f.label :locale, t('account.fields.language'), class: "tw-label" %>
+            <%= f.select :locale, language_options, {}, class: "tw-input" %>
+          </div>
+        </div>
       </div>
     </section>
 
