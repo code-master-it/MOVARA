@@ -266,7 +266,7 @@ en:
       details: "Details"
       details_hint: "Optional. Add whatever you tracked."
       heart_rate_placeholder: "145"
-      pace_hint: "Calculated from distance and duration when you save."
+      calculated_hint: "Calculated from distance and duration."
       distance_unit: "Distance unit"
       weight_unit: "Weight unit"
       choose_style: "Choose a style"

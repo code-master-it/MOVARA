@@ -174,6 +174,13 @@ RSpec.describe '/workouts', type: :request do
         assert_select %(input[name="workout[workout_date]"][value="#{Date.current.iso8601}"])
       end
 
+      it 'shows pace and speed as read-only fields' do
+        get new_workout_path
+
+        assert_select 'input#workout_running_avg_pace[readonly][disabled]'
+        assert_select 'input#workout_cycling_avg_speed[readonly][disabled]'
+      end
+
       it 'preselects the preferred units' do
         user.update!(distance_unit: MeasurementUnits::DISTANCES::MI, weight_unit: MeasurementUnits::WEIGHTS::LBS)
 

@@ -321,7 +321,7 @@ es:
       details: "Detalles"
       details_hint: "Opcional. Añade lo que hayas registrado."
       heart_rate_placeholder: "145"
-      pace_hint: "Se calcula a partir de la distancia y la duración al guardar."
+      calculated_hint: "Se calcula a partir de la distancia y la duración."
       distance_unit: "Unidad de distancia"
       weight_unit: "Unidad de peso"
       choose_style: "Elige un estilo"

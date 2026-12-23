@@ -321,7 +321,7 @@ pt-BR:
       details: "Detalhes"
       details_hint: "Opcional. Informe o que você acompanhou."
       heart_rate_placeholder: "145"
-      pace_hint: "Calculado a partir da distância e da duração quando você salva."
+      calculated_hint: "Calculado a partir da distância e da duração."
       distance_unit: "Unidade de distância"
       weight_unit: "Unidade de peso"
       choose_style: "Escolha um estilo"

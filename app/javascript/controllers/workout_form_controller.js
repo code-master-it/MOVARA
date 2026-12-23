@@ -2,11 +2,16 @@ import { Controller } from "@hotwired/stimulus"
 
 // Shows the fields that belong to the chosen sport and disables the others,
 // so hidden inputs are not submitted (swimming, yoga and martial arts all
-// post details[style], and the last one in the form would win).
+// post details[style], and the last one in the form would win). Also previews the
+// pace and speed that Running and Cycling work out on save.
 export default class extends Controller {
   static targets = [
     "type",
     "distanceField",
+    "distance",
+    "duration",
+    "pace",
+    "speed",
     "runningFields",
     "walkingFields",
     "cyclingFields",
@@ -36,6 +41,7 @@ export default class extends Controller {
 
   connect() {
     this.toggleFields()
+    this.calculate()
   }
 
   // A radio per sport on create, one hidden field on edit.
@@ -52,6 +58,21 @@ export default class extends Controller {
     Object.entries(this.constructor.SPORT_TARGETS).forEach(([sport, target]) => {
       this.toggle(this[`${target}Target`], type === sport)
     })
+  }
+
+  // Same rounding as PaceFormatter and Cycling#calculate_average_speed.
+  calculate() {
+    const duration = Number(this.durationTarget.value)
+    const distance = Number(this.distanceTarget.value)
+    const ready = duration > 0 && distance > 0
+
+    this.paceTarget.value = ready ? this.formatPace(duration, distance) : ""
+    this.speedTarget.value = ready ? Math.round((distance / (duration / 60)) * 10) / 10 : ""
+  }
+
+  formatPace(duration, distance) {
+    const seconds = Math.round((duration * 60) / distance)
+    return `${Math.floor(seconds / 60)}'${String(seconds % 60).padStart(2, "0")}"`
   }
 
   toggle(element, visible) {

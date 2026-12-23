@@ -163,12 +163,13 @@ RSpec.describe Workout, type: :model do
       expect(cycling).to be_valid
     end
 
-    it 'stores avg_speed exactly as entered (no conversion)' do
-      user = create(:user, distance_unit: Units::DISTANCES::MI)
-      cycling = create(:cycling, user: user, distance_unit: Units::DISTANCES::MI)
-      cycling.details.avg_speed = 18.64
-      expect(cycling.details.avg_speed).to eq(18.64)
-      expect(cycling.distance_unit).to eq(Units::DISTANCES::MI)
+    it 'calculates average speed before save, in the distance unit of the workout' do
+      cycling = build(:cycling, duration: 45, distance: 20, distance_unit: Units::DISTANCES::MI)
+      cycling.details.avg_speed = 99
+
+      cycling.save!
+
+      expect(cycling.reload.details.avg_speed).to eq(26.7)
     end
 
     it 'is invalid without distance' do

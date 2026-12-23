@@ -24,23 +24,20 @@
   <% elsif kind == :count %>
     <%= number_field_tag input[:name], input[:value], id: input[:id], min: 0, step: 1, inputmode: 'numeric',
                          placeholder: '0', class: 'tw-input' %>
-  <% elsif kind == :pace %>
+  <% elsif %i[pace speed].include?(kind) %>
     <div class="fit-affix">
-      <%= text_field_tag input[:name], input[:value], id: input[:id], readonly: true, disabled: true, placeholder: '—',
-                         data: { workout_form_locked: true }, aria: { describedby: "#{input[:id]}_hint" } %>
-      <%= tag.span t('workout.form.units.pace', unit: workout.distance_unit), class: 'fit-affix__unit',
-                   data: unit_label_data('distance', 'workout.form.units.pace') %>
+      <%= text_field_tag input[:name], input[:value], type: (kind == :speed ? 'number' : 'text'), id: input[:id],
+                         readonly: true, disabled: true, placeholder: '—',
+                         data: { workout_form_locked: true, workout_form_target: kind },
+                         aria: { describedby: "#{input[:id]}_hint" } %>
+      <%= tag.span t("workout.form.units.#{kind}", unit: workout.distance_unit), class: 'fit-affix__unit',
+                   data: unit_label_data('distance', "workout.form.units.#{kind}") %>
     </div>
-    <p id="<%= input[:id] %>_hint" class="fit-field-hint"><%= t('workout.form.pace_hint') %></p>
+    <p id="<%= input[:id] %>_hint" class="fit-field-hint"><%= t('workout.form.calculated_hint') %></p>
   <% else %>
     <div class="fit-affix">
       <%= number_field_tag input[:name], input[:value], id: input[:id], min: 0, step: :any, inputmode: 'decimal', placeholder: '0' %>
-      <% if kind == :speed %>
-        <%= tag.span t('workout.form.units.speed', unit: workout.distance_unit), class: 'fit-affix__unit',
-                     data: unit_label_data('distance', 'workout.form.units.speed') %>
-      <% else %>
-        <%= tag.span workout.weight_unit, class: 'fit-affix__unit', data: unit_suffix_data('weight') %>
-      <% end %>
+      <%= tag.span workout.weight_unit, class: 'fit-affix__unit', data: unit_suffix_data('weight') %>
     </div>
   <% end %>
 </div>
