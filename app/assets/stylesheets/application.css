@@ -1212,8 +1212,8 @@ select.tw-input option {
 
 .field_with_errors > .tw-input,
 .fit-affix:has(.field_with_errors) {
-  border-color: var(--form-error-border);
-  box-shadow: 0 0 0 1px var(--form-error-border);
+  border-color: var(--form-error-text);
+  box-shadow: 0 0 0 1px var(--form-error-text);
 }
 
 /* Sport picker: radio tiles tinted by the sport colour */

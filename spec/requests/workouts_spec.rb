@@ -328,6 +328,7 @@ RSpec.describe '/workouts', type: :request do
 
         expect(response).to have_http_status(:unprocessable_content)
         expect(response.body).to include('id="error_explanation"')
+        assert_select '.field_with_errors input[name="workout[duration]"]'
       end
 
       it "returns not found when updating another user's workout" do
