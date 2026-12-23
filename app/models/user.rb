@@ -48,7 +48,7 @@ class User < ApplicationRecord
   enum :account_type, { free: 0, premium: 1, professional: 2, admin: 3 }, prefix: true, validate: true
   enum :professional_type, { nutritionist: 0, physical_educator: 1 }, prefix: true
 
-  before_validation :parse_height_in_feet, if: :height_unit_ft?
+  before_validation :parse_height
 
   WorkoutType::MAPPING.each_key do |workout_type|
     define_method workout_type.to_s do
@@ -60,11 +60,8 @@ class User < ApplicationRecord
     end
   end
 
-  def height=(value)
-    super(value.is_a?(String) ? value.tr(',', '.') : value)
-  end
-
-  def send_devise_notification(...)
+  # Devise e-mails use the account language, not the browser's.
+  def send_devise_notification(notification, *args)
     I18n.with_locale(locale) { super }
   end
 
@@ -120,12 +117,13 @@ class User < ApplicationRecord
     end
   end
 
-  # Accepts 5'9" as well as decimal feet; unparseable input is kept so validation reports it.
-  def parse_height_in_feet
-    raw_height = height_before_type_cast
-    return unless raw_height.is_a?(String)
+  # Accepts a decimal comma and, in feet, 5'9"; unparseable input is kept so validation reports it.
+  def parse_height
+    typed = height_before_type_cast
+    return unless typed.is_a?(String)
 
-    parsed = FeetAndInches.parse(raw_height)
-    self.height = parsed if parsed
+    typed = typed.tr(',', '.')
+    typed = FeetAndInches.parse(typed) || typed if height_unit_ft?
+    self.height = typed
   end
 end
