@@ -699,6 +699,9 @@ en:
     meal_streak_broken:
       title: "Sequence broken"
       body: "Your meal diary streak was broken. Start a new streak today."
+    professional_invitation:
+      title: "Professional access invitation"
+      body: "A professional wants to access your health data. Review and approve or reject the invitation."
   training_zones:
     eyebrow: "Heart-rate training"
     title: "Training Zones"

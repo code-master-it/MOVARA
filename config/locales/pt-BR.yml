@@ -751,6 +751,9 @@ pt-BR:
     meal_streak_broken:
       title: "Sequência interrompida"
       body: "Sua sequência no diário alimentar foi interrompida. Comece uma nova hoje."
+    professional_invitation:
+      title: "Convite de acesso profissional"
+      body: "Um profissional deseja acessar seus dados de saúde. Revise e aprove ou rejeite o convite."
   training_zones:
     eyebrow: "Treino por frequência cardíaca"
     title: "Zonas de treino"

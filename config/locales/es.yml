@@ -751,6 +751,9 @@ es:
     meal_streak_broken:
       title: "Racha interrumpida"
       body: "Tu racha en el diario de comidas se interrumpió. Empieza una nueva hoy."
+    professional_invitation:
+      title: "Invitación de acceso profesional"
+      body: "Un profesional quiere acceder a tus datos de salud. Revisa y aprueba o rechaza la invitación."
   training_zones:
     eyebrow: "Entrenamiento por frecuencia cardíaca"
     title: "Zonas de entrenamiento"

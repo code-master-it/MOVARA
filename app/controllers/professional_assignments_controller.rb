@@ -71,8 +71,6 @@ class ProfessionalAssignmentsController < ApplicationController
       action_key: "professional_invitation-#{invitation.id}"
     ) do |notification|
       notification.category = :invitation
-      notification.title = t('professional_invitation.notification_title')
-      notification.body = t('professional_invitation.notification_body', name: current_user.name)
     end
   end
 
