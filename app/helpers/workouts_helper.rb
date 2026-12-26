@@ -5,8 +5,8 @@
 # detail fields of the workout form.
 module WorkoutsHelper
   # Each sport's optional fields, by kind: count (whole number), text, choice
-  # (one of a model's styles), pace (worked out on save), speed and weight
-  # (a number with its unit).
+  # (one of a model's styles), pace and speed (read-only, worked out from
+  # distance and duration) and weight (a number with its unit).
   DETAIL_FIELDS = {
     running: [{ attribute: :avg_pace, kind: :pace }],
     walking: [{ attribute: :steps, kind: :count }],

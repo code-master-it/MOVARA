@@ -1,4 +1,4 @@
-<%= form_with(model: workout, url: workout.persisted? ? workout_path(workout) : workouts_path, class: 'fit-form', data: { controller: 'workout-form unit-label' }) do |form| %>
+<%= form_with(model: workout, url: workout.persisted? ? workout_path(workout) : workouts_path, class: 'fit-form', data: { controller: 'workout-form unit-label', action: 'input->workout-form#calculate' }) do |form| %>
   <%= form.hidden_field :workout_plan_session_id %>
 
   <section class="fit-form-section">
@@ -48,7 +48,7 @@
         <%= form.label :duration, t('workout.form.fields.duration'), class: 'tw-label' %>
         <div class="fit-affix">
           <%= form.number_field :duration, step: :any, min: 1, inputmode: 'decimal', required: true, placeholder: '0',
-                                aria: { describedby: 'workout_duration_unit' } %>
+                                data: { workout_form_target: 'duration' }, aria: { describedby: 'workout_duration_unit' } %>
           <span id="workout_duration_unit" class="fit-affix__unit"><%= t('workout.form.units.minutes') %></span>
         </div>
       </div>
@@ -60,7 +60,8 @@
                                            legend: t('workout.form.distance_unit'), key: 'distance' %>
         </div>
         <div class="fit-affix">
-          <%= form.number_field :distance, step: :any, min: 0, inputmode: 'decimal', placeholder: '0' %>
+          <%= form.number_field :distance, step: :any, min: 0, inputmode: 'decimal', placeholder: '0',
+                                data: { workout_form_target: 'distance' } %>
           <%= tag.span workout.distance_unit, class: 'fit-affix__unit', data: unit_suffix_data('distance') %>
         </div>
       </div>

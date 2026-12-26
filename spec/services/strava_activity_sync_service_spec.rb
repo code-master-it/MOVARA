@@ -140,6 +140,7 @@ RSpec.describe StravaActivitySyncService do
       workout = user.workouts.find_by!(strava_activity_id: 444_444)
       expect(workout).to be_a(Cycling)
       expect(workout.duration).to eq(60.0)
+      expect(workout.details.avg_speed).to eq(30.0)
       expect(user.workouts.where(strava_activity_id: 444_444).count).to eq(1)
     end
 

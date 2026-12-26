@@ -1201,6 +1201,17 @@ select.tw-input option {
   font-size: 0.875rem;
 }
 
+/* Asterisk on every required field, read from the input itself. Selects that
+   always hold a value use aria-required: Rails adds a blank option to required ones. */
+:is(div, article):has(
+  > :is(:required, [aria-required="true"]),
+  > .field_with_errors > :is(:required, [aria-required="true"]),
+  > .fit-affix :required
+) .tw-label::after {
+  content: " *";
+  color: var(--form-error-text);
+}
+
 .field_with_errors {
   display: contents;
 }
@@ -1212,8 +1223,8 @@ select.tw-input option {
 
 .field_with_errors > .tw-input,
 .fit-affix:has(.field_with_errors) {
-  border-color: var(--form-error-border);
-  box-shadow: 0 0 0 1px var(--form-error-border);
+  border-color: var(--form-error-text);
+  box-shadow: 0 0 0 1px var(--form-error-text);
 }
 
 /* Sport picker: radio tiles tinted by the sport colour */
@@ -2168,26 +2179,16 @@ input[type="time"] {
   background: var(--text-secondary, rgba(148, 163, 184, 0.5));
 }
 
-/* Meal form contextual highlight */
-.fit-meal-card,
-.fit-meal-food-card {
+/* Highlights the meal or planned session being filled in */
+.fit-nested-item {
   transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
 }
 
-.fit-meal-card:hover,
-.fit-meal-card:focus-within,
-.fit-meal-food-card:hover,
-.fit-meal-food-card:focus-within {
-  border-color: color-mix(in srgb, var(--stat-icon-weight) 72%, var(--surface-card-border) 28%);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--stat-icon-weight) 25%, transparent);
-  background-color: color-mix(in srgb, var(--surface-muted) 85%, var(--stat-icon-weight) 15%);
-}
-
-:root[data-theme="dark"] .fit-meal-card:hover,
-:root[data-theme="dark"] .fit-meal-card:focus-within,
-:root[data-theme="dark"] .fit-meal-food-card:hover,
-:root[data-theme="dark"] .fit-meal-food-card:focus-within {
-  background-color: color-mix(in srgb, var(--surface-muted) 88%, var(--stat-icon-weight) 12%);
+.fit-nested-item:hover,
+.fit-nested-item:focus-within {
+  border-color: var(--action-primary);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--focus-ring) 25%, transparent);
+  background-color: var(--action-soft-bg);
 }
 
 .fit-nav-link-accent-warm {

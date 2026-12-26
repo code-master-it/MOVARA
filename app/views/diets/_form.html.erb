@@ -26,7 +26,7 @@
         <div>
           <%= form.label :initial_weight, t('diet.form.initial_weight'), class: 'tw-label' %>
           <div class="fit-affix">
-            <%= form.number_field :initial_weight, step: 0.1, min: 0, inputmode: 'decimal', placeholder: '0' %>
+            <%= form.number_field :initial_weight, required: true, step: 0.1, min: 0, inputmode: 'decimal', placeholder: '0' %>
             <%= tag.span diet.weight_unit, class: 'fit-affix__unit', data: unit_suffix_data('weight') %>
           </div>
         </div>
@@ -34,7 +34,7 @@
         <div>
           <%= form.label :target_weight, t('diet.form.target_weight'), class: 'tw-label' %>
           <div class="fit-affix">
-            <%= form.number_field :target_weight, step: 0.1, min: 0, inputmode: 'decimal', placeholder: '0' %>
+            <%= form.number_field :target_weight, required: true, step: 0.1, min: 0, inputmode: 'decimal', placeholder: '0' %>
             <%= tag.span diet.weight_unit, class: 'fit-affix__unit', data: unit_suffix_data('weight') %>
           </div>
         </div>

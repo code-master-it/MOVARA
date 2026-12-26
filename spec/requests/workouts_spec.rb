@@ -174,6 +174,13 @@ RSpec.describe '/workouts', type: :request do
         assert_select %(input[name="workout[workout_date]"][value="#{Date.current.iso8601}"])
       end
 
+      it 'shows pace and speed as read-only fields' do
+        get new_workout_path
+
+        assert_select 'input#workout_running_avg_pace[readonly][disabled]'
+        assert_select 'input#workout_cycling_avg_speed[readonly][disabled]'
+      end
+
       it 'preselects the preferred units' do
         user.update!(distance_unit: MeasurementUnits::DISTANCES::MI, weight_unit: MeasurementUnits::WEIGHTS::LBS)
 
@@ -321,6 +328,7 @@ RSpec.describe '/workouts', type: :request do
 
         expect(response).to have_http_status(:unprocessable_content)
         expect(response.body).to include('id="error_explanation"')
+        assert_select '.field_with_errors input[name="workout[duration]"]'
       end
 
       it "returns not found when updating another user's workout" do
