@@ -4,6 +4,7 @@
     <nav class="landing-nav__links" aria-label="Navegação principal">
       <a href="#experiencia">A experiência</a>
       <a href="#recursos">O que você encontra</a>
+      <a href="#planos">Planos</a>
     </nav>
     <div class="landing-nav__actions">
       <%= link_to "Entrar", new_user_session_path, class: "landing-login" %>
@@ -138,6 +139,8 @@
         </article>
       </div>
     </section>
+
+    <%= render 'landing/plans' %>
 
     <section class="landing-closer" data-reveal>
       <div class="landing-closer__orb" aria-hidden="true"></div>
