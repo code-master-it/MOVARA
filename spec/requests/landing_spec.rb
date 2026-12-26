@@ -13,6 +13,7 @@ RSpec.describe 'Public landing page', type: :request do
       I18n.t('plans.tiers.free'), I18n.t('plans.tiers.premium'), I18n.t('plans.payment_notice')
     )
     expect(response.body).to include('href="/plans"', I18n.t('plans.features.tracking'))
+    expect(response.body).to include('data-action="theme-choice#toggle"')
   end
 
   it 'is available while signed in' do

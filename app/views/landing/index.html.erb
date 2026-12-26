@@ -7,6 +7,9 @@
       <a href="#planos">Planos</a>
     </nav>
     <div class="landing-nav__actions">
+      <button class="landing-theme-toggle" type="button" data-controller="theme-choice" data-theme-choice-target="toggle" data-action="theme-choice#toggle" aria-label="Alternar tema" title="Alternar tema">
+        <span aria-hidden="true">◐</span>
+      </button>
       <%= link_to "Entrar", new_user_session_path, class: "landing-login" %>
       <%= link_to "Criar minha conta", new_user_registration_path, class: "landing-button landing-button--nav" %>
     </div>
