@@ -16,6 +16,7 @@ RSpec.describe '/dashboard', type: :request do
         expect(response.body).to include(
           'Seu corpo.', 'Sua evolução.', new_user_registration_path, new_user_session_path
         )
+        expect(response.body).to include(I18n.t('plans.tiers.free'), 'href="/plans"')
       end
     end
   end

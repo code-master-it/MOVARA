@@ -9,6 +9,16 @@ class ApplicationController < ActionController::Base
 
   protected
 
+  def assign_landing_page_data
+    @tiers = PlansController::PLANS_CATALOG.group_by { |plan| plan[:tier] }
+    @current_tier = current_user&.account_type&.to_sym
+  end
+
+  def render_landing_page
+    assign_landing_page_data
+    render 'landing/index', layout: 'marketing'
+  end
+
   def configure_permitted_parameters
     permit_sign_up_parameters
     permit_account_update_parameters

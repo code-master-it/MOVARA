@@ -4,7 +4,6 @@ class LandingController < ApplicationController
   layout 'marketing'
 
   def index
-    @tiers = PlansController::PLANS_CATALOG.group_by { |plan| plan[:tier] }
-    @current_tier = current_user&.account_type&.to_sym
+    assign_landing_page_data
   end
 end
