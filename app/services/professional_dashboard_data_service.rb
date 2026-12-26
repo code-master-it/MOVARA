@@ -43,15 +43,18 @@ class ProfessionalDashboardDataService
   def client_summaries(clients)
     data = bulk_client_data(clients.map(&:id))
 
-    clients.map do |client|
-      {
-        client:,
-        recent_weight: data[:weights][client.id],
-        recent_workout: data[:workouts][client.id],
-        active_diet: data[:diets][client.id],
-        active_workout_plan: data[:plans][client.id]
-      }
-    end
+    clients.map { |client| client_summary(client, data) }
+  end
+
+  def client_summary(client, data)
+    {
+      client:,
+      assignment: client.professional_assignment,
+      recent_weight: data[:weights][client.id],
+      recent_workout: data[:workouts][client.id],
+      active_diet: data[:diets][client.id],
+      active_workout_plan: data[:plans][client.id]
+    }
   end
 
   def bulk_client_data(client_ids)

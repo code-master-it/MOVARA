@@ -10,8 +10,8 @@ class ProfessionalAssignmentsController < ApplicationController
 
     if client
       if client.id == current_user.id
-        return redirect_to root_path,
-                       notice: t('professional_assignment.invitation_requested')
+        notice = t('professional_assignment.invitation_requested')
+        return redirect_to root_path, notice:
       end
 
       create_invitation(client)
@@ -24,11 +24,14 @@ class ProfessionalAssignmentsController < ApplicationController
     assignment = ProfessionalAssignment.find_by(id: params[:id])
     return client_not_found unless assignment
 
-    unless assignment_belongs_to_current_user?(assignment)
+    if assignment.client_id == current_user.id
+      remove_assignment_by_client(assignment)
+    elsif assignment_belongs_to_current_user?(assignment)
+      remove_current_professional(assignment)
+    else
       return redirect_to root_path, alert: t('professional_assignment.unauthorized')
     end
 
-    remove_current_professional(assignment)
     redirect_to root_path, notice: t('professional_assignment.removed', name: assignment.client.name)
   end
 
@@ -120,6 +123,10 @@ class ProfessionalAssignmentsController < ApplicationController
     else
       assignment.destroy!
     end
+  end
+
+  def remove_assignment_by_client(assignment)
+    assignment.destroy!
   end
 
   def assign_professional(invitation)

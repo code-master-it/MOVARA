@@ -110,6 +110,17 @@
                   <% end %>
                 <% end %>
               <% end %>
+              <% assignment = summary[:assignment] %>
+              <% if assignment %>
+                <%= button_to professional_assignment_path(assignment),
+                              method: :delete,
+                              data: { turbo_confirm: t('professional_assignment.remove_link_confirmation') },
+                              class: "fit-icon-btn fit-icon-btn-delete",
+                              title: t('professional_assignment.remove_link'),
+                              aria: { label: t('professional_assignment.remove_link') } do %>
+                  <i class="fa fa-user-xmark text-lg" aria-hidden="true"></i>
+                <% end %>
+              <% end %>
             </td>
           </tr>
         <% end %>

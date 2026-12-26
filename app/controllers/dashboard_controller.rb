@@ -18,6 +18,7 @@ class DashboardController < ApplicationController
   end
 
   def assign_dashboard_data
+    @professional_assignment = current_user.professional_assignment
     assign_presenter_data
     assign_week_data
     assign_weight_data
@@ -107,17 +108,7 @@ class DashboardController < ApplicationController
     @professional_active_plans_count = data[:active_plans_count]
     @professional_client_summaries = data[:client_summaries]
 
-    @professional_pending_invitations = if current_user.valid_nutritionist?
-                                          current_user.nutritionist_invitations.pending
-                                                       .includes(:client)
-                                                       .order(created_at: :desc)
-                                        elsif current_user.valid_physical_educator?
-                                          current_user.physical_educator_invitations.pending
-                                                       .includes(:client)
-                                                       .order(created_at: :desc)
-                                        else
-                                          ProfessionalInvitation.none
-                                        end
+    @professional_pending_invitations = pending_professional_invitations
   end
 
   private
@@ -132,5 +123,17 @@ class DashboardController < ApplicationController
 
   def professional_dashboard?
     current_user.valid_nutritionist? || current_user.valid_physical_educator?
+  end
+
+  def pending_professional_invitations
+    relation = if current_user.valid_nutritionist?
+                 current_user.nutritionist_invitations
+               elsif current_user.valid_physical_educator?
+                 current_user.physical_educator_invitations
+               else
+                 ProfessionalInvitation.none
+               end
+
+    relation.pending.includes(:client).order(created_at: :desc)
   end
 end

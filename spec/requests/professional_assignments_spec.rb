@@ -230,6 +230,22 @@ RSpec.describe 'Professional assignments', type: :request do
       expect(ProfessionalAssignment.exists?(assignment.id)).to be(false)
       expect(flash[:notice]).to include(client.name)
     end
+
+    it 'allows the client to remove the entire assignment' do
+      professional = nutritionist
+      physical_educator = educator('789')
+      client = create(:user)
+      assignment = create(:professional_assignment,
+                          client:, nutritionist: professional,
+                          physical_educator:)
+      sign_in client
+
+      delete professional_assignment_path(assignment)
+
+      expect(response).to redirect_to(root_path)
+      expect(ProfessionalAssignment.exists?(assignment.id)).to be(false)
+      expect(flash[:notice]).to include(client.name)
+    end
   end
 
   describe 'Professional invitations' do
