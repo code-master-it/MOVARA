@@ -110,6 +110,17 @@
                   <% end %>
                 <% end %>
               <% end %>
+              <% assignment = summary[:assignment] %>
+              <% if assignment %>
+                <%= button_to professional_assignment_path(assignment),
+                              method: :delete,
+                              data: { turbo_confirm: t('professional_assignment.remove_link_confirmation') },
+                              class: "fit-icon-btn fit-icon-btn-delete",
+                              title: t('professional_assignment.remove_link'),
+                              aria: { label: t('professional_assignment.remove_link') } do %>
+                  <i class="fa fa-user-xmark text-lg" aria-hidden="true"></i>
+                <% end %>
+              <% end %>
             </td>
           </tr>
         <% end %>
@@ -119,5 +130,32 @@
 
   <% if @professional_clients.empty? %>
     <p class="mt-4 text-sm fit-text-secondary"><%= t('professional_dashboard.no_clients') %></p>
+  <% end %>
+
+  <div class="mb-6 rounded-xl border fit-border-subtle fit-surface-card p-4">
+    <%= form_with url: professional_assignments_path, method: :post, class: "flex flex-col sm:flex-row gap-3 sm:items-end" do |form| %>
+      <div class="flex-1">
+        <%= form.label :email, t('professional_assignment.email'), class: "tw-label" %>
+        <%= form.email_field :email, required: true, placeholder: t('professional_assignment.email_placeholder'), class: "tw-input" %>
+      </div>
+      <%= form.submit t('professional_assignment.invite_client'), class: "tw-btn-primary rounded-lg" %>
+    <% end %>
+  </div>
+
+  <% if @professional_pending_invitations.any? %>
+    <section class="mb-6 rounded-xl border fit-border-subtle fit-surface-card p-4">
+      <h2 class="mb-3 font-semibold fit-text-primary"><%= t('professional_assignment.pending_invitations') %></h2>
+      <div class="grid gap-2">
+        <% @professional_pending_invitations.each do |invitation| %>
+          <div class="flex items-center justify-between gap-3 rounded-lg border fit-border-subtle px-3 py-2">
+            <div>
+              <p class="font-semibold fit-text-primary"><%= invitation.client.name %></p>
+              <p class="text-xs fit-text-secondary"><%= t('professional_assignment.waiting_for_approval') %></p>
+            </div>
+            <%= button_to t('professional_assignment.cancel_invitation'), cancel_professional_invitation_path(invitation), method: :patch, class: "tw-btn fit-nav-link fit-nav-link-neutral rounded-lg px-3 py-2 text-xs" %>
+          </div>
+        <% end %>
+      </div>
+    </section>
   <% end %>
 </section>

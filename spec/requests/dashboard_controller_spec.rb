@@ -280,6 +280,24 @@ RSpec.describe '/dashboard', type: :request do
         expect(response.body).to include(I18n.t('workout_plan.title'))
         expect(response.body).to include('fit-stat-value">1</p>')
       end
+
+      it 'shows connected professionals and removal confirmation for a client' do
+        nutritionist = create(:user,
+                              account_type: :professional,
+                              professional_type: :nutritionist,
+                              country_code: 'BR',
+                              professional_credential: 'CRN',
+                              professional_registration_number: '123')
+        assignment = create(:professional_assignment, client: user, nutritionist:)
+
+        get root_path
+
+        expect(response).to be_successful
+        expect(response.body).to include(I18n.t('professional_assignment.connected_professionals'))
+        expect(response.body).to include(I18n.t('professional_assignment.remove_link'))
+        expect(response.body).to include(I18n.t('professional_assignment.remove_all_confirmation'))
+        expect(response.body).to include(professional_assignment_path(assignment))
+      end
     end
   end
 
@@ -328,7 +346,7 @@ RSpec.describe '/dashboard', type: :request do
       expect(response.body).to include(I18n.t('professional_dashboard.view_diet'))
       expect(response.body).to include(I18n.t('edit'))
       expect(response.body).to include(diet_path(diet, user_id: client.id))
-      expect(response.body).not_to include(I18n.t('dashboard.description'))
+      expect(response.body).to include(I18n.t('professional_assignment.remove_link'))
     end
 
     it 'shows assigned physical educator clients and active workout plans' do

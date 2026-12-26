@@ -7,21 +7,21 @@ class ProfessionalAssignmentsController < ApplicationController
     return unauthorized unless professional_user?
 
     client = find_client
-    return client_not_found unless client
-    return self_assignment if client.id == current_user.id
+    return self_invitation if client&.id == current_user.id
 
-    save_assignment(client)
+    response = process_invitation(client)
+    return response if response
+
+    redirect_to root_path, notice: t('professional_assignment.invitation_requested')
   end
 
   def destroy
     assignment = ProfessionalAssignment.find_by(id: params[:id])
     return client_not_found unless assignment
 
-    unless assignment_belongs_to_current_user?(assignment)
-      return redirect_to root_path, alert: t('professional_assignment.unauthorized')
-    end
+    result = ProfessionalAssignmentRemovalService.new(current_user, assignment).call
+    return redirect_to root_path, alert: t('professional_assignment.unauthorized') if result == :unauthorized
 
-    remove_current_professional(assignment)
     redirect_to root_path, notice: t('professional_assignment.removed', name: assignment.client.name)
   end
 
@@ -38,48 +38,12 @@ class ProfessionalAssignmentsController < ApplicationController
     User.find_by('LOWER(email) = ?', email.downcase)
   end
 
-  def save_assignment(client)
-    assignment = ProfessionalAssignment.find_or_initialize_by(client:)
-
-    return redirect_to root_path, alert: occupied_slot_message if professional_slot_occupied?(assignment)
-
-    assign_professional(assignment)
-
-    if assignment.save
-      redirect_to root_path, notice: t('professional_assignment.linked', name: client.name)
-    else
-      redirect_to root_path, alert: assignment.errors.full_messages.to_sentence
-    end
-  end
-
-  def professional_slot_occupied?(assignment)
+  def assignment_professional_present?(assignment)
     if current_user.valid_nutritionist?
-      assignment.nutritionist_id.present? && assignment.nutritionist_id != current_user.id
-    elsif current_user.valid_physical_educator?
-      assignment.physical_educator_id.present? && assignment.physical_educator_id != current_user.id
+      assignment.nutritionist_id == current_user.id
     else
-      false
+      assignment.physical_educator_id == current_user.id
     end
-  end
-
-  def occupied_slot_message
-    if current_user.valid_nutritionist?
-      t('professional_assignment.nutritionist_slot_occupied')
-    else
-      t('professional_assignment.physical_educator_slot_occupied')
-    end
-  end
-
-  def assign_professional(assignment)
-    if current_user.valid_nutritionist?
-      assignment.nutritionist = current_user
-    elsif current_user.valid_physical_educator?
-      assignment.physical_educator = current_user
-    end
-  end
-
-  def unauthorized
-    redirect_to root_path, alert: t('professional_assignment.unauthorized')
   end
 
   def client_not_found
@@ -95,17 +59,26 @@ class ProfessionalAssignmentsController < ApplicationController
       (current_user.valid_physical_educator? && assignment.physical_educator_id == current_user.id)
   end
 
-  def remove_current_professional(assignment)
-    if current_user.valid_nutritionist?
-      assignment.nutritionist = nil
-    elsif current_user.valid_physical_educator?
-      assignment.physical_educator = nil
-    end
+  def unauthorized
+    redirect_to root_path, alert: t('professional_assignment.unauthorized')
+  end
 
-    if assignment.nutritionist_id || assignment.physical_educator_id
-      assignment.save!
-    else
-      assignment.destroy!
+  def process_invitation(client)
+    return unless client
+
+    result = ProfessionalInvitationCreationService.new(current_user, client).call
+    occupied_slot_redirect(result)
+  end
+
+  def occupied_slot_redirect(result)
+    if result == :nutritionist_slot_occupied
+      redirect_to root_path, alert: t('professional_assignment.nutritionist_slot_occupied')
+    elsif result == :educator_slot_occupied
+      redirect_to root_path, alert: t('professional_assignment.physical_educator_slot_occupied')
     end
+  end
+
+  def self_invitation
+    redirect_to root_path, notice: t('professional_assignment.invitation_requested')
   end
 end
