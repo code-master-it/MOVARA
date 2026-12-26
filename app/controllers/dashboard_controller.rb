@@ -1,7 +1,8 @@
 # frozen_string_literal: true
 
 class DashboardController < ApplicationController
-  before_action :authenticate_user!
+  before_action(only: :index) { render 'landing/index', layout: 'marketing' unless user_signed_in? }
+  before_action :authenticate_user!, unless: -> { action_name == 'index' && !user_signed_in? }
 
   def index
     filters = ::DashboardFilters.new(params)

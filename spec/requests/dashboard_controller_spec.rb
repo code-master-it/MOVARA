@@ -9,9 +9,13 @@ RSpec.describe '/dashboard', type: :request do
 
   describe 'when user is not signed in' do
     describe 'GET /index' do
-      it 'redirects to the index' do
+      it 'shows the public landing page with sign-up and sign-in links' do
         get root_path
-        expect(response).to have_http_status(302)
+
+        expect(response).to be_successful
+        expect(response.body).to include(
+          'Seu corpo.', 'Sua evolução.', new_user_registration_path, new_user_session_path
+        )
       end
     end
   end
