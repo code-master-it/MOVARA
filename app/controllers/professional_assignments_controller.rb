@@ -7,10 +7,17 @@ class ProfessionalAssignmentsController < ApplicationController
     return unauthorized unless professional_user?
 
     client = find_client
-    return client_not_found unless client
-    return self_assignment if client.id == current_user.id
 
-    save_assignment(client)
+    if client
+      if client.id == current_user.id
+        return redirect_to root_path,
+                       notice: t('professional_assignment.invitation_requested')
+      end
+
+      create_invitation(client)
+    end
+
+    redirect_to root_path, notice: t('professional_assignment.invitation_requested')
   end
 
   def destroy
@@ -38,43 +45,49 @@ class ProfessionalAssignmentsController < ApplicationController
     User.find_by('LOWER(email) = ?', email.downcase)
   end
 
-  def save_assignment(client)
-    assignment = ProfessionalAssignment.find_or_initialize_by(client:)
+  def create_invitation(client)
+    assignment = ProfessionalAssignment.find_by(client:)
+    return if occupied_slot?(assignment)
 
-    return redirect_to root_path, alert: occupied_slot_message if professional_slot_occupied?(assignment)
+    existing = if current_user.valid_nutritionist?
+                 ProfessionalInvitation.pending.find_by(client:, nutritionist: current_user)
+               else
+                 ProfessionalInvitation.pending.find_by(client:, physical_educator: current_user)
+               end
+    return if existing
 
-    assign_professional(assignment)
+    return if assignment && assignment_professional_present?(assignment)
 
-    if assignment.save
-      redirect_to root_path, notice: t('professional_assignment.linked', name: client.name)
-    else
-      redirect_to root_path, alert: assignment.errors.full_messages.to_sentence
+    invitation = ProfessionalInvitation.new(client:)
+    assign_professional(invitation)
+
+    return unless invitation.save
+
+    client.notifications.find_or_create_by!(
+      action_type: 'professional_invitation',
+      action_key: "professional_invitation-#{invitation.id}"
+    ) do |notification|
+      notification.category = :invitation
+      notification.title = t('professional_invitation.notification_title')
+      notification.body = t('professional_invitation.notification_body', name: current_user.name)
     end
   end
 
-  def professional_slot_occupied?(assignment)
+  def occupied_slot?(assignment)
+    return false unless assignment
+
     if current_user.valid_nutritionist?
       assignment.nutritionist_id.present? && assignment.nutritionist_id != current_user.id
-    elsif current_user.valid_physical_educator?
+    else
       assignment.physical_educator_id.present? && assignment.physical_educator_id != current_user.id
-    else
-      false
     end
   end
 
-  def occupied_slot_message
+  def assignment_professional_present?(assignment)
     if current_user.valid_nutritionist?
-      t('professional_assignment.nutritionist_slot_occupied')
+      assignment.nutritionist_id == current_user.id
     else
-      t('professional_assignment.physical_educator_slot_occupied')
-    end
-  end
-
-  def assign_professional(assignment)
-    if current_user.valid_nutritionist?
-      assignment.nutritionist = current_user
-    elsif current_user.valid_physical_educator?
-      assignment.physical_educator = current_user
+      assignment.physical_educator_id == current_user.id
     end
   end
 
@@ -106,6 +119,14 @@ class ProfessionalAssignmentsController < ApplicationController
       assignment.save!
     else
       assignment.destroy!
+    end
+  end
+
+  def assign_professional(invitation)
+    if current_user.valid_nutritionist?
+      invitation.nutritionist = current_user
+    elsif current_user.valid_physical_educator?
+      invitation.physical_educator = current_user
     end
   end
 end

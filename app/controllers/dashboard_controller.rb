@@ -106,6 +106,18 @@ class DashboardController < ApplicationController
     @professional_client_count = data[:client_count]
     @professional_active_plans_count = data[:active_plans_count]
     @professional_client_summaries = data[:client_summaries]
+
+    @professional_pending_invitations = if current_user.valid_nutritionist?
+                                          current_user.nutritionist_invitations.pending
+                                                       .includes(:client)
+                                                       .order(created_at: :desc)
+                                        elsif current_user.valid_physical_educator?
+                                          current_user.physical_educator_invitations.pending
+                                                       .includes(:client)
+                                                       .order(created_at: :desc)
+                                        else
+                                          ProfessionalInvitation.none
+                                        end
   end
 
   private

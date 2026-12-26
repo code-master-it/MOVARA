@@ -10,6 +10,9 @@ class NotificationsController < ApplicationController
       StreakNotificationService.new(current_user).call
       @notifications = current_user.notifications.recent.limit(20)
     end
+    @pending_invitations = current_user.professional_invitations.pending
+                                      .includes(:nutritionist, :physical_educator)
+                                      .order(created_at: :desc)
   end
 
   def mark_read

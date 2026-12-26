@@ -3,7 +3,7 @@
 class Notification < ApplicationRecord
   belongs_to :user
 
-  enum :category, { weight: 'weight', workout: 'workout', streak: 'streak' },
+  enum :category, { weight: 'weight', workout: 'workout', streak: 'streak', invitation: 'invitation' },
        prefix: true, validate: true
 
   validates :action_type, :action_key, presence: true
