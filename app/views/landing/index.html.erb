@@ -1,0 +1,164 @@
+<div class="landing" data-controller="landing-motion">
+  <header class="landing-nav">
+    <a class="landing-brand" href="#inicio" aria-label="MOVARA — início">MOVARA<span>®</span></a>
+    <nav class="landing-nav__links" aria-label="Navegação principal">
+      <a href="#experiencia">A experiência</a>
+      <a href="#recursos">O que você encontra</a>
+      <a href="#planos">Planos</a>
+    </nav>
+    <div class="landing-nav__actions">
+      <button class="landing-theme-toggle" type="button" data-controller="theme-choice" data-theme-choice-target="toggle" data-action="theme-choice#toggle" aria-label="Alternar tema" title="Alternar tema">
+        <span aria-hidden="true">◐</span>
+      </button>
+      <%= link_to "Entrar", new_user_session_path, class: "landing-login" %>
+      <%= link_to "Criar minha conta", new_user_registration_path, class: "landing-button landing-button--nav" %>
+    </div>
+  </header>
+
+  <main>
+    <section class="landing-hero" id="inicio" data-landing-motion-target="hero">
+      <div class="landing-hero__copy">
+        <p class="landing-eyebrow"><span></span> MOVIMENTO COM INTENÇÃO</p>
+        <h1>Seu corpo.<br>Seu ritmo.<br><em>Sua evolução.</em></h1>
+        <p class="landing-hero__lead">Treino, alimentação e progresso conectados em uma experiência feita para acompanhar você — em cada fase da sua jornada.</p>
+        <div class="landing-hero__actions">
+          <%= link_to new_user_registration_path, class: "landing-button landing-button--primary" do %>
+            Comece sua jornada <span aria-hidden="true">↗</span>
+          <% end %>
+          <a class="landing-text-link" href="#experiencia">Conheça a MOVARA <span aria-hidden="true">↓</span></a>
+        </div>
+        <div class="landing-proof"><span class="landing-proof__avatars" aria-hidden="true"><i>M</i><i>V</i><i>+</i></span><span>Um espaço para construir<br><strong>hábitos que ficam.</strong></span></div>
+      </div>
+
+      <div class="landing-hero__visual" aria-label="Atleta em treinamento, representando uma jornada de movimento e bem-estar">
+        <div class="landing-hero__halo"></div>
+        <figure class="landing-photo landing-photo--main">
+          <img src="https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=1000&q=85" alt="Atleta treinando força na academia" fetchpriority="high">
+        </figure>
+        <figure class="landing-photo landing-photo--detail">
+          <img src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=520&q=80" alt="Espaço de treinamento" loading="lazy">
+        </figure>
+        <div class="landing-float-card landing-float-card--progress">
+          <span class="landing-card-label">SUA CONSTÂNCIA</span>
+          <strong>Um dia de cada vez.</strong>
+          <div class="landing-progress"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <small>Pequenos passos. Grandes mudanças.</small>
+        </div>
+        <div class="landing-float-card landing-float-card--quote"><span aria-hidden="true">✳</span><p>O melhor plano<br>é aquele que<br><strong>cabe na sua vida.</strong></p></div>
+        <span class="landing-vertical-note">MOVARA · BEM-ESTAR EM MOVIMENTO</span>
+      </div>
+      <a class="landing-scroll-cue" href="#experiencia"><span></span> ROLE PARA DESCOBRIR</a>
+    </section>
+
+    <section class="landing-manifesto" id="experiencia">
+      <div class="landing-manifesto__index" data-reveal>01 <span>—</span> SUA JORNADA</div>
+      <div class="landing-manifesto__content" data-reveal>
+        <p class="landing-eyebrow">MAIS DO QUE UM APLICATIVO</p>
+        <h2>Não é sobre ser perfeito.<br>É sobre <em>evoluir.</em></h2>
+        <p>Uma vida mais saudável não se constrói de um dia para o outro. Ela nasce das pequenas escolhas que fazemos todos os dias: no treino que você conclui, na refeição que escolhe com consciência e em cada pequeno progresso que aproxima você de quem deseja ser.
+            Porque evoluir não é sobre perfeição. É sobre movimento, intenção e constância.
+        </p>
+      </div>
+      <div class="landing-manifesto__image" data-reveal>
+        <img src="https://images.unsplash.com/photo-1538805060514-97d9cc17730c?auto=format&fit=crop&w=1000&q=85" alt="Pessoa correndo ao ar livre ao nascer do sol" loading="lazy">
+        <span>ENCONTRE O SEU PRÓXIMO PASSO</span>
+      </div>
+    </section>
+
+    <section class="landing-features" id="recursos">
+      <div class="landing-features__heading" data-reveal>
+        <p class="landing-eyebrow">02 — TUDO SE CONECTA</p>
+        <h2>Um plano completo.<br><em>Do seu jeito.</em></h2>
+        <p>Ferramentas para acompanhar a sua rotina sem perder de vista o que importa: você.</p>
+      </div>
+      <div class="landing-product" data-reveal aria-label="Prévia ilustrativa do painel MOVARA">
+        <div class="landing-product__frame">
+          <aside class="landing-product__rail" aria-hidden="true">
+            <span class="landing-product__mark">M</span>
+            <span class="is-active">⌂</span><span>▤</span><span>↗</span><span>♡</span>
+            <i></i><span>⚙</span>
+          </aside>
+          <div class="landing-product__screen">
+            <div class="landing-product__topbar"><span>MOVARA <b>·</b> SEU ESPAÇO</span><span class="landing-product__avatar">A</span></div>
+            <div class="landing-product__body">
+              <div class="landing-product__welcome">
+                <div><span class="landing-product__date">SEU RESUMO, DE UM JEITO SIMPLES</span><h3>Olá, Ana <span>✳</span></h3><p>Seu progresso é feito de cada passo que você escolhe dar.</p></div>
+                <span class="landing-product__period">ÚLTIMOS 30 DIAS⌄</span>
+              </div>
+              <div class="landing-product__stats">
+                <article class="landing-product__stat"><span>ATIVIDADE FÍSICA</span><strong>12 <small>treinos</small></strong><i>↗ Ritmo constante</i><b class="landing-product__stat-icon">↗</b></article>
+                <article class="landing-product__stat"><span>DIÁRIO ALIMENTAR</span><strong>5 <small>dias seguidos</small></strong><i>Um hábito de cada vez</i><b class="landing-product__stat-icon">◷</b></article>
+                <article class="landing-product__stat"><span>SEU BEM-ESTAR</span><strong>+18<small>%</small></strong><i>Mais constância este mês</i><b class="landing-product__stat-icon">♡</b></article>
+              </div>
+              <div class="landing-product__lower">
+                <article class="landing-product__chart-card">
+                  <div class="landing-product__card-head"><div><span>SUA JORNADA</span><strong>Consistência ao longo do tempo</strong></div><span class="landing-product__chart-legend"><i></i>Atividade</span></div>
+                  <div class="landing-product__chart">
+                    <div class="landing-product__y-labels"><span>12</span><span>8</span><span>4</span><span>0</span></div>
+                    <svg viewBox="0 0 600 150" preserveAspectRatio="none" role="img" aria-label="Gráfico ilustrativo mostrando evolução gradual da atividade">
+                      <defs><linearGradient id="landingChartFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="var(--brand-accent)" stop-opacity=".2"/><stop offset="100%" stop-color="var(--brand-accent)" stop-opacity="0"/></linearGradient></defs>
+                      <path class="landing-product__chart-area" d="M0 124 C34 116 40 127 72 108 S116 104 145 112 S185 84 218 94 S260 85 290 90 S330 55 363 72 S405 59 436 67 S475 37 508 48 S555 22 600 28 L600 150 L0 150Z"/>
+                      <path class="landing-product__chart-line" d="M0 124 C34 116 40 127 72 108 S116 104 145 112 S185 84 218 94 S260 85 290 90 S330 55 363 72 S405 59 436 67 S475 37 508 48 S555 22 600 28"/>
+                      <circle cx="508" cy="48" r="5"/>
+                    </svg>
+                    <div class="landing-product__x-labels"><span>SEM 1</span><span>SEM 2</span><span>SEM 3</span><span>SEM 4</span></div>
+                  </div>
+                </article>
+                <article class="landing-product__habit-card"><span>PEQUENAS CONQUISTAS</span><strong>Você está criando<br>um ritmo seu.</strong><div class="landing-product__habit-dots"><i>✓</i><i>✓</i><i>✓</i><i>✓</i><i>+</i><i>+</i><i>+</i></div><small>Constância vale mais que pressa.</small></article>
+              </div>
+              <span class="landing-product__disclaimer">PRÉVIA ILUSTRATIVA · SEUS DADOS SÃO PESSOAIS</span>
+            </div>
+          </div>
+        </div>
+        <div class="landing-product__caption"><span>SEU PROGRESSO, EM PERSPECTIVA</span><p>Treinos, hábitos e evolução reunidos para ajudar você a perceber o caminho que já percorreu.</p></div>
+      </div>
+      <aside class="landing-professionals" data-reveal>
+        <div class="landing-professionals__icons" aria-hidden="true"><span>✳</span><span>↗</span></div>
+        <div class="landing-professionals__copy">
+          <span class="landing-professionals__eyebrow">VOCÊ NÃO PRECISA FAZER TUDO SOZINHO</span>
+          <h3>Orientação profissional.<br><em>Feita para você.</em></h3>
+          <p>Na MOVARA, você pode se conectar a nutricionistas e educadores físicos para receber planos alimentares e de treino personalizados, elaborados por profissionais de acordo com os seus objetivos.</p>
+        </div>
+        <div class="landing-professionals__roles"><span>Nutricionistas</span><i></i><span>Educadores físicos</span></div>
+      </aside>
+      <div class="landing-feature-grid">
+        <article class="landing-feature landing-feature--workout" data-reveal>
+          <span class="landing-feature__number">01 / TREINO</span>
+          <div class="landing-feature__image"><img src="https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?auto=format&fit=crop&w=900&q=80" alt="Treino acompanhado por profissional" loading="lazy"></div>
+          <h3>Movimento com propósito.</h3>
+          <p>Registre treinos, organize planos e veja sua consistência ganhar forma.</p>
+        </article>
+        <article class="landing-feature landing-feature--nutrition" data-reveal>
+          <span class="landing-feature__number">02 / ALIMENTAÇÃO</span>
+          <div class="landing-feature__image"><img src="https://images.unsplash.com/photo-1490645935967-10de6ba17061?auto=format&fit=crop&w=900&q=80" alt="Refeição colorida preparada com ingredientes frescos" loading="lazy"></div>
+          <h3>Escolhas que fazem bem.</h3>
+          <p>Organize refeições e acompanhe sua alimentação com mais consciência.</p>
+        </article>
+        <article class="landing-feature landing-feature--progress" data-reveal>
+          <span class="landing-feature__number">03 / EVOLUÇÃO</span>
+          <div class="landing-feature__image"><img src="https://images.unsplash.com/photo-1518611012118-696072aa579a?auto=format&fit=crop&w=900&q=80" alt="Pessoa alongando depois de uma sessão de exercício" loading="lazy"></div>
+          <h3>Seu progresso, visível.</h3>
+          <p>Reúna seus registros e perceba o quanto você já conquistou.</p>
+        </article>
+      </div>
+    </section>
+
+    <%= render 'landing/plans' %>
+
+    <section class="landing-closer" data-reveal>
+      <div class="landing-closer__orb" aria-hidden="true"></div>
+      <p class="landing-eyebrow">O PRÓXIMO PASSO É SEU</p>
+      <h2>Comece onde você está.<br><em>Chegue mais longe.</em></h2>
+      <p>Uma rotina mais leve e ativa começa com uma escolha.</p>
+      <%= link_to new_user_registration_path, class: "landing-button landing-button--light" do %>
+        Criar minha conta <span aria-hidden="true">↗</span>
+      <% end %>
+    </section>
+  </main>
+
+  <footer class="landing-footer">
+    <a class="landing-brand" href="#inicio">MOVARA<span>®</span></a>
+    <p>Movimento que transforma. Um passo de cada vez.</p>
+    <span>© <%= Date.current.year %> MOVARA</span>
+  </footer>
+</div>

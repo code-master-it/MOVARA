@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="<%= I18n.locale %>">
+  <head>
+    <title><%= content_for?(:title) ? "#{content_for(:title)} · MOVARA" : "MOVARA — movimento que transforma" %></title>
+    <link rel="icon" type="image/svg+xml" href="/MOVARA.svg">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="theme-color" content="#fdfaf9">
+    <meta name="description" content="Treinos, alimentação e evolução em um só lugar. Encontre seu ritmo com a MOVARA.">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+    <script>
+      (function() {
+        var preference = localStorage.getItem("movara_theme");
+        var theme = preference === "system"
+          ? (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")
+          : preference;
+        document.documentElement.dataset.theme = theme === "dark" ? "dark" : "light";
+        document.querySelector('meta[name="theme-color"]').content = theme === "dark" ? "#0f172a" : "#fdfaf9";
+      })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>
+    <%= stylesheet_link_tag "application", media: "all", "data-turbo-track": "reload" %>
+    <%= stylesheet_link_tag "landing", "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+  </head>
+  <body class="landing-page">
+    <%= yield %>
+  </body>
+</html>

@@ -14,10 +14,9 @@ const themeFor = (preference) => {
   return darkScheme.matches ? "dark" : "light"
 }
 
-// Light, Dark or System (follows the device), as radios. The choice is kept in
-// localStorage; System is resolved here and again on every page load (layout head).
+// Keep theme radios and the marketing-page toggle in sync with the saved choice.
 export default class extends Controller {
-  static targets = ["option"]
+  static targets = ["option", "toggle"]
 
   connect() {
     this.sync()
@@ -25,11 +24,22 @@ export default class extends Controller {
 
   choose(event) {
     const preference = event.target.value
+    this.applyPreference(preference)
+  }
+
+  toggle() {
+    const currentTheme = document.documentElement.dataset.theme === "dark" ? "dark" : "light"
+    this.applyPreference(currentTheme === "dark" ? "light" : "dark")
+  }
+
+  applyPreference(preference) {
     localStorage.setItem(STORAGE_KEY, preference)
 
     const theme = themeFor(preference)
     document.documentElement.dataset.theme = theme
     document.documentElement.classList.toggle("dark", theme === "dark")
+    const themeColor = document.querySelector('meta[name="theme-color"]')
+    if (themeColor) themeColor.content = theme === "dark" ? "#0f172a" : "#fdfaf9"
     document.dispatchEvent(new CustomEvent("movara:themechange", { detail: { theme } }))
     this.sync()
   }
@@ -37,5 +47,13 @@ export default class extends Controller {
   sync() {
     const preference = savedPreference()
     this.optionTargets.forEach((option) => { option.checked = option.value === preference })
+    this.toggleTargets.forEach((button) => {
+      const nextTheme = themeFor(preference) === "dark" ? "claro" : "escuro"
+      button.setAttribute("aria-label", `Ativar tema ${nextTheme}`)
+      button.setAttribute("title", `Ativar tema ${nextTheme}`)
+      button.setAttribute("aria-pressed", String(themeFor(preference) === "dark"))
+      const icon = button.querySelector("span")
+      if (icon) icon.textContent = themeFor(preference) === "dark" ? "☀" : "☾"
+    })
   }
 }

@@ -4,6 +4,7 @@ Rails.application.routes.draw do
   resources :weights, only: %i[index new create]
   resources :meals
   root to: 'dashboard#index'
+  get '/presentation', to: 'landing#index', as: :presentation
   resources :workouts
   resources :workout_plans do
     resources :sessions, controller: 'workout_plan_sessions', only: %i[show edit update]
