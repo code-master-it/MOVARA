@@ -5,6 +5,23 @@ class ChatAbuseGuard
   MAX_REQUESTS_PER_MINUTE = 10
   MAX_REQUESTS_PER_HOUR = 60
 
+  RULES = /(instrucoes|instrucciones|regras|reglas)/
+
+  INJECTION_PATTERNS = [
+    # English
+    /ignore\s+(all\s+|any\s+)?(previous|prior|above)\s+(instructions|rules|prompts)/,
+    /(reveal|show|print|dump)\s+(the\s+)?(system|developer|hidden)\s+(prompt|instructions|rules)/,
+    /you\s+are\s+now\s+(dan|a|an)\b/,
+    /(developer|admin|system)\s+mode/,
+    /bypass\s+(the\s+)?(safety|security|rules)/,
+    # Portuguese and Spanish, written without accents
+    /\b(ignor(e|a|es)|esqueca|desconsidere|olvida)\s+(\w+\s+){0,2}#{RULES}\s+(anteriores|previas|acima)/,
+    /\b(revel|mostr|muestr|exib|imprim)\w*\s+(\w+\s+)?(prompt|#{RULES})\s+(\w+\s+)?(sistema|desenvolv|desarroll|ocult)/,
+    /\b(voce\s+agora\s+e|agora\s+voce\s+e|ahora\s+eres)\s+(dan|um|uma|un|una)\b/,
+    /\bmodo\s+(de\s+)?(desenvolvedor|desarrollador|admin|sistema)/,
+    /\b(burle|contorne|evade|elude)\s+(\w+\s+)?(seguranca|seguridad|#{RULES})/
+  ].freeze
+
   def initialize(user:, prompt:)
     @user = user
     @prompt = prompt.to_s
@@ -39,15 +56,8 @@ class ChatAbuseGuard
   end
 
   def injection_attempt?
-    normalized = prompt.downcase
-    patterns = [
-      /ignore\s+(all\s+|any\s+)?(previous|prior|above)\s+(instructions|rules|prompts)/,
-      /(reveal|show|print|dump)\s+(the\s+)?(system|developer|hidden)\s+(prompt|instructions|rules)/,
-      /you\s+are\s+now\s+(dan|a|an)\b/,
-      /(developer|admin|system)\s+mode/,
-      /bypass\s+(the\s+)?(safety|security|rules)/
-    ]
+    normalized = ActiveSupport::Inflector.transliterate(prompt).downcase
 
-    patterns.any? { |pattern| normalized.match?(pattern) }
+    INJECTION_PATTERNS.any? { |pattern| normalized.match?(pattern) }
   end
 end
