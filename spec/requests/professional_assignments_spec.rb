@@ -134,7 +134,7 @@ RSpec.describe 'Professional assignments', type: :request do
       expect(response).to redirect_to(root_path)
       expect(client.reload.nutritionist).to eq(original)
       expect(ProfessionalInvitation.pending.where(client:, nutritionist: other)).not_to exist
-      expect(flash[:notice]).to eq(I18n.t('professional_assignment.invitation_requested'))
+      expect(flash[:alert]).to eq(I18n.t('professional_assignment.nutritionist_slot_occupied'))
     end
 
     it 'keeps an existing direct assignment unchanged' do

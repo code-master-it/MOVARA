@@ -3,6 +3,8 @@
 class User < ApplicationRecord
   include StravaSyncState
   include TrainingZones
+  include ProfessionalAssignmentAssociations
+  include ProfessionalInvitationAssociations
 
   devise :database_authenticatable, :registerable,
          :recoverable, :rememberable, :validatable
@@ -15,32 +17,7 @@ class User < ApplicationRecord
   has_many :context_chat_messages, class_name: 'ChatMessage', foreign_key: :context_user_id,
                                    dependent: :delete_all, inverse_of: :context_user
   has_many :notifications, dependent: :destroy
-  has_one :professional_assignment, foreign_key: :client_id, dependent: :destroy,
-                                    inverse_of: :client
-  has_many :nutritionist_assignments, class_name: 'ProfessionalAssignment',
-                                      foreign_key: :nutritionist_id, dependent: :nullify, inverse_of: :nutritionist
-  has_many :nutritionist_clients, through: :nutritionist_assignments, source: :client
-  has_many :physical_educator_assignments,
-           class_name: 'ProfessionalAssignment',
-           foreign_key: :physical_educator_id,
-           dependent: :nullify,
-           inverse_of: :physical_educator
-  has_many :physical_educator_clients, through: :physical_educator_assignments, source: :client
   has_many :workout_plans, dependent: :destroy
-  has_many :professional_invitations,
-           foreign_key: :client_id,
-           inverse_of: :client,
-           dependent: :destroy
-  has_many :nutritionist_invitations,
-           class_name: 'ProfessionalInvitation',
-           foreign_key: :nutritionist_id,
-           dependent: :destroy,
-           inverse_of: :nutritionist
-  has_many :physical_educator_invitations,
-           class_name: 'ProfessionalInvitation',
-           foreign_key: :physical_educator_id,
-           dependent: :destroy,
-           inverse_of: :physical_educator
 
   # A new account starts in the language its owner was browsing in.
   attribute :locale, default: -> { I18n.locale.to_s }

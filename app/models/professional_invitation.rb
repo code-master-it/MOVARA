@@ -5,7 +5,7 @@ class ProfessionalInvitation < ApplicationRecord
   belongs_to :nutritionist, class_name: 'User', optional: true
   belongs_to :physical_educator, class_name: 'User', optional: true
 
-  enum :status, { pending: 'pending', accepted: 'accepted', rejected: 'rejected' },
+  enum :status, { pending: 'pending', accepted: 'accepted', rejected: 'rejected', cancelled: 'cancelled' },
        validate: true
 
   validate :exactly_one_professional
@@ -23,18 +23,26 @@ class ProfessionalInvitation < ApplicationRecord
   def accept!
     transaction do
       lock!
-      raise ActiveRecord::RecordInvalid, self unless pending?
-
-      assignment = ProfessionalAssignment.find_or_initialize_by(client:)
-      if slot_occupied?(assignment)
-        errors.add(:base, 'The professional position is already assigned')
-        raise ActiveRecord::RecordInvalid, self
-      end
-
+      validate_acceptance!
+      assignment = find_or_create_assignment
       assign_professional(assignment)
       assignment.save!
       update!(status: :accepted, responded_at: Time.current)
     end
+  end
+
+  def validate_acceptance!
+    raise ActiveRecord::RecordInvalid, self unless pending?
+
+    assignment = ProfessionalAssignment.find_or_initialize_by(client:)
+    return unless slot_occupied?(assignment)
+
+    errors.add(:base, 'The professional position is already assigned')
+    raise ActiveRecord::RecordInvalid, self
+  end
+
+  def find_or_create_assignment
+    ProfessionalAssignment.find_or_initialize_by(client:)
   end
 
   def reject!

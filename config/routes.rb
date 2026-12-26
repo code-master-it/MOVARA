@@ -21,15 +21,7 @@ Rails.application.routes.draw do
 
   draw :notifications
   draw :strava
-
-  resources :professional_assignments, only: %i[create destroy]
-  resources :professional_invitations, only: [] do
-    member do
-      patch :accept
-      patch :reject
-      patch :cancel
-    end
-  end
+  draw :professional
 
   match '*path', to: 'errors#not_found', via: :all
 end
