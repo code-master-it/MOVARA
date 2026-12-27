@@ -1,10 +1,10 @@
 <div class="landing" data-controller="landing-motion">
   <header class="landing-nav">
-    <a class="landing-brand" href="#inicio" aria-label="MOVARA — início">MOVARA<span>®</span></a>
+    <a class="landing-brand" href="#home" aria-label="MOVARA — início">MOVARA<span>®</span></a>
     <nav class="landing-nav__links" aria-label="Navegação principal">
-      <a href="#experiencia">A experiência</a>
-      <a href="#recursos">O que você encontra</a>
-      <a href="#planos">Planos</a>
+      <a href="#experience">A experiência</a>
+      <a href="#features">O que você encontra</a>
+      <a href="#plans">Planos</a>
     </nav>
     <div class="landing-nav__actions">
       <button class="landing-theme-toggle" type="button" data-controller="theme-choice" data-theme-choice-target="toggle" data-action="theme-choice#toggle" aria-label="Alternar tema" title="Alternar tema">
@@ -16,7 +16,7 @@
   </header>
 
   <main>
-    <section class="landing-hero" id="inicio" data-landing-motion-target="hero">
+    <section class="landing-hero" id="home" data-landing-motion-target="hero">
       <div class="landing-hero__copy">
         <p class="landing-eyebrow"><span></span> MOVIMENTO COM INTENÇÃO</p>
         <h1>Seu corpo.<br>Seu ritmo.<br><em>Sua evolução.</em></h1>
@@ -25,7 +25,7 @@
           <%= link_to new_user_registration_path, class: "landing-button landing-button--primary" do %>
             Comece sua jornada <span aria-hidden="true">↗</span>
           <% end %>
-          <a class="landing-text-link" href="#experiencia">Conheça a MOVARA <span aria-hidden="true">↓</span></a>
+          <a class="landing-text-link" href="#experience">Conheça a MOVARA <span aria-hidden="true">↓</span></a>
         </div>
         <div class="landing-proof"><span class="landing-proof__avatars" aria-hidden="true"><i>M</i><i>V</i><i>+</i></span><span>Um espaço para construir<br><strong>hábitos que ficam.</strong></span></div>
       </div>
@@ -47,10 +47,10 @@
         <div class="landing-float-card landing-float-card--quote"><span aria-hidden="true">✳</span><p>O melhor plano<br>é aquele que<br><strong>cabe na sua vida.</strong></p></div>
         <span class="landing-vertical-note">MOVARA · BEM-ESTAR EM MOVIMENTO</span>
       </div>
-      <a class="landing-scroll-cue" href="#experiencia"><span></span> ROLE PARA DESCOBRIR</a>
+      <a class="landing-scroll-cue" href="#experience"><span></span> ROLE PARA DESCOBRIR</a>
     </section>
 
-    <section class="landing-manifesto" id="experiencia">
+    <section class="landing-manifesto" id="experience">
       <div class="landing-manifesto__index" data-reveal>01 <span>—</span> SUA JORNADA</div>
       <div class="landing-manifesto__content" data-reveal>
         <p class="landing-eyebrow">MAIS DO QUE UM APLICATIVO</p>
@@ -65,7 +65,7 @@
       </div>
     </section>
 
-    <section class="landing-features" id="recursos">
+    <section class="landing-features" id="features">
       <div class="landing-features__heading" data-reveal>
         <p class="landing-eyebrow">02 — TUDO SE CONECTA</p>
         <h2>Um plano completo.<br><em>Do seu jeito.</em></h2>
@@ -157,7 +157,7 @@
   </main>
 
   <footer class="landing-footer">
-    <a class="landing-brand" href="#inicio">MOVARA<span>®</span></a>
+    <a class="landing-brand" href="#home">MOVARA<span>®</span></a>
     <p>Movimento que transforma. Um passo de cada vez.</p>
     <span>© <%= Date.current.year %> MOVARA</span>
   </footer>

@@ -26,6 +26,16 @@ RSpec.describe 'Public landing page', type: :request do
     expect(response.body).to include(I18n.t('plans.current_badge'), 'Ver meu plano')
   end
 
+  it 'uses English fragment identifiers for section navigation' do
+    get presentation_path
+
+    %w[home experience features plans].each do |section|
+      expect(response.parsed_body.at_css("a[href='##{section}']")).to be_present
+      expect(response.parsed_body.at_css("section##{section}")).to be_present
+    end
+    expect(response.body).not_to match(/(?:href="#|id=")(?:inicio|experiencia|recursos|planos)"/)
+  end
+
   it 'shows an illustrative dashboard preview' do
     get presentation_path
 
