@@ -5,10 +5,12 @@
   <% sport_filter = params[:type].presence&.to_sym %>
   <% sport_filter = nil unless WorkoutType::MAPPING.key?(sport_filter) %>
   <%= page_header t('workout.title'), subtitle: (t('workout.list.count', count: @pagy.count) if @pagy.count.positive?) do %>
-    <% if strava && current_user.strava_athlete_id.present? %>
+    <% if current_user.strava_athlete_id.present? %>
       <%= render "strava/disconnect_dialog" %>
-      <%= button_to strava_sync_path, method: :post, class: "tw-btn-secondary gap-2", form: { data: { turbo: false } } do %>
-        <i class="fa fa-arrows-rotate" aria-hidden="true"></i><%= t('strava.sync') %>
+      <% if strava %>
+        <%= button_to strava_sync_path, method: :post, class: "tw-btn-secondary gap-2", form: { data: { turbo: false } } do %>
+          <i class="fa fa-arrows-rotate" aria-hidden="true"></i><%= t('strava.sync') %>
+        <% end %>
       <% end %>
     <% elsif strava %>
       <%= link_to strava_connect_path, class: "tw-btn-secondary gap-2", data: { turbo: false } do %>
