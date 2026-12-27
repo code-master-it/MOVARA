@@ -1,6 +1,3 @@
-[![Build Status](https://circleci.com/gh/code-master-it/MOVENTIA.svg?style=svg)](https://app.circleci.com/)
-[![codecov](https://codecov.io/gh/code-master-it/MOVENTIA/branch/master/graph/badge.svg)](https://codecov.io/gh/code-master-it/MOVENTIA)
-
 # MOVENTIA
 
 MOVENTIA is a web platform for tracking weight, nutrition, diet plans and physical
