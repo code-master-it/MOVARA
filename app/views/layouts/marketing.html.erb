@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="<%= I18n.locale %>">
   <head>
-    <title><%= content_for?(:title) ? "#{content_for(:title)} · MOVARA" : "MOVARA — movimento que transforma" %></title>
+    <title><%= content_for?(:title) ? "#{content_for(:title)} · MOVARA" : t('landing.meta.title') %></title>
     <link rel="icon" type="image/svg+xml" href="/MOVARA.svg">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="theme-color" content="#fdfaf9">
-    <meta name="description" content="Treinos, alimentação e evolução em um só lugar. Encontre seu ritmo com a MOVARA.">
+    <meta name="description" content="<%= t('landing.meta.description') %>">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
     <script>

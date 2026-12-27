@@ -48,9 +48,9 @@ export default class extends Controller {
     const preference = savedPreference()
     this.optionTargets.forEach((option) => { option.checked = option.value === preference })
     this.toggleTargets.forEach((button) => {
-      const nextTheme = themeFor(preference) === "dark" ? "claro" : "escuro"
-      button.setAttribute("aria-label", `Ativar tema ${nextTheme}`)
-      button.setAttribute("title", `Ativar tema ${nextTheme}`)
+      const nextLabel = themeFor(preference) === "dark" ? button.dataset.themeLightLabel : button.dataset.themeDarkLabel
+      button.setAttribute("aria-label", nextLabel)
+      button.setAttribute("title", nextLabel)
       button.setAttribute("aria-pressed", String(themeFor(preference) === "dark"))
       const icon = button.querySelector("span")
       if (icon) icon.textContent = themeFor(preference) === "dark" ? "☀" : "☾"

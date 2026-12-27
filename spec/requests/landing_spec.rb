@@ -8,7 +8,7 @@ RSpec.describe 'Public landing page', type: :request do
 
     expect(response).to be_successful
     expect(presentation_path).to eq('/presentation')
-    expect(response.body).to include('Sua evolução.')
+    expect(response.body).to include(I18n.t('landing.hero.title.line3'))
     expect(response.body).to include(
       I18n.t('plans.tiers.free'), I18n.t('plans.tiers.premium'), I18n.t('plans.payment_notice')
     )
@@ -22,8 +22,8 @@ RSpec.describe 'Public landing page', type: :request do
     get presentation_path
 
     expect(response).to be_successful
-    expect(response.body).to include('Sua evolução.')
-    expect(response.body).to include(I18n.t('plans.current_badge'), 'Ver meu plano')
+    expect(response.body).to include(I18n.t('landing.hero.title.line3'))
+    expect(response.body).to include(I18n.t('plans.current_badge'), I18n.t('landing.plans.view_current'))
   end
 
   it 'uses English fragment identifiers for section navigation' do
@@ -40,8 +40,42 @@ RSpec.describe 'Public landing page', type: :request do
     get presentation_path
 
     expect(response.body).to include(
-      'landing-product__frame', 'Consistência ao longo do tempo', 'PRÉVIA ILUSTRATIVA',
-      'nutricionistas e educadores físicos', 'planos alimentares e de treino personalizados'
+      'landing-product__frame', I18n.t('landing.product.chart_title'), I18n.t('landing.product.disclaimer'),
+      I18n.t('landing.professionals.description')
     )
+  end
+
+  %w[en pt-BR es].each do |locale|
+    %i[root_path presentation_path].each do |path_helper|
+      it "translates #{path_helper} into #{locale} for visitors" do
+        get public_send(path_helper), headers: { 'Accept-Language' => locale }
+
+        doc = response.parsed_body
+        expect(doc.at_css('html')['lang']).to eq(locale)
+        expect(doc.at_css('h1').text).to include(I18n.t('landing.hero.title.line3', locale: locale))
+        expect(doc.at_css('.landing-professionals__copy p').text)
+          .to eq(I18n.t('landing.professionals.description', locale: locale))
+        expect(doc.at_css('.landing-plans__notice').text).to include(I18n.t('plans.payment_notice', locale: locale))
+        expect(doc.at_css('meta[name=description]')['content'])
+          .to eq(I18n.t('landing.meta.description', locale: locale))
+        expect(doc.at_css('.landing-photo--main img')['alt'])
+          .to eq(I18n.t('landing.hero.main_image_alt', locale: locale))
+        expect(doc.at_css('.landing-theme-toggle')['data-theme-dark-label'])
+          .to eq(I18n.t('landing.theme.activate_dark', locale: locale))
+        expect(doc.at_css('.landing-theme-toggle')['data-theme-light-label'])
+          .to eq(I18n.t('landing.theme.activate_light', locale: locale))
+        expect(doc.text).not_to include('Translation missing')
+      end
+    end
+
+    it "uses the account locale #{locale} on the presentation even when the browser asks for another" do
+      sign_in create(:user, locale: locale)
+      get presentation_path, headers: { 'Accept-Language' => locale == 'es' ? 'en' : 'es' }
+
+      expect(response.parsed_body.at_css('html')['lang']).to eq(locale)
+      expect(response.parsed_body.at_css('h1').text).to include(I18n.t('landing.hero.title.line1', locale: locale))
+      expect(response.parsed_body.at_css('.landing-plan--current').text)
+        .to include(I18n.t('landing.plans.view_current', locale: locale))
+    end
   end
 end

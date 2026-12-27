@@ -1,4 +1,167 @@
 en:
+  landing:
+    nav:
+      home_aria: "MOVARA — home"
+      navigation_aria: "Main navigation"
+      experience: "The experience"
+      features: "What you'll find"
+      plans: "Plans"
+      login: "Log in"
+      sign_up: "Create my account"
+    hero:
+      eyebrow: "MOVEMENT WITH INTENTION"
+      title:
+        line1: "Your body."
+        line2: "Your pace."
+        line3: "Your progress."
+      lead: "Workouts, nutrition, and progress connected in an experience designed to support you — at every stage of your journey."
+      start: "Start your journey"
+      discover: "Discover MOVARA"
+      proof:
+        line1: "A space to build"
+        line2: "habits that last."
+      visual_aria: "Athlete training, representing a journey of movement and well-being"
+      main_image_alt: "Athlete strength training at the gym"
+      detail_image_alt: "Training space"
+      progress_label: "YOUR CONSISTENCY"
+      progress_title: "One day at a time."
+      progress_caption: "Small steps. Big changes."
+      quote:
+        line1: "The best plan"
+        line2: "is the one that"
+        line3: "fits your life."
+      vertical_note: "MOVARA · WELL-BEING IN MOTION"
+      scroll: "SCROLL TO DISCOVER"
+    manifesto:
+      index: "01 — YOUR JOURNEY"
+      eyebrow: "MORE THAN AN APP"
+      title:
+        line1: "It's not about being perfect."
+        line2_prefix: "It's about"
+        line2_emphasis: "making progress."
+      description: "A healthier life isn't built overnight. It grows from the small choices we make every day: the workout you complete, the meal you choose mindfully, and every bit of progress that brings you closer to who you want to be. Because progress isn't about perfection. It's about movement, intention, and consistency."
+      image_alt: "Person running outdoors at sunrise"
+      image_caption: "FIND YOUR NEXT STEP"
+    features:
+      eyebrow: "02 — EVERYTHING CONNECTS"
+      title:
+        line1: "A complete plan."
+        line2: "Your way."
+      description: "Tools to keep track of your routine without losing sight of what matters: you."
+    product:
+      preview_aria: "Illustrative preview of the MOVARA dashboard"
+      space: "MOVARA · YOUR SPACE"
+      summary: "YOUR SUMMARY, MADE SIMPLE"
+      greeting: "Hello, Ana"
+      welcome: "Your progress is made up of every step you choose to take."
+      period: "LAST 30 DAYS"
+      activity: "PHYSICAL ACTIVITY"
+      workouts: "workouts"
+      steady_pace: "Steady pace"
+      food_diary: "FOOD DIARY"
+      consecutive_days: "days in a row"
+      one_habit: "One habit at a time"
+      wellbeing: "YOUR WELL-BEING"
+      monthly_consistency: "More consistency this month"
+      journey: "YOUR JOURNEY"
+      chart_title: "Consistency over time"
+      chart_legend: "Activity"
+      chart_aria: "Illustrative chart showing gradual progress in activity"
+      weeks:
+        week1: "WK 1"
+        week2: "WK 2"
+        week3: "WK 3"
+        week4: "WK 4"
+      habit_label: "SMALL WINS"
+      habit_title:
+        line1: "You're creating"
+        line2: "a rhythm of your own."
+      habit_caption: "Consistency matters more than speed."
+      disclaimer: "ILLUSTRATIVE PREVIEW · YOUR DATA IS PERSONAL"
+      caption_title: "YOUR PROGRESS, IN PERSPECTIVE"
+      caption: "Workouts, habits, and progress brought together to help you see how far you've come."
+    professionals:
+      eyebrow: "YOU DON'T HAVE TO DO IT ALL ALONE"
+      title:
+        line1: "Professional guidance."
+        line2: "Made for you."
+      description: "On MOVARA, you can connect with nutritionists and physical educators to receive personalized nutrition and workout plans created by professionals around your goals."
+      nutritionists: "Nutritionists"
+      physical_educators: "Physical educators"
+    feature_cards:
+      workout:
+        label: "01 / WORKOUTS"
+        image_alt: "Workout guided by a professional"
+        title: "Movement with purpose."
+        description: "Log workouts, organize plans, and watch your consistency take shape."
+      nutrition:
+        label: "02 / NUTRITION"
+        image_alt: "Colorful meal prepared with fresh ingredients"
+        title: "Choices that feel good."
+        description: "Organize meals and follow your nutrition more mindfully."
+      progress:
+        label: "03 / PROGRESS"
+        image_alt: "Person stretching after an exercise session"
+        title: "Your progress, visible."
+        description: "Bring your records together and see how much you've achieved."
+    plans:
+      eyebrow: "03 — YOUR EXPERIENCE, YOUR PLAN"
+      title:
+        line1: "The next step"
+        line2: "at your pace."
+      description: "Explore MOVARA's options and find the experience that fits where you are."
+      tier_eyebrows:
+        free: "START HERE"
+        premium: "MORE FEATURES"
+        professional: "FOR PROFESSIONALS"
+      current_badge: "Current plan"
+      best_value: "Best value"
+      tiers:
+        free: "Free"
+        premium: "Premium"
+        professional: "Professional"
+      tier_descriptions:
+        free: "A simple start to track your health and fitness routine."
+        premium: "Everything in Free, plus Strava sync and the AI Nutrition & Health Coach."
+        professional: "Designed for nutritionists and physical educators."
+      prices_aria: "Pricing options"
+      periods:
+        month: "month"
+        six_months: "6 months"
+        year: "year"
+      billing:
+        month: "Monthly"
+        six_months: "6 months"
+        year: "Yearly"
+      free_forever: "Free plan"
+      features:
+        tracking: "Meal, diet, weight, and workout tracking"
+        strava: "Strava integration"
+        strava_no: "No Strava integration"
+        ai: "AI Nutrition & Health Coach"
+        ai_no: "No AI Coach"
+        professional_tools: "Tools for professional client follow-up"
+      view_current: "View my plan"
+      view_details: "View plan details"
+      payment_notice: "Payment and plan activation are not available yet. Choosing a plan does not change your account or activate a subscription."
+      view_current_and_options: "View my plan and options"
+      compare: "Compare all plans"
+    closer:
+      eyebrow: "THE NEXT STEP IS YOURS"
+      title:
+        line1: "Start where you are."
+        line2: "Go further."
+      description: "A lighter, more active routine starts with a choice."
+      sign_up: "Create my account"
+    footer:
+      tagline: "Movement that transforms. One step at a time."
+    theme:
+      toggle: "Toggle theme"
+      activate_light: "Activate light theme"
+      activate_dark: "Activate dark theme"
+    meta:
+      title: "MOVARA — movement that transforms"
+      description: "Workouts, nutrition, and progress in one place. Find your rhythm with MOVARA."
   language_name: "English"
   activerecord:
     errors:
