@@ -18,6 +18,6 @@ class PlansController < ApplicationController
 
   def index
     @tiers = PLANS_CATALOG.group_by { |plan| plan[:tier] }
-    @current_tier = current_user&.account_type&.to_sym
+    @current_tier = current_user&.effective_account_type&.to_sym
   end
 end

@@ -640,7 +640,15 @@ en:
     best_value: "Best value"
     free_forever: "Free plan"
     provisional_price: "Provisional price"
-    payment_notice: "Payment and plan activation are not available yet. Choosing a plan does not change your account or activate a subscription."
+    payment_notice: "Paid subscriptions are not available yet. The free trial does not activate a subscription."
+    trial:
+      description: "Try Premium free for one month. No payment or automatic renewal; access ends automatically. One trial per account."
+      start: "Start free month"
+      sign_up: "Sign up to try Premium"
+      started: "Your free Premium trial has started."
+      unavailable: "This account is not eligible for a free Premium trial."
+      active_until: "Your trial ends at %{date}."
+      expired: "Your free Premium trial has ended."
     names:
       free: "Free"
       premium_monthly: "Premium Monthly"

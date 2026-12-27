@@ -5,4 +5,10 @@ class RegistrationsController < Devise::RegistrationsController
   def update
     super { |user| I18n.locale = user.locale if user.errors.empty? }
   end
+
+  protected
+
+  def after_sign_up_path_for(resource)
+    params[:trial] == '1' ? plans_path : super
+  end
 end
