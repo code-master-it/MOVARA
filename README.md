@@ -1,9 +1,9 @@
-[![Build Status](https://circleci.com/gh/code-master-it/MOVARA.svg?style=svg)](https://app.circleci.com/)
-[![codecov](https://codecov.io/gh/code-master-it/MOVARA/branch/master/graph/badge.svg)](https://codecov.io/gh/code-master-it/MOVARA)
+[![Build Status](https://circleci.com/gh/code-master-it/MOVENTIA.svg?style=svg)](https://app.circleci.com/)
+[![codecov](https://codecov.io/gh/code-master-it/MOVENTIA/branch/master/graph/badge.svg)](https://codecov.io/gh/code-master-it/MOVENTIA)
 
-# MOVARA
+# MOVENTIA
 
-MOVARA is a web platform for tracking weight, nutrition, diet plans and physical
+MOVENTIA is a web platform for tracking weight, nutrition, diet plans and physical
 activities. It brings health and fitness information into a single workspace,
 helping users monitor progress, organize meal records and analyze workout history.
 
@@ -126,9 +126,9 @@ requires a name, email address and password. Existing users can sign in at
 [Sign in](http://localhost:3000/users/sign_in).
 
 The account profile also allows users to configure preferred units for weight,
-height and distance. MOVARA uses these preferences when displaying measurements.
+height and distance. MOVENTIA uses these preferences when displaying measurements.
 
-MOVARA is available in English, Brazilian Portuguese and Spanish. Visitors see the
+MOVENTIA is available in English, Brazilian Portuguese and Spanish. Visitors see the
 language of their browser; after signing in, the language chosen in the account
 profile applies. Texts live in `config/locales`, and `spec/i18n_spec.rb` fails when
 one of the languages is missing a key.
@@ -163,7 +163,7 @@ Use **New Diet** to create a nutritional plan. A diet contains:
 - Preferred weight unit (`kg` or `lbs`);
 - Optional meals, with a food name and nutritional information.
 
-Meals can be searched through the FatSecret food database. MOVARA can complete
+Meals can be searched through the FatSecret food database. MOVENTIA can complete
 serving and nutrition fields from the selected food result. Existing diet plans
 can be viewed, edited or removed at any time.
 
