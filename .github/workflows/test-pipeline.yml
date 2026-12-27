@@ -2,9 +2,9 @@ name: Tests & Coverage
 
 on:
   push:
-    branches: [ "master" ]
+    branches: [ "master", "rename-project" ]
   pull_request:
-    branches: [ "master" ]
+    branches: [ "master", "rename-project" ]
 
 jobs:
   test:

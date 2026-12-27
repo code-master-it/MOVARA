@@ -1,3 +1,5 @@
+[![Tests](https://github.com/code-master-it/MOVARA/actions/workflows/test-pipeline.yml/badge.svg?branch=rename-project)](https://github.com/code-master-it/MOVARA/actions/workflows/test-pipeline.yml)
+
 # MOVENTIA
 
 MOVENTIA is a web platform for tracking weight, nutrition, diet plans and physical
