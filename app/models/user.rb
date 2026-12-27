@@ -3,6 +3,7 @@
 class User < ApplicationRecord
   include StravaSyncState
   include TrainingZones
+  include PremiumTrial
 
   devise :database_authenticatable, :registerable,
          :recoverable, :rememberable, :validatable
@@ -96,11 +97,11 @@ class User < ApplicationRecord
   end
 
   def premium_access?
-    account_type_premium? || account_type_professional? || account_type_admin?
+    premium_trial_active? || account_type_premium? || account_type_professional? || account_type_admin?
   end
 
   def coach_access?
-    account_type_premium? || account_type_professional?
+    premium_trial_active? || account_type_premium? || account_type_professional?
   end
 
   def strava_access?
