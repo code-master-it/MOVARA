@@ -10,8 +10,12 @@
       <button class="landing-theme-toggle" type="button" data-controller="theme-choice" data-theme-choice-target="toggle" data-action="theme-choice#toggle" data-theme-light-label="<%= t('landing.theme.activate_light') %>" data-theme-dark-label="<%= t('landing.theme.activate_dark') %>" aria-label="<%= t('landing.theme.toggle') %>" title="<%= t('landing.theme.toggle') %>">
         <span aria-hidden="true">◐</span>
       </button>
-      <%= link_to t('landing.nav.login'), new_user_session_path, class: "landing-login" %>
-      <%= link_to t('landing.nav.sign_up'), new_user_registration_path, class: "landing-button landing-button--nav" %>
+      <% if user_signed_in? %>
+        <%= link_to t('landing.nav.dashboard'), root_path, class: "landing-button landing-button--nav" %>
+      <% else %>
+        <%= link_to t('landing.nav.login'), new_user_session_path, class: "landing-login" %>
+        <%= link_to t('landing.nav.sign_up'), new_user_registration_path, class: "landing-button landing-button--nav" %>
+      <% end %>
     </div>
   </header>
 
@@ -22,8 +26,8 @@
         <h1><%= t('landing.hero.title.line1') %><br><%= t('landing.hero.title.line2') %><br><em><%= t('landing.hero.title.line3') %></em></h1>
         <p class="landing-hero__lead"><%= t('landing.hero.lead') %></p>
         <div class="landing-hero__actions">
-          <%= link_to new_user_registration_path, class: "landing-button landing-button--primary" do %>
-            <%= t('landing.hero.start') %> <span aria-hidden="true">↗</span>
+          <%= link_to(user_signed_in? ? root_path : new_user_registration_path, class: "landing-button landing-button--primary") do %>
+            <%= t(user_signed_in? ? 'landing.nav.dashboard' : 'landing.hero.start') %> <span aria-hidden="true">↗</span>
           <% end %>
           <a class="landing-text-link" href="#experience"><%= t('landing.hero.discover') %> <span aria-hidden="true">↓</span></a>
         </div>
@@ -148,8 +152,8 @@
       <p class="landing-eyebrow"><%= t('landing.closer.eyebrow') %></p>
       <h2><%= t('landing.closer.title.line1') %><br><em><%= t('landing.closer.title.line2') %></em></h2>
       <p><%= t('landing.closer.description') %></p>
-      <%= link_to new_user_registration_path, class: "landing-button landing-button--light" do %>
-        <%= t('landing.closer.sign_up') %> <span aria-hidden="true">↗</span>
+      <%= link_to(user_signed_in? ? root_path : new_user_registration_path, class: "landing-button landing-button--light") do %>
+        <%= t(user_signed_in? ? 'landing.nav.dashboard' : 'landing.closer.sign_up') %> <span aria-hidden="true">↗</span>
       <% end %>
     </section>
   </main>

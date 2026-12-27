@@ -8,6 +8,7 @@ es:
       plans: "Planes"
       login: "Iniciar sesión"
       sign_up: "Crear mi cuenta"
+      dashboard: "Ir al panel"
     hero:
       eyebrow: "MOVIMIENTO CON INTENCIÓN"
       title:

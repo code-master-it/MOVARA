@@ -14,6 +14,8 @@ RSpec.describe 'Public landing page', type: :request do
     )
     expect(response.body).to include('href="/plans"', I18n.t('plans.features.tracking'))
     expect(response.body).to include('data-action="theme-choice#toggle"')
+    expect(response.parsed_body.css("a[href='#{new_user_registration_path}']").size).to eq(3)
+    expect(response.parsed_body.at_css("a[href='#{new_user_session_path}']")).to be_present
   end
 
   it 'is available while signed in' do
@@ -24,6 +26,9 @@ RSpec.describe 'Public landing page', type: :request do
     expect(response).to be_successful
     expect(response.body).to include(I18n.t('landing.hero.title.line3'))
     expect(response.body).to include(I18n.t('plans.current_badge'), I18n.t('landing.plans.view_current'))
+    expect(response.parsed_body.at_css("a[href='#{new_user_registration_path}']")).to be_nil
+    expect(response.parsed_body.at_css("a[href='#{new_user_session_path}']")).to be_nil
+    expect(response.parsed_body.css("a[href='#{root_path}']").size).to eq(3)
   end
 
   it 'uses English fragment identifiers for section navigation' do
@@ -76,6 +81,9 @@ RSpec.describe 'Public landing page', type: :request do
       expect(response.parsed_body.at_css('h1').text).to include(I18n.t('landing.hero.title.line1', locale: locale))
       expect(response.parsed_body.at_css('.landing-plan--current').text)
         .to include(I18n.t('landing.plans.view_current', locale: locale))
+      expect(response.parsed_body.at_css('.landing-nav__actions').text)
+        .to include(I18n.t('landing.nav.dashboard', locale: locale))
+      expect(response.parsed_body.at_css("a[href='#{new_user_registration_path}']")).to be_nil
     end
   end
 end
