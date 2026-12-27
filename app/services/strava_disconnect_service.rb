@@ -47,7 +47,7 @@ class StravaDisconnectService
   end
 
   # Best effort: the user is already disconnected locally, so a Strava failure only
-  # means asking them to remove MOVARA in their Strava settings.
+  # means asking them to remove MOVENTIA in their Strava settings.
   def revoke_on_strava(token, token_type_hint)
     return true if token.blank?
 

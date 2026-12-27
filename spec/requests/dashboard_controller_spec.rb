@@ -142,7 +142,7 @@ RSpec.describe '/dashboard', type: :request do
       it 'sets the page title and the quick log actions' do
         get root_path
 
-        expect(response.body).to include("<title>#{I18n.t('dashboard.page_title')} · MOVARA</title>")
+        expect(response.body).to include("<title>#{I18n.t('dashboard.page_title')} · MOVENTIA</title>")
         expect(response.body).to include(new_meal_diary_path)
         expect(response.body).to include(I18n.t('dashboard.quick_log.meal'))
       end

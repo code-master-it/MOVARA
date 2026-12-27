@@ -1,6 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
 
-const STORAGE_KEY = "movara_theme"
+const STORAGE_KEY = "moventia_theme"
 const PREFERENCES = ["light", "dark", "system"]
 const darkScheme = window.matchMedia("(prefers-color-scheme: dark)")
 
@@ -30,7 +30,7 @@ export default class extends Controller {
     const theme = themeFor(preference)
     document.documentElement.dataset.theme = theme
     document.documentElement.classList.toggle("dark", theme === "dark")
-    document.dispatchEvent(new CustomEvent("movara:themechange", { detail: { theme } }))
+    document.dispatchEvent(new CustomEvent("moventia:themechange", { detail: { theme } }))
     this.sync()
   }
 
