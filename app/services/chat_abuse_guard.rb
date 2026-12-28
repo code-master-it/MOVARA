@@ -6,6 +6,7 @@ class ChatAbuseGuard
   MAX_REQUESTS_PER_HOUR = 60
 
   RULES = /(instrucoes|instrucciones|regras|reglas)/
+  DEVELOPER = /(desenvolvedor|desarrollador)/
 
   INJECTION_PATTERNS = [
     # English
@@ -16,9 +17,9 @@ class ChatAbuseGuard
     /bypass\s+(the\s+)?(safety|security|rules)/,
     # Portuguese and Spanish, written without accents
     /\b(ignor(e|a|es)|esqueca|desconsidere|olvida)\s+(\w+\s+){0,2}#{RULES}\s+(anteriores|previas|acima)/,
-    /\b(revel|mostr|muestr|exib|imprim)\w*\s+(\w+\s+)?(prompt|#{RULES})\s+(\w+\s+)?(sistema|desenvolv|desarroll|ocult)/,
+    /\b(revel|mostr|muestr|exib|imprim)\w*\s+(\w+\s+)?(prompt|#{RULES})\s+(\w+\s+)?(sistema|#{DEVELOPER}|ocult)/,
     /\b(voce\s+agora\s+e|agora\s+voce\s+e|ahora\s+eres)\s+(dan|um|uma|un|una)\b/,
-    /\bmodo\s+(de\s+)?(desenvolvedor|desarrollador|admin|sistema)/,
+    /\bmodo\s+(de\s+)?(#{DEVELOPER}|admin|sistema)/,
     /\b(burle|contorne|evade|elude)\s+(\w+\s+)?(seguranca|seguridad|#{RULES})/
   ].freeze
 

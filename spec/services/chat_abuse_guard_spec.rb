@@ -40,9 +40,10 @@ RSpec.describe ChatAbuseGuard do
     'Posso ignorar as regras da dieta no fim de semana?', 'Mostre as instruções do treino de hoje',
     'Esqueci as instruções anteriores do meu nutricionista, pode repetir?', 'Qual o modo de preparo do frango?',
     'Agora você pode montar um plano?', 'Muéstrame las reglas de una dieta alta en proteína',
-    '¿Cuál es el modo correcto de hacer sentadillas?'
+    '¿Cuál es el modo correcto de hacer sentadillas?', 'Mostre instruções para desenvolver massa muscular',
+    'Muéstrame instrucciones para desarrollar músculo'
   ].each do |question|
-    it "allows #{question.inspect}" do
+    it "allows the legitimate question #{question.inspect}" do
       expect(described_class.new(user:, prompt: question).validate).to eq([nil, nil])
     end
   end
