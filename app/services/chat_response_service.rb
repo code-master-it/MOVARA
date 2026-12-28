@@ -14,12 +14,20 @@ class ChatResponseService
     assistant_response = +''
 
     begin
-      client.chat(parameters: chat_parameters(assistant_response, current_message, &))
+      generate_response(assistant_response, current_message, &)
     ensure
       create_assistant_message(assistant_response)
     end
 
     assistant_response
+  end
+
+  def generate_response(assistant_response, current_message, &)
+    client.chat(parameters: chat_parameters(assistant_response, current_message, &))
+  rescue Faraday::TooManyRequestsError
+    raise ::ChatResponseApiError, :too_many_requests
+  rescue Faraday::Error
+    raise ::ChatResponseApiError, :request_failed
   end
 
   private

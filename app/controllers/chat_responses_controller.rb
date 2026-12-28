@@ -32,8 +32,18 @@ class ChatResponsesController < ApplicationController
     sse = SSE.new(response.stream, event: 'message')
     begin
       ChatResponseService.new(**service_arguments(user_prompt)).call { |content| sse.write(message: content) }
+    rescue ::ChatResponseApiError => e
+      sse.write(message: api_error_message(e))
     ensure
       sse.close
+    end
+  end
+
+  def api_error_message(error)
+    if error.kind == :too_many_requests
+      t('chat.errors.too_many_requests')
+    else
+      t('chat.errors.request_failed')
     end
   end
 

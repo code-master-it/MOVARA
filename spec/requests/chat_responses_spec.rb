@@ -45,6 +45,23 @@ RSpec.describe 'ChatResponses', type: :request do
           expect(response.body).to include('data: {"message":"Here is your recipe:"}')
           expect(response.body).to include('data: {"message":" healthy eggs."}')
         end
+
+        it 'streams a localized provider rate-limit message instead of returning 500' do
+          expect(ChatResponseService).to receive(:new).with(
+            user: user,
+            prompt: prompt_text,
+            objective: 'weight_loss'
+          ).and_return(service_mock)
+
+          allow(service_mock).to receive(:call).and_raise(
+            ChatResponseApiError.new(:too_many_requests)
+          )
+
+          get chat_responses_path, params: { prompt: prompt_text, objective: 'weight_loss' }
+
+          expect(response).to be_successful
+          expect(response.body).to include(I18n.t('chat.errors.too_many_requests'))
+        end
       end
 
       it 'rejects a professional request without a valid assigned client' do
