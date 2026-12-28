@@ -117,11 +117,11 @@ pt-BR:
     disconnected_and_deleted:
       one: "Strava desconectado e 1 treino importado excluído."
       other: "Strava desconectado e %{count} treinos importados excluídos."
-    revoke_error: "Não foi possível revogar o acesso do MOVARA no Strava. Você pode removê-lo nas configurações do Strava, em Meus aplicativos."
+    revoke_error: "Não foi possível revogar o acesso do MOVENTIA no Strava. Você pode removê-lo nas configurações do Strava, em Meus aplicativos."
     disconnect_error: "Não foi possível desconectar o Strava. Nada foi alterado, tente novamente."
     disconnect_dialog:
       title: "Desconectar o Strava?"
-      description: "O MOVARA vai revogar o próprio acesso à sua conta do Strava e deixar de importar atividades."
+      description: "O MOVENTIA vai revogar o próprio acesso à sua conta do Strava e deixar de importar atividades."
       imported_workouts:
         one: "Você tem 1 treino importado do Strava. Quer mantê-lo ou excluí-lo?"
         other: "Você tem %{count} treinos importados do Strava. Quer mantê-los ou excluí-los?"
@@ -142,7 +142,7 @@ pt-BR:
       not_connected: "O Strava não está conectado"
       authorization_failed: "Falha na autorização do Strava"
       request_failed: "Falha na requisição ao Strava (%{code})"
-  title: "MOVARA"
+  title: "MOVENTIA"
   about: "Sobre"
   theme: "Tema"
   theme_options:
@@ -677,7 +677,7 @@ pt-BR:
     weight_unit: "Unidade de peso"
     distance_unit: "Unidade de distância"
     height_unit: "Unidade de altura"
-    new_info: "Selecione suas unidades de medida preferidas. Elas serão o padrão em todas as dietas, pesos e treinos no MOVARA."
+    new_info: "Selecione suas unidades de medida preferidas. Elas serão o padrão em todas as dietas, pesos e treinos no MOVENTIA."
     edit_info: "Estas preferências serão usadas como unidades de medida padrão em todos os treinos, pesos e dietas do sistema."
   errors:
     not_found:
@@ -690,7 +690,7 @@ pt-BR:
     diary: "Diário"
     more: "Mais"
   plans:
-    title: "Encontre a experiência MOVARA ideal para você"
+    title: "Encontre a experiência MOVENTIA ideal para você"
     subtitle: "Do acompanhamento essencial de progresso a integrações premium e ferramentas de acompanhamento profissional."
     best_value: "Melhor custo-benefício"
     free_forever: "Plano gratuito"

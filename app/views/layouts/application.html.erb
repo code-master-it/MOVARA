@@ -1,15 +1,15 @@
 <!DOCTYPE html>
 <html lang="<%= I18n.locale %>">
   <head>
-    <title><%= content_for?(:title) ? "#{content_for(:title)} · MOVARA" : "MOVARA" %></title>
-    <link rel="icon" type="image/svg+xml" href="/MOVARA.svg">
-    <link rel="shortcut icon" type="image/svg+xml" href="/MOVARA.svg">
+    <title><%= content_for?(:title) ? "#{content_for(:title)} · MOVENTIA" : "MOVENTIA" %></title>
+    <link rel="icon" type="image/svg+xml" href="/MOVENTIA.svg">
+    <link rel="shortcut icon" type="image/svg+xml" href="/MOVENTIA.svg">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
     <script>
       (function() {
-        var savedTheme = localStorage.getItem("movara_theme");
+        var savedTheme = localStorage.getItem("moventia_theme");
         if (savedTheme === "system") {
           savedTheme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
         }

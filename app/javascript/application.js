@@ -2,7 +2,7 @@
 import "@hotwired/turbo-rails"
 import "controllers"
 
-const THEME_STORAGE_KEY = "movara_theme"
+const THEME_STORAGE_KEY = "moventia_theme"
 const DEFAULT_THEME = "light"
 const AVAILABLE_THEMES = ["light", "dark"]
 const THEME_PREFERENCES = [...AVAILABLE_THEMES, "system"]
@@ -35,7 +35,7 @@ darkScheme.addEventListener("change", () => {
 
   const theme = themeForPreference("system")
   applyTheme(theme)
-  document.dispatchEvent(new CustomEvent("movara:themechange", { detail: { theme } }))
+  document.dispatchEvent(new CustomEvent("moventia:themechange", { detail: { theme } }))
 })
 
 // Chart colours follow the theme tokens; charts drawn before a change are redrawn.
@@ -57,7 +57,7 @@ const applyChartTheme = () => {
   }
 }
 
-document.addEventListener("movara:themechange", applyChartTheme)
+document.addEventListener("moventia:themechange", applyChartTheme)
 
 const bootTheme = () => {
   applyTheme(themeForPreference(themePreference()))

@@ -26,13 +26,13 @@ default: &default
 
 development:
   <<: *default
-  database: weight_monitor_development
+  database: moventia_development
 
   # The specified database role being used to connect to postgres.
   # To create additional roles in postgres see `$ createuser --help`.
   # When left blank, postgres will use the default role. This is
   # the same name as the operating system user that initialized the database.
-  #username: weight_monitor
+  #username: moventia
 
   # The password associated with the postgres role (username).
   #password:
@@ -60,29 +60,14 @@ development:
 # Do not set this db to the same as development or production.
 test:
   <<: *default
-  database: weight_monitor_test
+  database: moventia_test
 
 # As with config/credentials.yml, you never want to store sensitive information,
-# like your database password, in your source code. If your source code is
-# ever seen by anyone, they now have access to your database.
-#
-# Instead, provide the password as a unix environment variable when you boot
-# the app. Read https://guides.rubyonrails.org/configuring.html#configuring-a-database
-# for a full rundown on how to provide these environment variables in a
-# production deployment.
-#
-# On Heroku and other platform providers, you may have a full connection URL
-# available as an environment variable. For example:
-#
-#   DATABASE_URL="postgres://myuser:mypass@localhost/somedatabase"
-#
-# You can use this database configuration with:
-#
-#   production:
-#     url: <%= ENV['DATABASE_URL'] %>
-#
+# like your database password, in your source code. If your server sees it, then
+# is it never actually secret. Instead, provide the password as an environment
+# variable, which Rails will read and use for its database connection.
 production:
   <<: *default
-  database: weight_monitor_production
-  username: weight_monitor
-  password: <%= ENV['WEIGHT_MONITOR_DATABASE_PASSWORD'] %>
+  database: moventia_production
+  username: moventia
+  password: <%= ENV['MOVENTIA_DATABASE_PASSWORD'] %>

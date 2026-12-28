@@ -16,7 +16,7 @@ require 'action_cable/engine'
 
 Bundler.require(*Rails.groups)
 
-module WeightMonitor
+module Moventia
   class Application < Rails::Application
     config.load_defaults 8.0
     config.active_support.to_time_preserves_timezone = :zone
