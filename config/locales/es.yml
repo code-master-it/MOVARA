@@ -115,36 +115,9 @@ es:
         free: "EMPIEZA AQUÍ"
         premium: "MÁS FUNCIONES"
         professional: "PARA PROFESIONALES"
-      current_badge: "Plan actual"
-      best_value: "Mejor precio"
-      tiers:
-        free: "Gratuito"
-        premium: "Premium"
-        professional: "Profesional"
-      tier_descriptions:
-        free: "Un comienzo sencillo para seguir tu rutina de salud y ejercicio."
-        premium: "Todo lo del plan Gratuito, más la sincronización con Strava y el Coach de nutrición y salud con IA."
-        professional: "Diseñado para nutricionistas y educadores físicos."
       prices_aria: "Opciones de precio"
-      periods:
-        month: "mes"
-        six_months: "6 meses"
-        year: "año"
-      billing:
-        month: "Mensual"
-        six_months: "6 meses"
-        year: "Anual"
-      free_forever: "Plan gratuito"
-      features:
-        tracking: "Seguimiento de comidas, dietas, peso y entrenamientos"
-        strava: "Integración con Strava"
-        strava_no: "Sin integración con Strava"
-        ai: "Coach de nutrición y salud con IA"
-        ai_no: "Sin Coach con IA"
-        professional_tools: "Herramientas para el seguimiento profesional de clientes"
       view_current: "Ver mi plan"
       view_details: "Ver detalles del plan"
-      payment_notice: "El pago y la activación de planes aún no están disponibles. Elegir un plan no cambia tu cuenta ni activa una suscripción."
       view_current_and_options: "Ver mi plan y opciones"
       compare: "Comparar todos los planes"
     closer:
