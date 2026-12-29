@@ -37,10 +37,10 @@
       <div class="landing-hero__visual" aria-label="<%= t('landing.hero.visual_aria') %>">
         <div class="landing-hero__halo"></div>
         <figure class="landing-photo landing-photo--main">
-          <img src="https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=1000&q=85" alt="<%= t('landing.hero.main_image_alt') %>" fetchpriority="high">
+          <%= image_tag 'landing/hero-training.webp', alt: t('landing.hero.main_image_alt'), fetchpriority: 'high' %>
         </figure>
         <figure class="landing-photo landing-photo--detail">
-          <img src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=520&q=80" alt="<%= t('landing.hero.detail_image_alt') %>" loading="lazy">
+          <%= image_tag 'landing/hero-gym.webp', alt: t('landing.hero.detail_image_alt'), loading: 'lazy' %>
         </figure>
         <div class="landing-float-card landing-float-card--progress">
           <span class="landing-card-label"><%= t('landing.hero.progress_label') %></span>
@@ -62,7 +62,7 @@
         <p><%= t('landing.manifesto.description') %></p>
       </div>
       <div class="landing-manifesto__image" data-reveal>
-        <img src="https://images.unsplash.com/photo-1538805060514-97d9cc17730c?auto=format&fit=crop&w=1000&q=85" alt="<%= t('landing.manifesto.image_alt') %>" loading="lazy">
+        <%= image_tag 'landing/manifesto-stairs.webp', alt: t('landing.manifesto.image_alt'), loading: 'lazy' %>
         <span><%= t('landing.manifesto.image_caption') %></span>
       </div>
     </section>
@@ -126,19 +126,19 @@
       <div class="landing-feature-grid">
         <article class="landing-feature landing-feature--workout" data-reveal>
           <span class="landing-feature__number"><%= t('landing.feature_cards.workout.label') %></span>
-          <div class="landing-feature__image"><img src="https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?auto=format&fit=crop&w=900&q=80" alt="<%= t('landing.feature_cards.workout.image_alt') %>" loading="lazy"></div>
+          <div class="landing-feature__image"><%= image_tag 'landing/feature-workout.webp', alt: t('landing.feature_cards.workout.image_alt'), loading: 'lazy' %></div>
           <h3><%= t('landing.feature_cards.workout.title') %></h3>
           <p><%= t('landing.feature_cards.workout.description') %></p>
         </article>
         <article class="landing-feature landing-feature--nutrition" data-reveal>
           <span class="landing-feature__number"><%= t('landing.feature_cards.nutrition.label') %></span>
-          <div class="landing-feature__image"><img src="https://images.unsplash.com/photo-1490645935967-10de6ba17061?auto=format&fit=crop&w=900&q=80" alt="<%= t('landing.feature_cards.nutrition.image_alt') %>" loading="lazy"></div>
+          <div class="landing-feature__image"><%= image_tag 'landing/feature-nutrition.webp', alt: t('landing.feature_cards.nutrition.image_alt'), loading: 'lazy' %></div>
           <h3><%= t('landing.feature_cards.nutrition.title') %></h3>
           <p><%= t('landing.feature_cards.nutrition.description') %></p>
         </article>
         <article class="landing-feature landing-feature--progress" data-reveal>
           <span class="landing-feature__number"><%= t('landing.feature_cards.progress.label') %></span>
-          <div class="landing-feature__image"><img src="https://images.unsplash.com/photo-1518611012118-696072aa579a?auto=format&fit=crop&w=900&q=80" alt="<%= t('landing.feature_cards.progress.image_alt') %>" loading="lazy"></div>
+          <div class="landing-feature__image"><%= image_tag 'landing/feature-progress.webp', alt: t('landing.feature_cards.progress.image_alt'), loading: 'lazy' %></div>
           <h3><%= t('landing.feature_cards.progress.title') %></h3>
           <p><%= t('landing.feature_cards.progress.description') %></p>
         </article>
