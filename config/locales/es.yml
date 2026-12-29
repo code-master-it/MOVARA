@@ -1,4 +1,83 @@
 es:
+  landing:
+    nav:
+      home_aria: "MOVARA, inicio"
+      navigation_aria: "Navegación principal"
+      how_it_works: "Cómo funciona"
+      professionals: "Profesionales"
+      plans: "Planes"
+      login: "Iniciar sesión"
+      sign_up: "Crear mi cuenta"
+      dashboard: "Ir al panel"
+    example: "Datos de ejemplo"
+    hero:
+      title: "Todo tu día en un solo registro."
+      lead: "La carrera de la mañana, el almuerzo y las pesas de la noche cuentan la misma historia."
+      start: "Empezar mi registro"
+      discover: "Ver cómo funciona"
+      day_aria: "Ejemplo de un día registrado"
+      morning:
+        label: "Por la mañana"
+        title: "Carrera, 4,1 km"
+        detail: "26 minutos"
+        image_alt: "Persona con ropa de correr en unas gradas al aire libre"
+      midday:
+        label: "Al mediodía"
+        title: "Almuerzo, 640 kcal"
+        detail: "32 g de proteína"
+        image_alt: "Plato con ensalada, huevo cocido y aguacate sobre una mesa de madera"
+      evening:
+        label: "Por la noche"
+        title: "Musculación"
+        detail: "48 minutos"
+        image_alt: "Persona levantando una barra con pesas en el gimnasio"
+    record:
+      title: "Al final del día, todo está en la misma página."
+      lead: "Comidas, entrenamientos y peso están en la misma cuenta y aparecen juntos en tu panel."
+      example_aria: "Ejemplo del panel con una semana registrada"
+      meals:
+        title: "Comidas"
+        text: "Busca el alimento y MOVARA completa calorías, proteínas, carbohidratos y grasas."
+      workouts:
+        title: "Entrenamientos"
+        text: "Carrera, musculación, yoga y otras actividades. Con Premium, los entrenamientos también llegan desde Strava."
+      weight:
+        title: "Peso"
+        text: "Cada pesaje muestra cuánto falta para la meta de tu dieta."
+    professionals:
+      title: "Quienes te cuidan siguen el mismo registro."
+      description: "Conecta tu cuenta con un nutricionista y un educador físico. Los planes que ellos preparan quedan junto a lo que registras."
+      nutritionist:
+        title: "Nutricionista"
+        text: "Prepara tu plan de alimentación y sigue tu peso."
+      physical_educator:
+        title: "Educador físico"
+        text: "Prepara tu plan de entrenamiento y sigue los entrenamientos que haces."
+      coach:
+        title: "Coach con IA"
+        text: "Responde sobre tu dieta y tu rutina de entrenamiento a partir de tus datos. Incluido en los planes Premium y Profesional."
+      session:
+        label: "Plan de entrenamiento"
+        title: "Abdominales, 20 minutos"
+        detail: "Ejemplo de sesión de tu educador físico"
+        image_alt: "Persona haciendo abdominales en una colchoneta"
+    plans:
+      title: "Empieza con el plan gratuito."
+      description: "Comidas, dietas, peso y entrenamientos ya están incluidos. Premium añade Strava y el Coach con IA."
+    closer:
+      title: "Empieza con el registro de hoy."
+      description: "Una comida, un entrenamiento o tu peso ya es un buen comienzo."
+      sign_up: "Crear mi cuenta"
+      image_alt: "Clase en grupo con colchonetas en un estudio de ventanas altas"
+    footer:
+      navigation_aria: "Enlaces del pie de página"
+    theme:
+      toggle: "Cambiar tema"
+      activate_light: "Activar tema claro"
+      activate_dark: "Activar tema oscuro"
+    meta:
+      title: "MOVARA: todo tu día en un solo registro"
+      description: "Registra comidas, entrenamientos y peso en un solo lugar y sigue tu meta con nutricionista, educador físico y Coach con IA."
   language_name: "Español"
   activerecord:
     attributes:

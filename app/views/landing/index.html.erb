@@ -1,0 +1,96 @@
+<div class="landing">
+  <header class="landing-nav">
+    <a class="landing-brand" href="#home" aria-label="<%= t('landing.nav.home_aria') %>"><%= image_tag '/MOVARA.svg', alt: '' %>MOVARA</a>
+    <nav class="landing-nav__links" aria-label="<%= t('landing.nav.navigation_aria') %>">
+      <a href="#how-it-works"><%= t('landing.nav.how_it_works') %></a>
+      <a href="#professionals"><%= t('landing.nav.professionals') %></a>
+      <a href="#plans"><%= t('landing.nav.plans') %></a>
+    </nav>
+    <div class="landing-nav__actions">
+      <button class="landing-theme-toggle" type="button" data-controller="theme-choice" data-theme-choice-target="toggle" data-action="theme-choice#toggle" data-theme-light-label="<%= t('landing.theme.activate_light') %>" data-theme-dark-label="<%= t('landing.theme.activate_dark') %>" aria-label="<%= t('landing.theme.toggle') %>" title="<%= t('landing.theme.toggle') %>">
+        <i class="fa fa-circle-half-stroke" aria-hidden="true"></i>
+      </button>
+      <% if user_signed_in? %>
+        <%= link_to t('landing.nav.dashboard'), root_path, class: 'landing-button' %>
+      <% else %>
+        <%= link_to t('landing.nav.login'), new_user_session_path, class: 'landing-login' %>
+        <%= link_to t('landing.nav.sign_up'), new_user_registration_path, class: 'landing-button' %>
+      <% end %>
+    </div>
+  </header>
+
+  <main>
+    <section class="landing-hero" id="home" aria-labelledby="landing-title">
+      <div class="landing-intro">
+        <h1 id="landing-title"><%= t('landing.hero.title') %></h1>
+        <div>
+          <p class="landing-lead"><%= t('landing.hero.lead') %></p>
+          <div class="landing-actions">
+            <%= link_to t(user_signed_in? ? 'landing.nav.dashboard' : 'landing.hero.start'), user_signed_in? ? root_path : new_user_registration_path, class: 'landing-button' %>
+            <a class="landing-link" href="#how-it-works"><%= t('landing.hero.discover') %></a>
+          </div>
+        </div>
+      </div>
+
+      <ol class="landing-day" aria-label="<%= t('landing.hero.day_aria') %>">
+        <%= render 'landing/moment', photo: 'morning-run', text: 'landing.hero.morning', fetchpriority: 'high' %>
+        <%= render 'landing/moment', photo: 'lunch', text: 'landing.hero.midday' %>
+        <%= render 'landing/moment', photo: 'evening-weights', text: 'landing.hero.evening' %>
+      </ol>
+      <span class="landing-example"><%= t('landing.example') %></span>
+    </section>
+
+    <section class="landing-section landing-record" id="how-it-works" aria-labelledby="landing-record-title">
+      <div>
+        <h2 id="landing-record-title"><%= t('landing.record.title') %></h2>
+        <p class="landing-lead"><%= t('landing.record.lead') %></p>
+        <dl class="landing-list">
+          <% %w[meals workouts weight].each do |item| %>
+            <div>
+              <dt><%= t("landing.record.#{item}.title") %></dt>
+              <dd><%= t("landing.record.#{item}.text") %></dd>
+            </div>
+          <% end %>
+        </dl>
+      </div>
+      <%= render 'landing/example_week' %>
+    </section>
+
+    <section class="landing-care" id="professionals" aria-labelledby="landing-care-title">
+      <div class="landing-care__copy">
+        <h2 id="landing-care-title"><%= t('landing.professionals.title') %></h2>
+        <p class="landing-lead"><%= t('landing.professionals.description') %></p>
+        <dl class="landing-list">
+          <% %w[nutritionist physical_educator coach].each do |item| %>
+            <div>
+              <dt><%= t("landing.professionals.#{item}.title") %></dt>
+              <dd><%= t("landing.professionals.#{item}.text") %></dd>
+            </div>
+          <% end %>
+        </dl>
+      </div>
+      <%= render 'landing/moment', photo: 'floor-workout', text: 'landing.professionals.session', element: :div, loading: 'lazy' %>
+    </section>
+
+    <%= render 'landing/plans' %>
+
+    <section class="landing-closer" aria-labelledby="landing-closer-title">
+      <%= image_tag 'landing/group-class.webp', alt: t('landing.closer.image_alt'), loading: 'lazy' %>
+      <div class="landing-closer__panel">
+        <h2 id="landing-closer-title"><%= t('landing.closer.title') %></h2>
+        <p class="landing-lead"><%= t('landing.closer.description') %></p>
+        <%= link_to t(user_signed_in? ? 'landing.nav.dashboard' : 'landing.closer.sign_up'), user_signed_in? ? root_path : new_user_registration_path, class: 'landing-button' %>
+      </div>
+    </section>
+  </main>
+
+  <footer class="landing-footer">
+    <a class="landing-brand" href="#home"><%= image_tag '/MOVARA.svg', alt: '' %>MOVARA</a>
+    <nav aria-label="<%= t('landing.footer.navigation_aria') %>">
+      <a href="#how-it-works"><%= t('landing.nav.how_it_works') %></a>
+      <a href="#professionals"><%= t('landing.nav.professionals') %></a>
+      <a href="#plans"><%= t('landing.nav.plans') %></a>
+    </nav>
+    <p>© <%= Date.current.year %> MOVARA</p>
+  </footer>
+</div>

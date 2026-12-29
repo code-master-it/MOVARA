@@ -1,4 +1,83 @@
 en:
+  landing:
+    nav:
+      home_aria: "MOVARA, home"
+      navigation_aria: "Main navigation"
+      how_it_works: "How it works"
+      professionals: "Professionals"
+      plans: "Plans"
+      login: "Log in"
+      sign_up: "Create my account"
+      dashboard: "Go to dashboard"
+    example: "Sample data"
+    hero:
+      title: "Your whole day in one record."
+      lead: "The morning run, lunch and the evening weights all tell the same story."
+      start: "Start my record"
+      discover: "See how it works"
+      day_aria: "Example of a logged day"
+      morning:
+        label: "Morning"
+        title: "Run, 4.1 km"
+        detail: "26 minutes"
+        image_alt: "Person in running clothes on outdoor bleachers"
+      midday:
+        label: "Midday"
+        title: "Lunch, 640 kcal"
+        detail: "32 g of protein"
+        image_alt: "Plate with salad, boiled egg and avocado on a wooden table"
+      evening:
+        label: "Evening"
+        title: "Weightlifting"
+        detail: "48 minutes"
+        image_alt: "Person lifting a loaded barbell at the gym"
+    record:
+      title: "By the end of the day, it is all on one page."
+      lead: "Meals, workouts and weight live in the same account and show up together on your dashboard."
+      example_aria: "Example of the dashboard with a logged week"
+      meals:
+        title: "Meals"
+        text: "Search for a food and MOVARA fills in calories, protein, carbs and fat."
+      workouts:
+        title: "Workouts"
+        text: "Running, weightlifting, yoga and other activities. With Premium, workouts also arrive from Strava."
+      weight:
+        title: "Weight"
+        text: "Every weigh-in shows how far you are from the target in your diet."
+    professionals:
+      title: "The people who look after you follow the same record."
+      description: "Connect your account to a nutritionist and a physical educator. The plans they build sit next to what you log."
+      nutritionist:
+        title: "Nutritionist"
+        text: "Builds your diet plan and follows your weight."
+      physical_educator:
+        title: "Physical educator"
+        text: "Builds your workout plan and follows the workouts you do."
+      coach:
+        title: "AI Coach"
+        text: "Answers questions about your diet and training routine based on your data. Included in the Premium and Professional plans."
+      session:
+        label: "Workout plan"
+        title: "Sit-ups, 20 minutes"
+        detail: "Sample session from your physical educator"
+        image_alt: "Person doing sit-ups on an exercise mat"
+    plans:
+      title: "Start with the free plan."
+      description: "Meals, diets, weight and workouts are already in it. Premium adds Strava and the AI Coach."
+    closer:
+      title: "Start with today's entry."
+      description: "One meal, one workout or your weight is a good place to start."
+      sign_up: "Create my account"
+      image_alt: "Group class on exercise mats in a studio with tall windows"
+    footer:
+      navigation_aria: "Footer links"
+    theme:
+      toggle: "Toggle theme"
+      activate_light: "Activate light theme"
+      activate_dark: "Activate dark theme"
+    meta:
+      title: "MOVARA: your whole day in one record"
+      description: "Log meals, workouts and weight in one place and follow your target with a nutritionist, a physical educator and an AI Coach."
   language_name: "English"
   activerecord:
     errors:

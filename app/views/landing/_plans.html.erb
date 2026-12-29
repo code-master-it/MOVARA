@@ -1,0 +1,15 @@
+<section class="landing-section" id="plans" aria-labelledby="landing-plans-title">
+  <div class="landing-intro">
+    <h2 id="landing-plans-title"><%= t('landing.plans.title') %></h2>
+    <div>
+      <p class="landing-lead"><%= t('landing.plans.description') %></p>
+      <p id="plans_notice" class="landing-plans__notice" role="note"><%= t('plans.payment_notice') %></p>
+    </div>
+  </div>
+
+  <div class="fit-plans">
+    <% PlansController::TIERS.each do |tier| %>
+      <%= render 'plans/plan', tier: tier, options: @tiers.fetch(tier), current_tier: @current_tier %>
+    <% end %>
+  </div>
+</section>

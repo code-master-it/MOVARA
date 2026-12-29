@@ -26,6 +26,9 @@ const applyTheme = (theme) => {
   document.documentElement.dataset.theme = resolvedTheme
   document.documentElement.classList.toggle("dark", resolvedTheme === "dark")
 
+  const themeColor = document.querySelector('meta[name="theme-color"]')
+  if (themeColor) themeColor.content = resolvedTheme === "dark" ? "#0f172a" : "#fdfaf9"
+
   applyChartTheme()
 }
 

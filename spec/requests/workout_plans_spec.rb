@@ -103,8 +103,10 @@ RSpec.describe '/workout_plans', type: :request do
 
     get workout_plans_path, params: { user_id: client.id }
 
+    rows = response.parsed_body.css('tbody tr')
     expect(response).to be_successful
-    expect(response.body).to include(client.name)
+    expect(rows.size).to eq(1)
+    expect(rows.text).to include(client.name)
   end
 
   it 'renders the edit form for an assigned educator' do

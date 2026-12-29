@@ -81,6 +81,9 @@ jobs:
       - name: Run RSpec tests with coverage report
         run: bundle exec rspec
 
+      - name: Run JavaScript tests
+        run: node --test spec/javascript/*.mjs
+
       # Artifacts
       - name: Upload coverage results
         uses: actions/upload-artifact@v4

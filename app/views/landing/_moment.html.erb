@@ -1,0 +1,9 @@
+<%# locals: (photo:, text:, element: :li, **image_options) %>
+<%= content_tag element, class: "landing-moment landing-moment--#{photo}" do %>
+  <%= image_tag "landing/#{photo}.webp", alt: t("#{text}.image_alt"), **image_options %>
+  <div class="landing-tag">
+    <span><%= t("#{text}.label") %></span>
+    <strong><%= t("#{text}.title") %></strong>
+    <span><%= t("#{text}.detail") %></span>
+  </div>
+<% end %>
