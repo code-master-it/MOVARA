@@ -13,7 +13,13 @@ export default class extends Controller {
       })
     }, { threshold: 0.15 })
 
-    this.element.querySelectorAll("[data-reveal]").forEach((element) => this.revealObserver.observe(element))
+    this.element.querySelectorAll("[data-reveal]").forEach((element) => {
+      if (element.getBoundingClientRect().top < window.innerHeight) element.classList.add("is-visible")
+      else this.revealObserver.observe(element)
+    })
+
+    this.element.classList.add("landing--motion")
+
     this.onScroll = this.onScroll.bind(this)
     window.addEventListener("scroll", this.onScroll, { passive: true })
     this.onScroll()
