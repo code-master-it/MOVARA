@@ -1,0 +1,34 @@
+<% assignment = @professional_assignment %>
+<% if assignment&.nutritionist || assignment&.physical_educator %>
+  <section class="tw-card" aria-label="<%= t('professional_assignment.connected_professionals') %>">
+    <h2 class="mb-4 text-xl font-bold fit-text-primary"><%= t('professional_assignment.connected_professionals') %></h2>
+
+    <div class="grid gap-3">
+      <% if assignment.nutritionist %>
+        <article class="flex items-center justify-between gap-4 rounded-xl border fit-border-subtle fit-surface-card p-4">
+          <div>
+            <p class="font-semibold fit-text-primary"><%= assignment.nutritionist.name %></p>
+            <p class="text-sm fit-text-secondary"><%= t('professional_assignment.nutritionist') %></p>
+          </div>
+          <%= button_to t('professional_assignment.remove_link'), professional_assignment_path(assignment),
+                        method: :delete,
+                        data: { turbo_confirm: t('professional_assignment.remove_all_confirmation') },
+                        class: "tw-btn fit-nav-link fit-nav-link-neutral rounded-lg px-3 py-2 text-sm" %>
+        </article>
+      <% end %>
+
+      <% if assignment.physical_educator %>
+        <article class="flex items-center justify-between gap-4 rounded-xl border fit-border-subtle fit-surface-card p-4">
+          <div>
+            <p class="font-semibold fit-text-primary"><%= assignment.physical_educator.name %></p>
+            <p class="text-sm fit-text-secondary"><%= t('professional_assignment.physical_educator') %></p>
+          </div>
+          <%= button_to t('professional_assignment.remove_link'), professional_assignment_path(assignment),
+                        method: :delete,
+                        data: { turbo_confirm: t('professional_assignment.remove_all_confirmation') },
+                        class: "tw-btn fit-nav-link fit-nav-link-neutral rounded-lg px-3 py-2 text-sm" %>
+        </article>
+      <% end %>
+    </div>
+  </section>
+<% end %>

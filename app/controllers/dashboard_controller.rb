@@ -19,6 +19,7 @@ class DashboardController < ApplicationController
   end
 
   def assign_dashboard_data
+    @professional_assignment = current_user.professional_assignment
     assign_presenter_data
     assign_week_data
     assign_weight_data
@@ -107,6 +108,8 @@ class DashboardController < ApplicationController
     @professional_client_count = data[:client_count]
     @professional_active_plans_count = data[:active_plans_count]
     @professional_client_summaries = data[:client_summaries]
+
+    @professional_pending_invitations = PendingProfessionalInvitationsQuery.new(current_user).call
   end
 
   private

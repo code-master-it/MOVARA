@@ -15,6 +15,26 @@
       <% end %>
     </div>
 
+    <% if @pending_invitations.any? %>
+      <div class="grid gap-3 mb-6">
+        <% @pending_invitations.each do |invitation| %>
+          <article class="flex flex-col sm:flex-row sm:items-center gap-4 rounded-xl border fit-border-subtle fit-surface-card p-4">
+            <span class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-emerald-500/10 fit-text-accent">
+              <i class="fa fa-user-plus" aria-hidden="true"></i>
+            </span>
+            <div class="min-w-0 flex-1">
+              <h2 class="font-semibold fit-text-primary"><%= t('professional_invitation.notification_title') %></h2>
+              <p class="mt-1 text-sm fit-text-secondary"><%= t('professional_invitation.notification_body', name: invitation.professional_name) %></p>
+            </div>
+            <div class="flex gap-2">
+              <%= button_to t('professional_invitation.accept'), accept_professional_invitation_path(invitation), method: :patch, class: "tw-btn-primary rounded-lg px-3 py-2 text-sm" %>
+              <%= button_to t('professional_invitation.reject'), reject_professional_invitation_path(invitation), method: :patch, class: "tw-btn fit-nav-link fit-nav-link-neutral rounded-lg px-3 py-2 text-sm" %>
+            </div>
+          </article>
+        <% end %>
+      </div>
+    <% end %>
+
     <% if @notifications.any? %>
       <div class="grid gap-3">
         <% @notifications.each do |notification| %>

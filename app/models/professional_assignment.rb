@@ -8,6 +8,22 @@ class ProfessionalAssignment < ApplicationRecord
   validate :professionals_are_valid
   validate :not_self_assigned
 
+  def remove_by_client!
+    destroy!
+  end
+
+  def remove_professional!(professional)
+    if professional.valid_nutritionist?
+      self.nutritionist = nil
+    elsif professional.valid_physical_educator?
+      self.physical_educator = nil
+    end
+
+    return destroy! if nutritionist_id.blank? && physical_educator_id.blank?
+
+    save!
+  end
+
   private
 
   def professionals_are_valid

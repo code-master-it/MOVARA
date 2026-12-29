@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_12_22_120100) do
+ActiveRecord::Schema[8.0].define(version: 2026_12_23_000100) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -105,6 +105,22 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_22_120100) do
     t.index ["client_id"], name: "index_professional_assignments_on_client_id", unique: true
     t.index ["nutritionist_id"], name: "index_professional_assignments_on_nutritionist_id"
     t.index ["physical_educator_id"], name: "index_professional_assignments_on_physical_educator_id"
+  end
+
+  create_table "professional_invitations", force: :cascade do |t|
+    t.bigint "client_id", null: false
+    t.bigint "nutritionist_id"
+    t.bigint "physical_educator_id"
+    t.string "status", default: "pending", null: false
+    t.datetime "responded_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["client_id", "nutritionist_id"], name: "index_pending_nutritionist_invitations", unique: true, where: "((nutritionist_id IS NOT NULL) AND ((status)::text = 'pending'::text))"
+    t.index ["client_id", "physical_educator_id"], name: "index_pending_educator_invitations", unique: true, where: "((physical_educator_id IS NOT NULL) AND ((status)::text = 'pending'::text))"
+    t.index ["client_id", "status"], name: "index_professional_invitations_on_client_id_and_status"
+    t.index ["client_id"], name: "index_professional_invitations_on_client_id"
+    t.index ["nutritionist_id"], name: "index_professional_invitations_on_nutritionist_id"
+    t.index ["physical_educator_id"], name: "index_professional_invitations_on_physical_educator_id"
   end
 
   create_table "solid_queue_batch_executions", force: :cascade do |t|
@@ -367,6 +383,9 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_22_120100) do
   add_foreign_key "professional_assignments", "users", column: "client_id"
   add_foreign_key "professional_assignments", "users", column: "nutritionist_id"
   add_foreign_key "professional_assignments", "users", column: "physical_educator_id"
+  add_foreign_key "professional_invitations", "users", column: "client_id"
+  add_foreign_key "professional_invitations", "users", column: "nutritionist_id"
+  add_foreign_key "professional_invitations", "users", column: "physical_educator_id"
   add_foreign_key "solid_queue_batch_executions", "solid_queue_batches", column: "batch_id", on_delete: :cascade
   add_foreign_key "solid_queue_batch_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_blocked_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade

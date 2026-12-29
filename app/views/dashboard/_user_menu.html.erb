@@ -1,5 +1,7 @@
 <% notification_center = current_user.account_type_professional? ? [] : StreakNotificationService.new(current_user).call %>
-<% menu_label = notification_center.any? ? t('user.menu_with_notifications', count: notification_center.count) : t('user.menu') %>
+<% pending_invitation_count = current_user.account_type_professional? ? 0 : current_user.professional_invitations.pending.count %>
+<% notification_count = notification_center.count + pending_invitation_count %>
+<% menu_label = notification_count.positive? ? t('user.menu_with_notifications', count: notification_count) : t('user.menu') %>
 <% initial = current_user.name&.first&.upcase || "U" %>
 <% tier = current_user.account_type %>
 <div class="user-menu" data-controller="user-menu">
@@ -16,9 +18,9 @@
   >
     <span class="relative bg-gradient-to-br from-emerald-400 to-teal-500 inline-flex h-8 w-8 items-center justify-center rounded-full text-sm font-bold text-white" aria-hidden="true">
       <%= initial %>
-      <% if notification_center.any? %>
+      <% if notification_center.any? || pending_invitation_count.positive? %>
         <span class="absolute -right-1 -top-1 inline-flex min-w-5 h-5 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] text-white ring-2 ring-white dark:ring-slate-900">
-          <%= notification_center.count %>
+          <%= notification_count %>
         </span>
       <% end %>
     </span>
@@ -59,7 +61,7 @@
         <%= link_to notifications_path, class: 'fit-user-menu__item' do %>
           <i class="fa fa-bell" aria-hidden="true"></i><span><%= t('notifications.title') %></span>
           <% if notification_center.any? %>
-            <span class="fit-count-badge"><%= notification_center.count %></span>
+            <span class="fit-count-badge"><%= notification_count %></span>
           <% end %>
         <% end %>
       <% end %>
