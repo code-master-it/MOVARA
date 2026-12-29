@@ -10,6 +10,14 @@
     <% end %>
   </div>
   <p class="fit-plan__desc"><%= t("plans.tier_descriptions.#{tier}") %></p>
+  <% if tier == :premium %>
+    <p class="fit-plan__note"><%= t('plans.trial.description') %></p>
+    <% if current_user&.premium_trial_active? %>
+      <p class="fit-plan__note"><%= t('plans.trial.active_until', date: l(current_user.premium_trial_ends_at, format: :short)) %></p>
+    <% elsif current_user&.account_type_free? && current_user.premium_trial_started_at.present? %>
+      <p class="fit-plan__note"><%= t('plans.trial.expired') %></p>
+    <% end %>
+  <% end %>
 
   <% if options.size > 1 %>
     <fieldset class="fit-billing">
@@ -56,6 +64,10 @@
   <div class="fit-plan__cta">
     <% if current_tier == tier %>
       <span class="fit-plan-current"><i class="fa fa-circle-check" aria-hidden="true"></i><%= t('plans.cta.current') %></span>
+    <% elsif tier == :premium && current_user&.account_type_free? && current_user.premium_trial_started_at.nil? %>
+      <%= button_to t('plans.trial.start'), premium_trial_path, method: :post, class: 'tw-btn-primary' %>
+    <% elsif tier == :premium && current_user.nil? %>
+      <%= link_to t('plans.trial.sign_up'), new_user_registration_path(trial: '1'), class: 'tw-btn-primary' %>
     <% elsif current_tier %>
       <button type="button" class="tw-btn-secondary" disabled aria-describedby="plans_notice"><%= t('plans.cta.soon') %></button>
     <% else %>

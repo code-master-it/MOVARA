@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_12_22_120100) do
+ActiveRecord::Schema[8.0].define(version: 2026_12_26_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -290,6 +290,8 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_22_120100) do
     t.integer "zone_3_max", default: 159, null: false
     t.integer "zone_4_max", default: 179, null: false
     t.string "locale", default: "en", null: false
+    t.datetime "premium_trial_started_at"
+    t.datetime "premium_trial_ends_at"
     t.index ["account_type"], name: "index_users_on_account_type"
     t.index ["email"], name: "index_users_on_email", unique: true
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true

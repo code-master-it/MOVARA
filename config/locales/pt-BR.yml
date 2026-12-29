@@ -774,7 +774,15 @@ pt-BR:
     best_value: "Melhor custo-benefício"
     free_forever: "Plano gratuito"
     provisional_price: "Preço provisório"
-    payment_notice: "O pagamento e a ativação de planos ainda não estão disponíveis. Escolher um plano não altera sua conta nem ativa uma assinatura."
+    payment_notice: "As assinaturas pagas ainda não estão disponíveis. O teste gratuito não ativa uma assinatura."
+    trial:
+      description: "Experimente o Premium grátis por um mês. Sem pagamento ou renovação automática; o acesso termina automaticamente. Um teste por conta."
+      start: "Experimentar um mês grátis"
+      sign_up: "Cadastre-se para experimentar o Premium"
+      started: "Seu teste gratuito do Premium começou."
+      unavailable: "Esta conta não está disponível para o teste gratuito do Premium."
+      active_until: "Seu teste termina em %{date}."
+      expired: "Seu teste gratuito do Premium terminou."
     names:
       free: "Gratuito"
       premium_monthly: "Premium mensal"

@@ -2,7 +2,7 @@
 
 class StravaController < ApplicationController
   before_action :authenticate_user!
-  before_action :authorize_strava!
+  before_action :authorize_strava!, except: :disconnect
 
   def connect
     redirect_to strava_service.authorization_url(strava_callback_url), allow_other_host: true

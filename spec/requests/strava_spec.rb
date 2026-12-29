@@ -146,6 +146,19 @@ RSpec.describe '/strava', type: :request do
       expect(user.workouts.count).to eq(3)
     end
 
+    it 'allows a free user to disconnect after premium access ends' do
+      user.update!(account_type: :free)
+      get workouts_path
+      expect(response.body).to include(I18n.t('strava.disconnect_dialog.confirm'))
+      expect(response.body).not_to include(I18n.t('strava.sync'))
+
+      delete strava_disconnect_path
+
+      expect(response).to redirect_to(workouts_path)
+      expect(api).to have_received(:revoke).with('refresh', token_type_hint: 'refresh_token')
+      expect(user.reload.strava_access_token).to be_nil
+    end
+
     it 'keeps imported workouts when the user chooses to keep them' do
       delete strava_disconnect_path, params: { delete_workouts: 'false' }
 

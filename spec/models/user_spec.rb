@@ -3,6 +3,63 @@
 require 'rails_helper'
 
 RSpec.describe User, type: :model do
+  include ActiveSupport::Testing::TimeHelpers
+
+  describe 'premium trial' do
+    let(:user) { create(:user, account_type: :free) }
+
+    it 'grants premium features for one calendar month without changing the account type' do
+      travel_to Time.zone.local(2026, 1, 31, 12) do
+        expect(user.activate_premium_trial).to be(true)
+        expect(user.premium_trial_ends_at).to eq(Time.zone.local(2026, 2, 28, 12))
+        expect(user.account_type).to eq('free')
+        expect(user.effective_account_type).to eq('premium')
+        expect(user.premium_access?).to be(true)
+        expect(user.coach_access?).to be(true)
+        expect(user.strava_access?).to be(true)
+      end
+    end
+
+    it 'ends access at the exact expiration time and cannot be restarted' do
+      user.activate_premium_trial
+      ends_at = user.premium_trial_ends_at
+
+      travel_to ends_at, with_usec: true do
+        expect(user.premium_trial_active?).to be(false)
+        expect(user.premium_access?).to be(false)
+        expect(user.coach_access?).to be(false)
+        expect(user.strava_access?).to be(false)
+        expect(user.effective_account_type).to eq('free')
+        expect(user.activate_premium_trial).to be(false)
+        expect(user.reload.premium_trial_ends_at).to eq(ends_at)
+      end
+    end
+
+    it 'does not restart an active trial even from a stale user instance' do
+      stale_user = described_class.find(user.id)
+      expect(user.activate_premium_trial).to be(true)
+      expect(stale_user.activate_premium_trial).to be(false)
+      expect(user.reload.premium_trial_ends_at).to eq(stale_user.reload.premium_trial_ends_at)
+    end
+
+    it 'does not allow paid or professional accounts to start a trial' do
+      premium = create(:user, account_type: :premium)
+      expect(premium.activate_premium_trial).to be(false)
+      expect(premium.premium_trial_started_at).to be_nil
+    end
+
+    it 'preserves paid access after a previous trial expires' do
+      user.activate_premium_trial
+      ends_at = user.premium_trial_ends_at
+      user.update!(account_type: :premium)
+
+      travel_to ends_at, with_usec: true do
+        expect(user.premium_access?).to be(true)
+        expect(user.coach_access?).to be(true)
+      end
+    end
+  end
+
   describe 'relations' do
     subject(:user) { described_class.new }
 

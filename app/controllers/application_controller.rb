@@ -37,12 +37,12 @@ class ApplicationController < ActionController::Base
   end
 
   def registration_attributes
-    %i[name email password password_confirmation height account_type professional_type country_code
+    %i[name email password password_confirmation height professional_type country_code
        professional_credential professional_registration_number]
   end
 
   def account_update_attributes
-    %i[name email locale password current_password height account_type professional_type country_code
+    %i[name email locale password current_password height professional_type country_code
        professional_credential professional_registration_number]
   end
 

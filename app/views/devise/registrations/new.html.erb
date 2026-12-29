@@ -5,6 +5,7 @@
 
   <%= form_for(resource, as: resource_name, url: registration_path(resource_name), data: { turbo: false }) do |f| %>
     <%= render "devise/shared/error_messages", resource: resource %>
+    <%= hidden_field_tag :trial, '1' if params[:trial] == '1' %>
 
     <div class="mb-3">
       <%= f.label :name, class: "tw-label" %>
