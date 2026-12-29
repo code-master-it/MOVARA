@@ -1,57 +1,15 @@
-<section class="landing-plans" id="plans">
-  <div class="landing-plans__heading" data-reveal>
-    <p class="landing-eyebrow"><%= t('landing.plans.eyebrow') %></p>
-    <h2><%= t('landing.plans.title.line1') %><br><em><%= t('landing.plans.title.line2') %></em></h2>
-    <p><%= t('landing.plans.description') %></p>
+<section class="landing-section" id="plans" aria-labelledby="landing-plans-title">
+  <div class="landing-intro">
+    <h2 id="landing-plans-title"><%= t('landing.plans.title') %></h2>
+    <div>
+      <p class="landing-lead"><%= t('landing.plans.description') %></p>
+      <p id="plans_notice" class="landing-plans__notice" role="note"><%= t('plans.payment_notice') %></p>
+    </div>
   </div>
 
-  <div class="landing-plan-grid">
+  <div class="fit-plans">
     <% PlansController::TIERS.each do |tier| %>
-      <% options = @tiers.fetch(tier) %>
-      <% selected = options.find { |plan| plan[:featured] } || options.first %>
-      <article class="landing-plan<%= ' landing-plan--featured' if selected[:featured] %><%= ' landing-plan--current' if @current_tier == tier %>" data-reveal>
-        <div class="landing-plan__topline">
-          <span class="landing-plan__eyebrow"><%= t("landing.plans.tier_eyebrows.#{tier}") %></span>
-          <% if @current_tier == tier %>
-            <span class="landing-plan__badge"><i aria-hidden="true">✓</i> <%= t('plans.current_badge') %></span>
-          <% elsif selected[:featured] %>
-            <span class="landing-plan__badge"><%= t('plans.best_value') %></span>
-          <% end %>
-        </div>
-
-        <h3><%= t("plans.tiers.#{tier}") %></h3>
-        <p class="landing-plan__description"><%= t("plans.tier_descriptions.#{tier}") %></p>
-
-        <div class="landing-plan__prices" aria-label="<%= t('landing.plans.prices_aria') %>">
-          <% options.each do |plan| %>
-            <p class="landing-plan__price<%= ' landing-plan__price--featured' if plan == selected && options.size > 1 %>">
-              <strong><%= plan[:price] %></strong>
-              <% if plan[:period] %><span>/ <%= t("plans.periods.#{plan[:period]}") %></span><% end %>
-              <% if plan[:featured] %><small><%= t("plans.billing.#{plan[:period]}") %> · <%= t('plans.best_value') %></small><% end %>
-            </p>
-          <% end %>
-          <% if tier == :free %><span class="landing-plan__free-note"><%= t('plans.free_forever') %></span><% end %>
-        </div>
-
-        <ul class="landing-plan__features">
-          <% selected[:features].each do |feature| %>
-            <% included = !feature.to_s.end_with?('_no') %>
-            <li class="<%= 'is-unavailable' unless included %>">
-              <span aria-hidden="true"><%= included ? '✓' : '–' %></span>
-              <%= t("plans.features.#{feature}") %>
-            </li>
-          <% end %>
-        </ul>
-
-        <%= link_to plans_path, class: 'landing-plan__link' do %>
-          <%= t(@current_tier == tier ? 'landing.plans.view_current' : 'landing.plans.view_details') %><span aria-hidden="true">↗</span>
-        <% end %>
-      </article>
+      <%= render 'plans/plan', tier: tier, options: @tiers.fetch(tier), current_tier: @current_tier %>
     <% end %>
   </div>
-
-  <p class="landing-plans__notice" role="note"><span aria-hidden="true">ⓘ</span><%= t('plans.payment_notice') %></p>
-  <%= link_to plans_path, class: 'landing-button landing-button--primary landing-plans__all' do %>
-    <%= t(@current_tier ? 'landing.plans.view_current_and_options' : 'landing.plans.compare') %><span aria-hidden="true">↗</span>
-  <% end %>
 </section>

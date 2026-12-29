@@ -1,0 +1,46 @@
+<% kilos = ->(value) { "#{number_with_delimiter(value)} kg" } %>
+<% habits = [
+  [t('dashboard.today.meals'), 'fa fa-utensils', %w[done done done done done upcoming upcoming]],
+  [t('workout.training'), 'fa fa-person-running', %w[done missed done done done upcoming upcoming]],
+  [t('weight.title'), 'fa fa-scale-balanced', %w[done missed missed missed done upcoming upcoming]]
+] %>
+<div class="landing-week" role="group" aria-label="<%= t('landing.record.example_aria') %>">
+  <div class="landing-week__head">
+    <h3><%= t('dashboard.week.title') %></h3>
+    <span><%= t('landing.example') %></span>
+  </div>
+
+  <table class="fit-week-grid">
+    <thead>
+      <tr>
+        <th scope="col"><span class="sr-only"><%= t('dashboard.week.habit') %></span></th>
+        <% Date.current.all_week.each do |date| %>
+          <th scope="col"><span class="fit-week-dayname"><%= l(date, format: '%a') %></span></th>
+        <% end %>
+      </tr>
+    </thead>
+    <tbody>
+      <% habits.each do |label, icon, days| %>
+        <tr>
+          <th scope="row"><i class="<%= icon %>" aria-hidden="true"></i> <span class="fit-week-habit"><%= label %></span></th>
+          <% days.each_with_index do |state, index| %>
+            <td class="<%= 'is-today' if index == 4 %>"><span class="fit-week-dot is-<%= state %>" role="img" aria-label="<%= t("dashboard.week.#{state}") %>"></span></td>
+          <% end %>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+
+  <div class="landing-week__goal">
+    <p><strong><%= t('dashboard.target') %></strong> <span><%= t('dashboard.to_go', weight: kilos.call(4.4)) %></span></p>
+    <div class="fit-journey" role="progressbar" aria-label="<%= t('dashboard.goal_progress_label') %>" aria-valuemin="0" aria-valuemax="100" aria-valuenow="56">
+      <span class="fit-journey-fill" style="width: 56%;"></span>
+      <span class="fit-journey-ticks" aria-hidden="true"></span>
+      <span class="fit-journey-marker" style="--pos: 56;"><span class="fit-journey-label"><%= kilos.call(72.4) %></span></span>
+    </div>
+    <div class="fit-goal-scale">
+      <span><%= t('dashboard.start', weight: kilos.call(78)) %></span>
+      <span><%= t('dashboard.target_value', weight: kilos.call(68)) %></span>
+    </div>
+  </div>
+</div>

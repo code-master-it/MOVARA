@@ -14,10 +14,9 @@ RSpec.describe '/dashboard', type: :request do
 
         expect(response).to be_successful
         expect(response.body).to include(
-          I18n.t('landing.hero.title.line1'), I18n.t('landing.hero.title.line3'),
+          I18n.t('landing.hero.title'), I18n.t('plans.tiers.free'),
           new_user_registration_path, new_user_session_path
         )
-        expect(response.body).to include(I18n.t('plans.tiers.free'), 'href="/plans"')
       end
     end
   end

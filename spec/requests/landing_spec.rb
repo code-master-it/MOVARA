@@ -8,13 +8,13 @@ RSpec.describe 'Public landing page', type: :request do
 
     expect(response).to be_successful
     expect(presentation_path).to eq('/presentation')
-    expect(response.body).to include(I18n.t('landing.hero.title.line3'))
+    expect(response.parsed_body.at_css('h1').text).to eq(I18n.t('landing.hero.title'))
     expect(response.body).to include(
       I18n.t('plans.tiers.free'), I18n.t('plans.tiers.premium'), I18n.t('plans.payment_notice')
     )
-    expect(response.body).to include('href="/plans"', I18n.t('plans.features.tracking'))
+    expect(response.body).to include(I18n.t('plans.features.tracking'), I18n.t('plans.provisional_price'))
     expect(response.body).to include('data-action="theme-choice#toggle"')
-    expect(response.parsed_body.css("a[href='#{new_user_registration_path}']").size).to eq(3)
+    expect(response.parsed_body.css("main a[href='#{new_user_registration_path}']").size).to eq(5)
     expect(response.parsed_body.at_css("a[href='#{new_user_session_path}']")).to be_present
   end
 
@@ -24,8 +24,8 @@ RSpec.describe 'Public landing page', type: :request do
     get presentation_path
 
     expect(response).to be_successful
-    expect(response.body).to include(I18n.t('landing.hero.title.line3'))
-    expect(response.body).to include(I18n.t('plans.current_badge'), I18n.t('landing.plans.view_current'))
+    expect(response.parsed_body.at_css('h1').text).to eq(I18n.t('landing.hero.title'))
+    expect(response.body).to include(I18n.t('plans.current_badge'), I18n.t('plans.cta.current'))
     expect(response.parsed_body.at_css("a[href='#{new_user_registration_path}']")).to be_nil
     expect(response.parsed_body.at_css("a[href='#{new_user_session_path}']")).to be_nil
     expect(response.parsed_body.css("a[href='#{root_path}']").size).to eq(3)
@@ -34,7 +34,7 @@ RSpec.describe 'Public landing page', type: :request do
   it 'uses English fragment identifiers for section navigation' do
     get presentation_path
 
-    %w[home experience features plans].each do |section|
+    %w[home how-it-works professionals plans].each do |section|
       expect(response.parsed_body.at_css("a[href='##{section}']")).to be_present
       expect(response.parsed_body.at_css("section##{section}")).to be_present
     end
@@ -44,16 +44,22 @@ RSpec.describe 'Public landing page', type: :request do
   it 'serves its photos from the application' do
     get presentation_path
 
-    expect(response.parsed_body.css('img').pluck('src')).to be_present.and all(start_with('/assets/landing/'))
+    expect(response.parsed_body.css('main img').pluck('src')).to be_present.and all(start_with('/assets/landing/'))
   end
 
-  it 'shows an illustrative dashboard preview' do
+  it 'labels the logged day and the dashboard week as sample data' do
     get presentation_path
 
-    expect(response.body).to include(
-      'landing-product__frame', I18n.t('landing.product.chart_title'), I18n.t('landing.product.disclaimer'),
-      I18n.t('landing.professionals.description')
-    )
+    %w[.landing-hero .landing-week].each do |block|
+      expect(response.parsed_body.at_css(block).text).to include(I18n.t('landing.example'))
+    end
+  end
+
+  it 'warns that payment is unavailable before showing prices' do
+    get presentation_path
+
+    plans = response.parsed_body.at_css('#plans').text
+    expect(plans.index(I18n.t('plans.payment_notice'))).to be < plans.index('$')
   end
 
   %w[en pt-BR es].each do |locale|
@@ -63,14 +69,14 @@ RSpec.describe 'Public landing page', type: :request do
 
         doc = response.parsed_body
         expect(doc.at_css('html')['lang']).to eq(locale)
-        expect(doc.at_css('h1').text).to include(I18n.t('landing.hero.title.line3', locale: locale))
-        expect(doc.at_css('.landing-professionals__copy p').text)
+        expect(doc.at_css('h1').text).to eq(I18n.t('landing.hero.title', locale: locale))
+        expect(doc.at_css('.landing-care__copy p').text)
           .to eq(I18n.t('landing.professionals.description', locale: locale))
         expect(doc.at_css('.landing-plans__notice').text).to include(I18n.t('plans.payment_notice', locale: locale))
         expect(doc.at_css('meta[name=description]')['content'])
           .to eq(I18n.t('landing.meta.description', locale: locale))
-        expect(doc.at_css('.landing-photo--main img')['alt'])
-          .to eq(I18n.t('landing.hero.main_image_alt', locale: locale))
+        expect(doc.at_css('.landing-day img')['alt'])
+          .to eq(I18n.t('landing.hero.morning.image_alt', locale: locale))
         expect(doc.at_css('.landing-theme-toggle')['data-theme-dark-label'])
           .to eq(I18n.t('landing.theme.activate_dark', locale: locale))
         expect(doc.at_css('.landing-theme-toggle')['data-theme-light-label'])
@@ -84,9 +90,9 @@ RSpec.describe 'Public landing page', type: :request do
       get presentation_path, headers: { 'Accept-Language' => locale == 'es' ? 'en' : 'es' }
 
       expect(response.parsed_body.at_css('html')['lang']).to eq(locale)
-      expect(response.parsed_body.at_css('h1').text).to include(I18n.t('landing.hero.title.line1', locale: locale))
-      expect(response.parsed_body.at_css('.landing-plan--current').text)
-        .to include(I18n.t('landing.plans.view_current', locale: locale))
+      expect(response.parsed_body.at_css('h1').text).to eq(I18n.t('landing.hero.title', locale: locale))
+      expect(response.parsed_body.at_css('.fit-plan-current').text)
+        .to include(I18n.t('plans.cta.current', locale: locale))
       expect(response.parsed_body.at_css('.landing-nav__actions').text)
         .to include(I18n.t('landing.nav.dashboard', locale: locale))
       expect(response.parsed_body.at_css("a[href='#{new_user_registration_path}']")).to be_nil

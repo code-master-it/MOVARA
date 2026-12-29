@@ -1,141 +1,83 @@
 es:
   landing:
     nav:
-      home_aria: "MOVARA — inicio"
+      home_aria: "MOVARA, inicio"
       navigation_aria: "Navegación principal"
-      experience: "La experiencia"
-      features: "Qué encontrarás"
+      how_it_works: "Cómo funciona"
+      professionals: "Profesionales"
       plans: "Planes"
       login: "Iniciar sesión"
       sign_up: "Crear mi cuenta"
       dashboard: "Ir al panel"
+    example: "Datos de ejemplo"
     hero:
-      eyebrow: "MOVIMIENTO CON INTENCIÓN"
-      title:
-        line1: "Tu cuerpo."
-        line2: "Tu ritmo."
-        line3: "Tu evolución."
-      lead: "Entrenamiento, alimentación y progreso conectados en una experiencia creada para acompañarte en cada etapa de tu camino."
-      start: "Comienza tu camino"
-      discover: "Conoce MOVARA"
-      proof:
-        line1: "Un espacio para construir"
-        line2: "hábitos que perduran."
-      visual_aria: "Atleta entrenando, que representa un camino de movimiento y bienestar"
-      main_image_alt: "Atleta entrenando fuerza en el gimnasio"
-      detail_image_alt: "Espacio de entrenamiento"
-      progress_label: "TU CONSTANCIA"
-      progress_title: "Un día a la vez."
-      progress_caption: "Pequeños pasos. Grandes cambios."
-      quote:
-        line1: "El mejor plan"
-        line2: "es el que"
-        line3: "encaja en tu vida."
-      vertical_note: "MOVARA · BIENESTAR EN MOVIMIENTO"
-      scroll: "DESLIZA PARA DESCUBRIR"
-    manifesto:
-      index: "01 — TU CAMINO"
-      eyebrow: "MÁS QUE UNA APLICACIÓN"
-      title:
-        line1: "No se trata de ser perfecto."
-        line2_prefix: "Se trata de"
-        line2_emphasis: "evolucionar."
-      description: "Una vida más saludable no se construye de la noche a la mañana. Nace de las pequeñas decisiones que tomamos cada día: el entrenamiento que completas, la comida que eliges conscientemente y cada pequeño avance que te acerca a quien deseas ser. Porque evolucionar no se trata de perfección. Se trata de movimiento, intención y constancia."
-      image_alt: "Persona corriendo al aire libre al amanecer"
-      image_caption: "ENCUENTRA TU PRÓXIMO PASO"
-    features:
-      eyebrow: "02 — TODO SE CONECTA"
-      title:
-        line1: "Un plan completo."
-        line2: "A tu manera."
-      description: "Herramientas para seguir tu rutina sin perder de vista lo que importa: tú."
-    product:
-      preview_aria: "Vista previa ilustrativa del panel de MOVARA"
-      space: "MOVARA · TU ESPACIO"
-      summary: "TU RESUMEN, DE FORMA SENCILLA"
-      greeting: "Hola, Ana"
-      welcome: "Tu progreso se construye con cada paso que decides dar."
-      period: "ÚLTIMOS 30 DÍAS"
-      activity: "ACTIVIDAD FÍSICA"
-      workouts: "entrenamientos"
-      steady_pace: "Ritmo constante"
-      food_diary: "DIARIO DE COMIDAS"
-      consecutive_days: "días seguidos"
-      one_habit: "Un hábito a la vez"
-      wellbeing: "TU BIENESTAR"
-      monthly_consistency: "Más constancia este mes"
-      journey: "TU CAMINO"
-      chart_title: "Constancia a lo largo del tiempo"
-      chart_legend: "Actividad"
-      chart_aria: "Gráfico ilustrativo que muestra una evolución gradual de la actividad"
-      weeks:
-        week1: "SEM 1"
-        week2: "SEM 2"
-        week3: "SEM 3"
-        week4: "SEM 4"
-      habit_label: "PEQUEÑOS LOGROS"
-      habit_title:
-        line1: "Estás creando"
-        line2: "tu propio ritmo."
-      habit_caption: "La constancia vale más que la prisa."
-      disclaimer: "VISTA PREVIA ILUSTRATIVA · TUS DATOS SON PERSONALES"
-      caption_title: "TU PROGRESO, EN PERSPECTIVA"
-      caption: "Entrenamientos, hábitos y evolución reunidos para ayudarte a ver el camino que ya has recorrido."
+      title: "Todo tu día en un solo registro."
+      lead: "La carrera de la mañana, el almuerzo y las pesas de la noche cuentan la misma historia."
+      start: "Empezar mi registro"
+      discover: "Ver cómo funciona"
+      day_aria: "Ejemplo de un día registrado"
+      morning:
+        label: "Por la mañana"
+        title: "Carrera, 4,1 km"
+        detail: "26 minutos"
+        image_alt: "Persona con ropa de correr en unas gradas al aire libre"
+      midday:
+        label: "Al mediodía"
+        title: "Almuerzo, 640 kcal"
+        detail: "32 g de proteína"
+        image_alt: "Plato con ensalada, huevo cocido y aguacate sobre una mesa de madera"
+      evening:
+        label: "Por la noche"
+        title: "Musculación"
+        detail: "48 minutos"
+        image_alt: "Persona levantando una barra con pesas en el gimnasio"
+    record:
+      title: "Al final del día, todo está en la misma página."
+      lead: "Comidas, entrenamientos y peso están en la misma cuenta y aparecen juntos en tu panel."
+      example_aria: "Ejemplo del panel con una semana registrada"
+      meals:
+        title: "Comidas"
+        text: "Busca el alimento y MOVARA completa calorías, proteínas, carbohidratos y grasas."
+      workouts:
+        title: "Entrenamientos"
+        text: "Carrera, musculación, yoga y otras actividades. Con Premium, los entrenamientos también llegan desde Strava."
+      weight:
+        title: "Peso"
+        text: "Cada pesaje muestra cuánto falta para la meta de tu dieta."
     professionals:
-      eyebrow: "NO TIENES QUE HACERLO TODO A SOLAS"
-      title:
-        line1: "Orientación profesional."
-        line2: "Hecha para ti."
-      description: "En MOVARA, puedes conectar con nutricionistas y educadores físicos para recibir planes de alimentación y entrenamiento personalizados, elaborados por profesionales según tus objetivos."
-      nutritionists: "Nutricionistas"
-      physical_educators: "Educadores físicos"
-    feature_cards:
-      workout:
-        label: "01 / ENTRENAMIENTO"
-        image_alt: "Entrenamiento acompañado por un profesional"
-        title: "Movimiento con propósito."
-        description: "Registra entrenamientos, organiza planes y observa cómo tu constancia toma forma."
-      nutrition:
-        label: "02 / ALIMENTACIÓN"
-        image_alt: "Comida colorida preparada con ingredientes frescos"
-        title: "Elecciones que hacen bien."
-        description: "Organiza tus comidas y sigue tu alimentación de forma más consciente."
-      progress:
-        label: "03 / EVOLUCIÓN"
-        image_alt: "Persona estirando después de una sesión de ejercicio"
-        title: "Tu progreso, visible."
-        description: "Reúne tus registros y descubre todo lo que ya has logrado."
+      title: "Quienes te cuidan siguen el mismo registro."
+      description: "Conecta tu cuenta con un nutricionista y un educador físico. Los planes que ellos preparan quedan junto a lo que registras."
+      nutritionist:
+        title: "Nutricionista"
+        text: "Prepara tu plan de alimentación y sigue tu peso."
+      physical_educator:
+        title: "Educador físico"
+        text: "Prepara tu plan de entrenamiento y sigue los entrenamientos que haces."
+      coach:
+        title: "Coach con IA"
+        text: "Responde sobre tu dieta y tu rutina de entrenamiento a partir de tus datos. Incluido en los planes Premium y Profesional."
+      session:
+        label: "Plan de entrenamiento"
+        title: "Abdominales, 20 minutos"
+        detail: "Ejemplo de sesión de tu educador físico"
+        image_alt: "Persona haciendo abdominales en una colchoneta"
     plans:
-      eyebrow: "03 — TU EXPERIENCIA, TU PLAN"
-      title:
-        line1: "El próximo paso"
-        line2: "a tu ritmo."
-      description: "Conoce las opciones de MOVARA y encuentra la experiencia que se adapta a tu momento."
-      tier_eyebrows:
-        free: "EMPIEZA AQUÍ"
-        premium: "MÁS FUNCIONES"
-        professional: "PARA PROFESIONALES"
-      prices_aria: "Opciones de precio"
-      view_current: "Ver mi plan"
-      view_details: "Ver detalles del plan"
-      view_current_and_options: "Ver mi plan y opciones"
-      compare: "Comparar todos los planes"
+      title: "Empieza con el plan gratuito."
+      description: "Comidas, dietas, peso y entrenamientos ya están incluidos. Premium añade Strava y el Coach con IA."
     closer:
-      eyebrow: "EL PRÓXIMO PASO ES TUYO"
-      title:
-        line1: "Empieza donde estás."
-        line2: "Llega más lejos."
-      description: "Una rutina más ligera y activa empieza con una decisión."
+      title: "Empieza con el registro de hoy."
+      description: "Una comida, un entrenamiento o tu peso ya es un buen comienzo."
       sign_up: "Crear mi cuenta"
+      image_alt: "Clase en grupo con colchonetas en un estudio de ventanas altas"
     footer:
-      tagline: "Movimiento que transforma. Un paso a la vez."
+      navigation_aria: "Enlaces del pie de página"
     theme:
       toggle: "Cambiar tema"
       activate_light: "Activar tema claro"
       activate_dark: "Activar tema oscuro"
     meta:
-      title: "MOVARA — movimiento que transforma"
-      description: "Entrenamientos, alimentación y evolución en un solo lugar. Encuentra tu ritmo con MOVARA."
+      title: "MOVARA: todo tu día en un solo registro"
+      description: "Registra comidas, entrenamientos y peso en un solo lugar y sigue tu meta con nutricionista, educador físico y Coach con IA."
   language_name: "Español"
   activerecord:
     attributes:
