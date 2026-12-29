@@ -41,6 +41,12 @@ RSpec.describe 'Public landing page', type: :request do
     expect(response.body).not_to match(/(?:href="#|id=")(?:inicio|experiencia|recursos|planos)"/)
   end
 
+  it 'serves its photos from the application' do
+    get presentation_path
+
+    expect(response.parsed_body.css('img').pluck('src')).to be_present.and all(start_with('/assets/landing/'))
+  end
+
   it 'shows an illustrative dashboard preview' do
     get presentation_path
 
