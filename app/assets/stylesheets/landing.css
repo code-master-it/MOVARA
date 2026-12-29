@@ -24,7 +24,6 @@
 .landing { overflow: hidden; }
 .landing-nav { position: absolute; z-index: 5; top: 0; left: 0; display: flex; width: 100%; align-items: center; justify-content: space-between; padding: 26px clamp(22px, 6vw, 92px); }
 .landing-brand { font-family: "Outfit", sans-serif; font-size: 25px; font-weight: 800; letter-spacing: -.08em; }
-.landing-brand span { margin-left: 4px; font-family: sans-serif; font-size: 9px; letter-spacing: 0; vertical-align: top; }
 .landing-nav__links, .landing-nav__actions { display: flex; align-items: center; gap: clamp(18px, 3vw, 42px); }
 .landing-nav__links a, .landing-login { font-size: 12px; font-weight: 600; }
 .landing-nav__links a { color: var(--landing-muted); }
